@@ -561,3 +561,17 @@ Use this format:
 - Connect homepage, Explore and book detail pages to the approved/published Supabase catalogue while retaining the existing curated catalogue until its records are migrated.
 - Ensure submitted cover rights are cleared before any cover is made public.
 
+
+### 2026-11-29 — Catalogue Connection, Cover Rights and Club Journal
+
+- Simplified the Add/Edit Book form: removed manual source/provenance URL and cover-credit fields; slug is now generated automatically.
+- Added private cover upload, internal permission evidence, private previews, a dedicated public cover bucket, and an admin-only cover-promotion Edge Function.
+- Added a database publication guard requiring approval, a cleared rights status, internal rights evidence, a public cover URL, and a non-deleted record.
+- Imported all 13 founder-curated catalogue books and 10 author profiles into Supabase. The records are approved but unpublished; cover rights remain unverified.
+- Connected homepage, Explore and book-detail pages to published Supabase records, merging database records with the existing JSON catalogue until the curated covers have been cleared and published.
+- Created the public Club Journal page and connected it to published admin posts. Added Journal links to site navigation/footer and an admin shortcut.
+- Moved the book-submission invitation into the third content section of the For Authors page.
+- Verified JavaScript syntax for catalogue, journal, admin books, homepage, Explore and book detail scripts. Verified cover buckets and imported record counts.
+- Deployed the publish-book-cover Edge Function. The public submission function remains undeployed pending Turnstile and email setup.
+- No browser end-to-end QA, production deployment, or merge to main has occurred.
+
