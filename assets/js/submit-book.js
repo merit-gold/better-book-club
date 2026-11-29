@@ -5,6 +5,7 @@
   const button=document.getElementById("submission-submit");
   let captchaToken="";
   window.bbcTurnstileVerified=token=>{captchaToken=token;};
+  window.bbcTurnstileExpired=()=>{captchaToken="";};
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     if(!captchaToken){message.textContent="Please complete the security check.";message.className="author-form-message error";return;}
