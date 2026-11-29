@@ -5,7 +5,7 @@
 
 This checklist records the founder-approved remaining work. It is a living execution record, not a claim that no other issues will be found; the full-site audit may add smaller fixes.
 
-## A. Author submissions — CURRENT PRIORITY
+## A. Author submissions — CORE FLOW CONFIRMED; REMAINING QA
 
 Goal: accept free book submissions securely, store them privately for editorial review, and provide the promised author-account journey without implying acceptance or publication.
 
@@ -19,29 +19,33 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Add Cloudflare's published always-pass Turnstile test sitekey to the local-development form and allow its documented `example.com` response hostname only when `TURNSTILE_TEST_MODE=true` and the configured site host is localhost/127.0.0.1. The test secret must be configured for local testing; replace both keys and disable test mode before public launch.
 - [x] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project with gateway JWT verification disabled because the function performs Turnstile validation and optional user-session verification itself. Deployed version 2; the function deliberately fails closed until required secrets/origin settings are configured.
 - [x] Verify a successful live submission through the local form to the deployed Supabase function. The 2026-11-29 request returned HTTP 200; a `pending_review` row was persisted with author linkage and consent timestamp. The matching cover object exists in the private `submission-covers` bucket. Invitations remain disabled and are excluded from this completion gate.
-- [ ] Test duplicate/existing author handling, signed-in author handling, and author portal access.
+- [ ] Runtime-test duplicate/existing-author conflict branches. Source path reviewed; live audit found no duplicate author-email groups. No test author records were inserted.
+- [ ] Test signed-in author handling and author portal access. No author records are linked to Auth users yet; this remains blocked until a safe author account can be provisioned (invitations remain deferred).
 - [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
 - [x] Verify the admin review implementation, approval/rejection path, private signed-cover handling, RLS policies, and admin-only approval RPC protections by source/schema inspection. Founder visually confirmed that the live `Wura Ati Fadaka` submission appears in the admin review queue.
-- [ ] Complete session-based privacy checks with anonymous, author, and admin sessions.
+- [ ] Complete browser/session privacy checks with real anonymous, author, and admin sessions. Database role simulation confirms anonymous SELECT is denied, a non-admin authenticated identity sees zero submissions, and the admin identity sees the pending submission. A real author session cannot yet be tested because no author account is linked.
 - [ ] Confirm the form's success/error messages accurately reflect whether the submission and invitation succeeded.
 - [x] Record the successful live submission and private cover persistence test evidence in this checklist.
 
 **Current status:** the live submission flow, private cover persistence, and admin review-queue visibility have been confirmed. Remaining Part A QA includes duplicate/existing-author and signed-in-author scenarios, author portal access, validation/failure-path tests, and session-based privacy checks. Author invitations are the only intentionally deferred feature; production hostname/CORS/redirect configuration remains a pre-launch task.
 
-## B. Reader applications — APPROVED, QUEUED
+## B. Reader interest — IMPLEMENTED; BROWSER TEST PENDING
 
-- [ ] Review existing reader-programme copy and founder-approved eligibility/availability details.
-- [ ] Implement an appropriate application form without inventing programme promises or eligibility rules.
-- [ ] Store applications privately in Supabase with RLS and admin review workflow.
-- [ ] Add validation, abuse protection, consent/privacy copy, and appropriate acknowledgement.
-- [ ] Test public submission and admin-only access.
+- [x] Review the reader programme policy and existing page copy. Programmes remain planned, not open; the public form is therefore an expression of interest, not a formal application or acceptance.
+- [x] Add a reader-interest form for Founding Readers, beta reading and ARC interest without promising eligibility, selection, books or rewards.
+- [x] Create `reader_applications` with validation constraints, timestamps, status, consent and admin notes; enable RLS and restrict reads/updates to admins.
+- [x] Add server-side field validation, Cloudflare Turnstile verification, honeypot handling, duplicate-window suppression, consent and success/error feedback.
+- [x] Add the admin inbox with search, detail view and status management.
+- [ ] Run the form from the local browser and confirm a real submission appears in the admin inbox.
 
-## C. General contact form — APPROVED, QUEUED
+## C. General contact — IMPLEMENTED; BROWSER TEST PENDING
 
-- [ ] Implement the contact form and private Supabase message storage.
-- [ ] Add validation, abuse protection, privacy copy, and success/error handling.
-- [ ] Configure owner/team notification only after a verified delivery route and intended recipient are confirmed.
-- [ ] Test public submission and ensure messages are not publicly readable.
+- [x] Replace the placeholder contact notice with a working general contact form and private `contact_messages` storage.
+- [x] Add topic/subject/message validation, email checks, Turnstile verification, honeypot handling, per-email rate limiting, consent, and success/error feedback.
+- [x] Add the admin inbox with search, message detail view and status management.
+- [x] Keep email notifications disabled; no verified delivery route or recipient has been configured.
+- [x] Confirm anonymous roles have no table privileges, non-admin authenticated identities see no rows, and admin identities have read/update privileges.
+- [ ] Run the form from the local browser and confirm a real message appears in the admin inbox.
 
 ## D. Newsletter — APPROVED, QUEUED
 
@@ -168,3 +172,15 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Founder confirms the real `Wura Ati Fadaka` submission is visible in the admin review queue.
 - The core author-submission path is now confirmed end-to-end: form submission, HTTP 200 response, pending-review database record, private cover object, and admin queue visibility.
 - Remaining Part A QA is still tracked above; author invitations remain intentionally deferred and disabled.
+
+
+## Part C implementation update — 2026-11-29
+
+- Added and applied Supabase migration `20261129155735_public_intake_forms` creating `reader_applications` and `contact_messages`. Both tables have RLS enabled, admin-only policies, and service-role-only intake writes; no anonymous table grants exist.
+- Deployed Edge Function `submit-public-intake` version 1 (ACTIVE, `verify_jwt=false`). It performs server-side Turnstile validation, origin checks, field validation, honeypot handling, duplicate/rate-limit checks and inserts through the service role.
+- Added the reader expression-of-interest form to `pages/readers.html`, the general contact form to `pages/contact.html`, shared client logic in `assets/js/public-intake.js`, and admin inbox UI/logic in `admin/index.html` and `assets/js/admin-inbox.js`.
+- Added `pages/privacy.html` and linked the notice from the new forms. The notice transparently states that a fixed retention schedule is not yet set; founder review and retention-period approval are pre-launch requirements.
+- Verified database policies and grants: anonymous SELECT is denied for both new tables; a non-admin authenticated identity sees zero rows; an admin identity has SELECT/UPDATE access; service_role has INSERT access.
+- JavaScript syntax checks passed for the shared public form script and admin inbox script. Supabase security advisor shows the existing leaked-password-protection warning; no new RLS warning was returned for these tables.
+- Browser end-to-end submission, Turnstile interaction on both new forms, and visual admin inbox review remain pending because this environment cannot control the founder's local browser or invoke Edge Functions directly.
+- No public Firebase deployment or branch merge was performed.
