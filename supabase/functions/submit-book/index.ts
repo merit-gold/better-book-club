@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
       }).select("id").single();
       if (error || !author) throw new Error("We couldn't create your author profile. Please try again later.");
       authorId = author.id;
-      if (!authUserId) createdAuthorId = authorId;
+      createdAuthorId = authorId;
     }
 
     const extension = cover.type === "image/png" ? "png" : cover.type === "image/webp" ? "webp" : "jpg";
@@ -269,10 +269,11 @@ Deno.serve(async (req) => {
         await admin.from("authors").delete().eq("id", createdAuthorId);
       }
     }
+    const isValidationError = error instanceof Error && error.message.startsWith("Please");
     return json(req, {
-      error: error instanceof Error && error.message.startsWith("Please")
+      error: isValidationError
         ? error.message
-        : "Your submission could not be completed. Please check your details and try again.",
-    }, 400);
+        : "Your submission could not be completed because of a temporary service issue. Please try again later.",
+    }, isValidationError ? 400 : 500);
   }
 });
