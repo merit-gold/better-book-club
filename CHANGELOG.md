@@ -1,3 +1,24 @@
+## 2026-11-29 — Author, Submission and Post Workflows
+
+### Added
+- Added author profile creation and editing.
+- Added external-submission review: search/filter, mark in review, private admin notes, approve/reject, and transactional conversion of approved submissions into canonical unpublished book records with collection assignments.
+- Submission conversion does not treat the submitter's email as the author's email.
+- Added admin-authored post management: draft creation/editing, publish/unpublish, archive, soft-delete and restore. The post `origin` remains `admin_created`, separate from external submissions.
+- Added database audit triggers for author and post changes and confirmed submission/book/collection audit triggers are installed.
+- Hardened the submission approval endpoint: public RPC wrapper runs as invoker; privileged transactional logic is held in the private schema. Admin membership reads are self-only and owner membership writes are separated by operation.
+- Supabase security advisor now reports only the known leaked-password protection plan limitation. The OTP-expiry warning is no longer present after the founder's settings adjustment.
+
+### Verification and boundaries
+- Migrations applied successfully to the development project.
+- Confirmed the post audit trigger is installed and the database has zero books, submissions, authors, posts or audit events at this point.
+- No public catalogue data has been imported. No Firebase Hosting deployment or merge to `main`.
+
+### Next
+- Add audit-history UI, test all admin workflows in browser, then integrate the public catalogue with Supabase.
+
+---
+
 ## 2026-11-29 — Admin Book Catalogue Workflow
 
 ### Added
