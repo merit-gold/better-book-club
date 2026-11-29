@@ -15,7 +15,7 @@
   const collectionIdsFor = bookId => bookId ? client.from("book_collections").select("collection_id").eq("book_id",bookId) : Promise.resolve({data:[],error:null});
   const load = async () => {
     const [b,c] = await Promise.all([
-      client.from("books").select("*").is("deleted_at",null).order("updated_at",{ascending:false}),
+      client.from("books").select("*").order("updated_at",{ascending:false}),
       client.from("collections").select("id,slug,name,sort_order").order("sort_order")
     ]);
     if(b.error || c.error) {
@@ -30,17 +30,20 @@
     const q=$("book-search").value.trim().toLowerCase(), filter=$("book-filter").value;
     const shown=books.filter(b=>{
       const matches=(b.title+" "+b.author_name+" "+(b.slug||"")).toLowerCase().includes(q);
-      const statusMatch=filter==="all" || (filter==="published" ? b.publication_status==="published" : filter==="archived" ? b.publication_status==="archived" : b.review_status===filter);
+      const statusMatch=filter==="all" ? !b.deleted_at : filter==="deleted" ? !!b.deleted_at : (filter==="published" ? !b.deleted_at && b.publication_status==="published" : filter==="archived" ? !b.deleted_at && b.publication_status==="archived" : !b.deleted_at && b.review_status===filter);
       return matches && statusMatch;
     });
     if(!shown.length){tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No books match this view yet.</td></tr>';return;}
     tbody.innerHTML=shown.map(b=>{
       const pub=b.publication_status==="published";
-      return '<tr><td><strong>'+esc(b.title)+'</strong><small>'+esc(b.author_name)+'</small></td><td><span class="status-pill status-'+esc(b.review_status)+'">'+esc(label(b.review_status))+'</span></td><td><span class="status-pill status-'+esc(b.publication_status)+'">'+esc(label(b.publication_status))+'</span></td><td><div class="row-actions"><button type="button" data-edit="'+esc(b.id)+'">Edit</button><button type="button" data-action="'+(pub?"unpublish":"publish")+'" data-id="'+esc(b.id)+'">'+(pub?"Unpublish":"Publish")+'</button><button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button><button type="button" class="danger-action" data-action="delete" data-id="'+esc(b.id)+'">Delete</button></div></td></tr>';
+      const actions=b.deleted_at
+        ? '<button type="button" data-action="restore" data-id="'+esc(b.id)+'">Restore</button>'
+        : '<button type="button" data-edit="'+esc(b.id)+'">Edit</button><button type="button" data-action="'+(pub?"unpublish":"publish")+'" data-id="'+esc(b.id)+'">'+(pub?"Unpublish":"Publish")+'</button><button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button><button type="button" class="danger-action" data-action="delete" data-id="'+esc(b.id)+'">Delete</button>';
+      return '<tr><td><strong>'+esc(b.title)+'</strong><small>'+esc(b.author_name)+'</small></td><td><span class="status-pill status-'+esc(b.review_status)+'">'+esc(label(b.review_status))+'</span></td><td><span class="status-pill status-'+esc(b.publication_status)+'">'+esc(label(b.publication_status))+'</span></td><td><div class="row-actions">'+actions+'</div></td></tr>';
     }).join("");
   };
   const openEditor = async book => {
-    editingBook=book || null; editor.hidden=false;
+    editingBook=book || null; $("book-slug").dataset.touched=""; editor.hidden=false;
     $("book-editor-title").textContent=book?"Edit book":"Add a book";
     editor.reset();
     editor.elements.id.value=book?.id || "";
@@ -132,7 +135,10 @@
     const book=books.find(x=>x.id===action.dataset.id); if(!book)return;
     const type=action.dataset.action;
     try{
-      if(type==="publish"){
+      if(type==="restore"){
+        if(!confirm('Restore "'+book.title+'" to the active catalogue records as an unpublished book?'))return;
+        await updateBook(book,{deleted_at:null,publication_status:"unpublished"});
+      }else if(type==="publish"){
         if(book.review_status!=="approved")throw new Error("Approve this book before publishing.");
         if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))throw new Error("Verify cover rights before publishing. Update the book's cover rights status first.");
         if(!confirm('Publish "'+book.title+'" to its selected public collection(s)?'))return;
@@ -154,6 +160,7 @@
   $("cancel-book-edit").addEventListener("click",()=>{editor.hidden=true;editingBook=null;});
   $("book-search").addEventListener("input",render);
   $("book-filter").addEventListener("change",render);
+  $("book-slug").dataset.touched="";
   $("book-title").addEventListener("input",()=>{if(!$("book-slug").dataset.touched)$("book-slug").value=slugify($("book-title").value);});
   $("book-slug").addEventListener("input",()=>{$("book-slug").dataset.touched="true";});
   window.addEventListener("bbc-admin-ready",event=>{activeUser=event.detail.user;activeRole=event.detail.role;load();});
