@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const headers={ "Access-Control-Allow-Origin": Deno.env.get("SITE_URL") ?? "https://betterbookclub.org", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods":"POST, OPTIONS" };
+const headers={ "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods":"POST, OPTIONS" };
 const reply=(body:Record<string,unknown>,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json"}});
 Deno.serve(async req=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers});
@@ -17,10 +17,11 @@ Deno.serve(async req=>{
   try{
     const {book_id}=await req.json();
     if(typeof book_id!=="string")return reply({error:"A book record is required."},400);
-    const {data:book,error}=await admin.from("books").select("id,slug,cover_storage_path,cover_rights_status,review_status,deleted_at").eq("id",book_id).single();
+    const {data:book,error}=await admin.from("books").select("id,slug,cover_storage_path,cover_rights_status,cover_rights_note,review_status,deleted_at").eq("id",book_id).single();
     if(error||!book)return reply({error:"Book record not found."},404);
     if(book.deleted_at||book.review_status!=="approved")return reply({error:"Approve the book before publishing its cover."},409);
     if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))return reply({error:"Record permission, a licence, or public-domain status before publishing this cover."},409);
+    if(!String(book.cover_rights_note||"").trim())return reply({error:"Add an internal note identifying the permission, licence, or public-domain basis before publishing."},409);
     if(!book.cover_storage_path)return reply({error:"Upload the cover image to the private review area first."},409);
     const path=String(book.cover_storage_path);
     if(!path.startsWith(book.id+"/")||path.includes(".."))return reply({error:"Invalid private cover path."},400);
