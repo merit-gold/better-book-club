@@ -77,7 +77,7 @@
       if(type==="archive"){patch={status:"archived",archived_at:new Date().toISOString()};question='Archive "'+p.title+'"?';}
       if(type==="delete"){patch={deleted_at:new Date().toISOString(),status:"unpublished"};question='Move "'+p.title+'" to deleted posts?';}
       if(type==="restore"){patch={deleted_at:null,status:"draft"};question='Restore "'+p.title+'" as a draft?';}
-      if(!confirm(question))return;
+      if(!await window.bbcConfirm(question, { title: "Confirm journal action", confirmLabel: "Continue", danger: type === "delete" }))return;
       const {error}=await client.from("posts").update({...patch,updated_by:activeUser.id}).eq("id",p.id);
       if(error)throw error;
       say($("posts-message"),"Post updated.","success");await load();
