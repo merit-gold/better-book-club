@@ -1,0 +1,81 @@
+(() => {
+  const client=window.bbcSupabase, auth=document.getElementById("portal-auth");
+  if(!auth||!client)return;
+  const $=id=>document.getElementById(id);
+  const say=(el,msg,kind="")=>{el.textContent=msg;el.className="author-form-message"+(kind?" "+kind:"");};
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const date=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";
+  const statusLabel=v=>({pending_review:"Submitted",in_review:"Under review",approved:"Approved",rejected:"Not accepted",withdrawn:"Withdrawn",published:"Published",unpublished:"Unpublished",archived:"Archived"}[v]||String(v||"").replace(/_/g," "));
+  let user=null,author=null;
+  const showDashboard=()=>{auth.hidden=true;$("portal-dashboard").hidden=false;loadDashboard();};
+  const boot=async()=>{
+    const {data:{session}}=await client.auth.getSession();
+    if(session?.user){user=session.user;showDashboard();}
+    else{$("portal-login-form").hidden=false;}
+    client.auth.onAuthStateChange((event,sessionNow)=>{
+      if(sessionNow?.user){user=sessionNow.user;showDashboard();}
+      else if(event==="SIGNED_OUT"){$("portal-dashboard").hidden=true;auth.hidden=false;}
+    });
+    const type=new URLSearchParams(location.search).get("type");
+    if(type==="invite"||location.hash.includes("access_token")){$("portal-login-form").hidden=true;$("portal-password-form").hidden=false;}
+  };
+  $("portal-login-form").addEventListener("submit",async e=>{
+    e.preventDefault();const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;
+    const {data,error}=await client.auth.signInWithPassword({email:$("portal-email").value.trim(),password:$("portal-password").value});
+    button.disabled=false;if(error)return say($("portal-auth-message"),error.message,"error");
+    user=data.user;showDashboard();
+  });
+  $("portal-password-form").addEventListener("submit",async e=>{
+    e.preventDefault();const password=$("portal-new-password").value;
+    if(password.length<10)return say($("portal-auth-message"),"Use at least 10 characters for your password.","error");
+    const {data,error}=await client.auth.updateUser({password});
+    if(error)return say($("portal-auth-message"),error.message,"error");
+    user=data.user;say($("portal-auth-message"),"Your author account is active. Welcome to BBC.","success");showDashboard();
+  });
+  $("portal-reset").addEventListener("click",async()=>{
+    const email=$("portal-email").value.trim();if(!email)return say($("portal-auth-message"),"Enter your email address first.","error");
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    say($("portal-auth-message"),error?error.message:"If an account exists for that email, a password reset link will be sent.",error?"error":"success");
+  });
+  $("portal-signout").addEventListener("click",()=>client.auth.signOut());
+  async function loadDashboard(){
+    if(!user)return;
+    const {data:profile,error}=await client.from("authors").select("id,display_name,email,biography,website_url,social_links,profile_completed_at").eq("auth_user_id",user.id).maybeSingle();
+    if(error||!profile){$("portal-author-name").textContent="your account";return say($("portal-auth-message"),error?.message||"We couldn't find an author profile for this account. Please contact BBC.","error");}
+    author=profile;$("portal-author-name").textContent=profile.display_name;
+    $("portal-bio").value=profile.biography||"";$("portal-website").value=profile.website_url||"";
+    $("portal-socials").value=Array.isArray(profile.social_links)?profile.social_links.join("\n"):"";
+    const [submissions,books,events]=await Promise.all([
+      client.from("book_submissions").select("id,book_title,author_name,genre,status,book_url,created_at,converted_book_id").eq("author_id",author.id).is("deleted_at",null).order("created_at",{ascending:false}),
+      client.from("books").select("id,title,slug,genre,publication_status,review_status,external_read_url,deleted_at,created_at").eq("author_id",author.id).order("created_at",{ascending:false}),
+      client.from("author_status_events").select("id,submission_id,book_id,event_key,public_message,created_at").eq("author_id",author.id).order("created_at",{ascending:false}).limit(100)
+    ]);
+    const failure=submissions.error||books.error||events.error;if(failure)return say($("portal-auth-message"),failure.message,"error");
+    const s=submissions.data||[],b=books.data||[],h=events.data||[];
+    $("portal-total").textContent=String(s.length+b.filter(x=>!s.some(y=>y.converted_book_id===x.id)).length);
+    $("portal-live").textContent=String(b.filter(x=>x.publication_status==="published"&&!x.deleted_at).length);
+    $("portal-review").textContent=String(s.filter(x=>["pending_review","in_review"].includes(x.status)).length);
+    const cards=[];
+    s.forEach(item=>{
+      const book=b.find(x=>x.id===item.converted_book_id);
+      const state=book?(book.deleted_at?"removed":book.publication_status):item.status;
+      const publicLink=book?.publication_status==="published"&&!book.deleted_at?"<a href='../pages/book.html?slug="+encodeURIComponent(book.slug)+"' target='_blank' rel='noopener'>View BBC page ↗</a>":"";
+      const external=item.book_url?"<a href='"+esc(item.book_url)+"' target='_blank' rel='noopener'>Where readers can find it ↗</a>":"";
+      cards.push("<article class='author-book-row'><div><p class='eyebrow'>"+esc(item.genre||"Book submission")+"</p><h3>"+esc(item.book_title)+"</h3><span class='author-status status-"+esc(state)+"'>"+esc(statusLabel(state))+"</span><p class='author-portal-muted'>Submitted "+esc(date(item.created_at))+"</p><div class='author-book-links'>"+publicLink+external+"</div></div></article>");
+    });
+    b.filter(book=>!s.some(x=>x.converted_book_id===book.id)).forEach(book=>{
+      const state=book.deleted_at?"removed":book.publication_status;
+      cards.push("<article class='author-book-row'><div><p class='eyebrow'>BBC catalogue</p><h3>"+esc(book.title)+"</h3><span class='author-status status-"+esc(state)+"'>"+esc(statusLabel(state))+"</span>"+(state==="published"?"<p><a href='../pages/book.html?slug="+encodeURIComponent(book.slug)+"' target='_blank' rel='noopener'>View BBC page ↗</a></p>":"")+(book.external_read_url?"<p><a href='"+esc(book.external_read_url)+"' target='_blank' rel='noopener'>Where readers can find it ↗</a></p>":"")+"</div></article>");
+    });
+    $("portal-books").innerHTML=cards.length?cards.join(""):"<p class='author-portal-muted'>You haven't submitted a book yet. When you do, it will appear here.</p>";
+    $("portal-history").innerHTML=h.length?h.map(item=>"<article><time>"+esc(date(item.created_at))+"</time><p>"+esc(item.public_message)+"</p></article>").join(""):"<p class='author-portal-muted'>Your status updates will appear here.</p>";
+  }
+  $("portal-profile-form").addEventListener("submit",async e=>{
+    e.preventDefault();if(!author)return;
+    const socials=$("portal-socials").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+    if(socials.some(x=>{try{return !["http:","https:"].includes(new URL(x).protocol);}catch{return true;}}))return say($("portal-profile-message"),"Please use valid website links, one per line.","error");
+    const {error}=await client.from("authors").update({biography:$("portal-bio").value.trim()||null,website_url:$("portal-website").value.trim()||null,social_links:socials,profile_completed_at:new Date().toISOString()}).eq("id",author.id);
+    say($("portal-profile-message"),error?error.message:"Your author profile has been saved.",error?"error":"success");
+  });
+  boot();
+})();
