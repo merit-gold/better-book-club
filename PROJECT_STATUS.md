@@ -29,9 +29,9 @@
 
 ## Catalogue and editorial rules
 
-- Supabase is the authoritative public catalogue whenever the client is configured.
-- Only books that are approved, published, and not deleted are returned from the live public catalogue.
-- Static `data/books.json` is a fallback for environments where no Supabase client is configured; it must not override live moderation or publication state.
+- Approved, published, non-deleted Supabase records are merged into the curated catalogue and override matching static entries.
+- `data/books.json` remains the curated baseline while imported records undergo cover-rights review; newly added live catalogue entries can appear without hardcoding them into the homepage.
+- A live published record takes precedence over its matching curated JSON entry.
 - Homepage Featured shelf: maximum five books.
 - Homepage Worth Discovering shelf: maximum four books.
 - Explore previews: maximum five books per collection.
