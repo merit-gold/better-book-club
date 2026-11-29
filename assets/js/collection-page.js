@@ -7,8 +7,9 @@
     "past-features": { title: "Past Features", description: "A growing archive of books that have already had their moment with Better Book Club." }
   };
   const params = new URLSearchParams(window.location.search);
-  const key = params.get("collection") || "featured";
-  const config = labels[key] || labels.featured;
+  const requestedKey = params.get("collection") || "featured";
+  const key = Object.prototype.hasOwnProperty.call(labels, requestedKey) ? requestedKey : "featured";
+  const config = labels[key];
   const title = document.getElementById("collection-title");
   const description = document.getElementById("collection-description");
   const count = document.getElementById("collection-count");
@@ -21,6 +22,9 @@
   title.textContent = config.title;
   description.textContent = config.description;
   document.title = config.title + " — Better Book Club";
+  document.querySelectorAll(".collection-nav a").forEach(link => {
+    if (new URL(link.href).searchParams.get("collection") === key) link.setAttribute("aria-current", "page");
+  });
 
   const makeCard = book => {
     const article = document.createElement("article");
