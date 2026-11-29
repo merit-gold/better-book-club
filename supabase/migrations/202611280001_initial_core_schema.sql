@@ -253,46 +253,42 @@ using (status = 'published' and deleted_at is null);
 -- Admin access is role-gated in the database, not by hidden frontend routes.
 create policy "Admins manage admin members"
 on public.admin_members for all to authenticated
-using (private.has_admin_role(array['owner','admin']::public.admin_role[]))
-with check (public.has_admin_role(array['owner','admin']::public.admin_role[]));
+using (private.has_admin_role(array['owner']::public.admin_role[]))
+with check (private.has_admin_role(array['owner']::public.admin_role[]));
 
 create policy "Admins manage authors"
 on public.authors for all to authenticated
 using (private.is_admin())
-with check (public.is_admin());
+with check (private.is_admin());
 
 create policy "Admins manage collections"
 on public.collections for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (private.is_admin())
+with check (private.is_admin());
 
 create policy "Admins manage books"
 on public.books for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (private.is_admin())
+with check (private.is_admin());
 
 create policy "Admins manage book collection links"
 on public.book_collections for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (private.is_admin())
+with check (private.is_admin());
 
 create policy "Admins manage submissions"
 on public.book_submissions for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (private.is_admin())
+with check (private.is_admin());
 
 create policy "Admins manage posts"
 on public.posts for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (private.is_admin())
+with check (private.is_admin());
 
 create policy "Admins read audit log"
 on public.admin_audit_log for select to authenticated
-using (public.is_admin());
-
-create policy "Admins insert audit log"
-on public.admin_audit_log for insert to authenticated
-with check (public.is_admin());
+using (private.is_admin());
 
 -- Explicit grants are required for Data API access on newly created projects.
 -- RLS policies remain the row-level security boundary.
