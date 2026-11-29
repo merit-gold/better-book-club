@@ -590,3 +590,6 @@ Use this format:
 - Updated AI workflow and continuity documentation for direct ChatGPT implementation; refreshed project status and next steps.
 - Static HTML link/anchor, button-type, image-alt, external-link, h1, and JavaScript native-dialog checks passed.
 - Browser/visual QA remains pending. No production deployment or merge to main occurred.
+
+
+- Redesigned the admin sign-in and workspace layout: replaced the fixed two-column left-content/right-image split with a compact full-width photographic masthead, centered sign-in panel, and wide responsive admin workspace. The image remains as a restrained secondary visual rather than occupying half the page. Existing admin sections and scripts are preserved; browser visual review remains pending.
