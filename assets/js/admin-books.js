@@ -117,7 +117,6 @@
   });
   $("reject-book-button").addEventListener("click",async()=>{
     if(!editingBook)return;
-    const note=prompt("Add an internal reason for rejecting this book (optional):") || "";
     if(!confirm("Reject this book? It will remain private and can be edited and resubmitted for review."))return;
     try{
       const {error}=await client.from("books").update({review_status:"rejected",publication_status:"unpublished",approved_at:null,approved_by:null}).eq("id",editingBook.id);
