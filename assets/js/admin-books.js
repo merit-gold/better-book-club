@@ -152,6 +152,8 @@
       }else if(type==="publish"){
         if(book.review_status!=="approved")throw new Error("Approve this book before publishing.");
         if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))throw new Error("Verify cover rights before publishing. Update the book's cover rights status first.");
+        if(!String(book.cover_rights_note||"").trim())throw new Error("Add an internal note recording the permission, licence or public-domain basis.");
+        if(!book.cover_storage_path&&!book.cover_url)throw new Error("Upload an authorised cover before publishing.");
         if(!confirm('Publish "'+book.title+'" to its selected public collection(s)?'))return;
         if(book.cover_storage_path){const promoted=await client.functions.invoke("publish-book-cover",{body:{book_id:book.id}});if(promoted.error)throw promoted.error;if(promoted.data?.error)throw new Error(promoted.data.error);}
         await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id});
