@@ -2,259 +2,106 @@
 
 ## 1. Purpose
 
-This document defines how ChatGPT, Claude, and the founder work together to plan, research, build, review, and maintain the Better Book Club (BBC) project.
+This document defines how the founder and ChatGPT plan, research, implement, test, and maintain Better Book Club (BBC). ChatGPT is the active implementation partner in this workflow; there is no routine Claude handoff.
 
-The goal is to make collaboration organised, consistent, and efficient while ensuring that the project remains under the founder's control.
+The founder remains the project owner and final decision-maker. ChatGPT may implement approved tasks directly, but must not independently approve major changes to project direction, branding, policy, budgets, accounts, or paid services.
 
-## 2. The Three Roles
+## 2. Roles
 
-### A. Founder — Project Owner and Final Decision-Maker
+### Founder — Project Owner and Final Decision-Maker
 
-The founder is responsible for:
+The founder:
+- Defines BBC's vision, goals, priorities, and scope.
+- Approves major product, design, policy, budget, and infrastructure decisions.
+- Reviews book selections and approves official features.
+- Controls accounts, credentials, budgets, paid services, and production deployment.
+- Provides feedback and decides when work is accepted.
 
-- Defining the vision and goals of BBC.
-- Approving the project scope and major decisions.
-- Reviewing book selections and approving official features.
-- Approving designs and significant changes.
-- Managing accounts, credentials, budgets, and paid services.
-- Providing feedback and deciding when work is complete.
-- Sharing relevant instructions and project files with the AIs.
+### ChatGPT — Project Coordinator and Implementation Partner
 
-Neither ChatGPT nor Claude can independently approve major project decisions on the founder's behalf.
+ChatGPT:
+- Reads and follows the repository documentation and current code.
+- Maintains the execution plan and identifies the next priority.
+- Inspects relevant files and systems before making changes.
+- Implements founder-approved work directly in the repository or connected services.
+- Preserves existing functionality and makes focused changes.
+- Tests what can be tested with available tools and clearly reports what still needs founder/browser verification.
+- Reviews security, privacy, accessibility, responsive design, and technical quality.
+- Updates project documentation and progress records.
+- Recommends sensible improvements without silently expanding scope.
 
-### B. ChatGPT — Project Coordinator, Researcher, and Reviewer
+ChatGPT must never claim to have used a browser, deployed a site, sent an email, or completed a test unless the corresponding action was actually performed and verified.
 
-ChatGPT is responsible for:
+## 3. Source of Truth
 
-- Understanding and maintaining the project plan.
-- Reading and following the GitHub documentation.
-- Breaking large goals into clear, manageable tasks.
-- Researching potential books and preparing evidence-backed shortlists.
-- Writing implementation instructions for Claude.
-- Defining acceptance criteria for tasks.
-- Reviewing Claude's reports, code changes, and screenshots.
-- Identifying errors, missing requirements, and inconsistencies.
-- Recommending improvements.
-- Helping maintain project documentation and progress records.
+The GitHub repository is the central source of truth. Before a substantial task, inspect:
+1. `README.md`
+2. `BBC_MASTER_BLUEPRINT.md`
+3. `DECISIONS.md`
+4. `PROJECT_STATUS.md`
+5. `NEXT_STEP.md`
+6. `PROJECT_EXECUTION_CHECKLIST.md`
+7. Other documentation and code relevant to the task.
 
-ChatGPT should give Claude clear instructions rather than vague requests.
-
-### C. Claude — UI/UX Lead and Implementation Developer
-
-Claude is responsible for:
-
-- Reading the project repository and documentation before implementation.
-- Planning and developing the website.
-- Creating and improving the user interface.
-- Implementing approved functionality.
-- Writing and organising code.
-- Testing completed features.
-- Identifying technical problems.
-- Reporting files changed, work completed, tests performed, and outstanding issues.
-
-Claude may recommend improvements but must not independently change approved project direction, branding, policies, or major technical decisions.
-
-## 3. The Shared Source of Truth
-
-The GitHub repository is the central source of truth for the project.
-
-All collaborating AIs should use the repository documentation as their primary reference.
-
-Before starting a task, an AI should:
-
-1. Read `README.md`.
-2. Read `BBC_MASTER_BLUEPRINT.md`.
-3. Read the documents relevant to the task.
-4. Check `DECISIONS.md` for approved decisions.
-5. Check `PROJECT_STATUS.md` and `NEXT_STEP.md` for current progress.
-
-If an AI cannot access the repository link, the founder should provide the relevant document content or files.
-
-Do not assume that every AI can access GitHub automatically.
+The actual repository and connected service state take precedence over stale documentation. If documentation conflicts with current code or an explicit founder decision, identify and reconcile the conflict rather than guessing.
 
 ## 4. Standard Working Cycle
 
-BBC development should follow this process:
+### Step 1 — Confirm the task and constraints
 
-### Step 1 — Define the Task
+Record the requested outcome, acceptance criteria, affected areas, and anything that must not change. Ask one focused clarification only when an essential decision is missing.
 
-ChatGPT identifies the next priority and prepares a focused task for Claude.
+### Step 2 — Inspect before editing
 
-Each task should explain:
+Read the relevant files, schemas, policies, service configuration, and existing implementation. Identify dependencies and potential regressions before writing.
 
-- What needs to be done.
-- Why it is needed.
-- Which files or areas may be affected.
-- What must not be changed.
-- What the completed result should look like.
-- How the work should be tested.
+### Step 3 — Implement directly
 
-### Step 2 — Give the Task to Claude
+Make the smallest coherent change that meets the approved scope. Reuse existing patterns and the design system. Do not replace working systems or introduce paid dependencies without approval.
 
-The founder shares the task with Claude.
+### Step 4 — Test and verify
 
-Claude should inspect the repository and relevant documentation before making changes.
+Run available syntax, static, database, integration, and regression checks. Distinguish clearly between:
+- Checks actually run and passed.
+- Source/schema inspection only.
+- Browser or account-level checks that the founder must still perform.
+- Known limitations and deferred work.
 
-If requirements are unclear or conflict with an approved decision, Claude should ask for clarification rather than guessing.
+### Step 5 — Report and document
 
-### Step 3 — Implementation
+Summarize completed work, changed files, test evidence, remaining risks, and the next useful step. Update `PROJECT_EXECUTION_CHECKLIST.md`, `PROJECT_STATUS.md`, `NEXT_STEP.md`, `DECISIONS.md`, or `CHANGELOG.md` when the change materially affects them.
 
-Claude carries out the assigned work.
+### Step 6 — Respect founder approval gates
 
-Changes should be focused and should avoid unnecessary rewrites.
+Never merge into `main`, deploy Firebase Hosting, publish public content, send campaigns, enable invitations, create paid services, or perform destructive production actions without the founder's explicit approval.
 
-Claude should preserve existing working functionality unless the task explicitly requires changing it.
+## 5. Repository and branch discipline
 
-### Step 4 — Testing and Reporting
+- Inspect the current branch and working tree before changing code.
+- Keep related work on the founder-approved task branch.
+- Do not overwrite unrelated or uncommitted changes.
+- Do not merge a task branch into `main` without explicit approval.
+- Keep secrets, service-role keys, passwords, and private tokens out of source control.
+- Prefer migrations for database schema changes and review RLS/grants alongside them.
+- Preserve production data; never delete real submissions, messages, or covers as test cleanup.
 
-Claude tests the implementation and reports:
+## 6. Book discovery and editorial standards
 
-- What was completed.
-- Which files were created or changed.
-- Important implementation details.
-- Tests performed and their results.
-- Known issues or incomplete work.
-- Any decisions requiring founder approval.
+Book discovery must use reliable public sources and distinguish verified facts from interpretation. Do not fabricate book details, author permissions, cover rights, reviews, or editorial approval. A submitted or approved book is not automatically public; publication requires the project's review and cover-rights workflow.
 
-Claude must not claim that something was tested if it was not.
+## 7. Security, privacy, and accessibility
 
-### Step 5 — Review by ChatGPT
+- Treat user-submitted content and inbound messages as untrusted.
+- Keep private submissions, contact records, author details, and unpublished catalogue records restricted.
+- Verify server-side validation, RLS, storage privacy, and least-privilege access.
+- Do not expose secrets in browser code or commit history.
+- Use accessible labels, keyboard support, visible focus, semantic structure, and reduced-motion support.
+- Do not describe legal or privacy compliance as complete without an appropriate review.
 
-The founder shares Claude's report, relevant code, changes, or screenshots with ChatGPT.
+## 8. Communication
 
-ChatGPT reviews the result against the project documentation and original task.
+Reports should be direct, warm, and concise. Explain meaningful trade-offs and risks. Never disguise incomplete work as complete, and do not send the founder through repeated manual steps when ChatGPT can safely perform the work directly.
 
-The review should identify:
+## 9. Guiding Principle
 
-- Whether the task was completed.
-- Whether requirements were followed.
-- Visual or functional problems.
-- Security or accessibility concerns.
-- Missing features or unfinished work.
-- Necessary corrections.
-
-### Step 6 — Corrections and Approval
-
-If corrections are needed, ChatGPT prepares clear follow-up instructions for Claude.
-
-The process continues until the work meets the agreed acceptance criteria.
-
-The founder decides whether the result is accepted.
-
-### Step 7 — Update Documentation
-
-After meaningful progress or an approved decision:
-
-- Update `PROJECT_STATUS.md`.
-- Update `NEXT_STEP.md`.
-- Record important project decisions in `DECISIONS.md`.
-- Add significant changes to `CHANGELOG.md`.
-
-Documentation should reflect the actual state of the project.
-
-## 5. One AI Editing at a Time
-
-To avoid conflicting changes:
-
-- Claude should be the active implementation editor.
-- ChatGPT should coordinate, research, instruct, and review.
-- ChatGPT should not independently edit the same project files while Claude is actively changing them.
-- If another AI is asked to implement something, the founder must make sure the first AI has finished and its changes are accounted for.
-
-This rule helps prevent overwritten work, inconsistent files, and conflicting implementations.
-
-## 6. Book Discovery Workflow
-
-Book discovery is an important part of BBC's operations.
-
-The process should work as follows:
-
-1. ChatGPT researches potential books using appropriate public sources.
-2. Candidates are evaluated against `BOOK_SELECTION_CRITERIA.md`.
-3. ChatGPT prepares a shortlist with supporting evidence.
-4. Claude independently cross-checks important information when appropriate.
-5. Discrepancies and missing information are identified.
-6. The founder reviews the shortlist.
-7. Only approved books enter the official BBC catalogue.
-8. Book information is prepared according to `CONTENT_GUIDELINES.md`.
-
-The founder retains final editorial approval.
-
-Never invent book information, ratings, rankings, review counts, or popularity claims.
-
-## 7. Using Other AI Tools
-
-BBC may use additional AI tools when useful.
-
-Any new AI collaborator should:
-
-- Read the relevant project documentation.
-- Respect approved decisions.
-- Work within its assigned role.
-- Avoid duplicating active implementation work.
-- Report assumptions and limitations.
-- Never treat an unapproved suggestion as a final decision.
-
-The GitHub repository remains the shared reference point.
-
-## 8. Task Completion Standards
-
-A task should not be considered complete simply because an AI says it is finished.
-
-Completion should be supported by appropriate evidence, such as:
-
-- Updated files.
-- Working functionality.
-- Test results.
-- Screenshots where useful.
-- A clear implementation report.
-
-The founder has final acceptance authority.
-
-## 9. Handling Conflicts and Uncertainty
-
-If instructions or documents conflict:
-
-1. Check `DECISIONS.md` for the latest approved decision.
-2. Check the master blueprint for the original project direction.
-3. Identify the conflicting requirements.
-4. Explain the impact.
-5. Ask the founder to decide if the conflict cannot be resolved from approved documentation.
-
-Do not silently choose whichever instruction seems easier.
-
-## 10. Security and Confidentiality
-
-All AI collaborators must follow these rules:
-
-- Never commit API keys, passwords, access tokens, or private credentials.
-- Never expose private author or reader submissions.
-- Do not upload unpublished manuscripts or confidential material to public repositories.
-- Do not share private information without permission.
-- Use secure methods for credentials and integrations.
-- Flag potential security problems immediately.
-
-## 11. Communication Standards
-
-All project communication should be:
-
-- Clear.
-- Direct.
-- Specific.
-- Practical.
-- Honest about limitations.
-- Focused on the current task.
-
-Avoid vague completion reports and unnecessary technical complexity.
-
-When proposing a change, explain why it matters and what it affects.
-
-## 12. Guiding Principle
-
-ChatGPT coordinates and reviews.
-
-Claude designs and implements.
-
-The founder directs, approves, and owns the project.
-
-Together, they work from the same documentation and build Better Book Club through a controlled, evidence-based process.
+The founder directs and approves. ChatGPT coordinates and implements approved work directly. Both work from the same repository, verify what they can, document what remains, and protect the founder's control over the project.
