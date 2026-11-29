@@ -47,7 +47,22 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Confirm anonymous roles have no table privileges, non-admin authenticated identities see no rows, and admin identities have read/update privileges.
 - [ ] Run the form from the local browser and confirm a real message appears in the admin inbox.
 
-## D. Newsletter — APPROVED, QUEUED
+## D. Website corrections — IMPLEMENTED; BROWSER REVIEW PENDING
+
+- [x] Replace the Discord community-invite placeholder with a direct private-message profile link for the founder; remove unused invite configuration scripts.
+- [x] Homepage Featured shelf renders a maximum of five collection members, newest collection assignments first when live assignment timestamps are available.
+- [x] Homepage Worth Discovering shelf renders a maximum of four collection members using the same newest-first collection logic.
+- [x] Explore page limits every collection preview to five cards and adds a matching “See more” link.
+- [x] Explore collection navigation routes to dedicated collection catalogue pages rather than in-page anchors.
+- [x] Add a reusable standalone collection page for all five catalogue collections, with twelve books per initial batch and a Load more control.
+- [x] Replace native JavaScript confirmation prompts in admin book, submission, and journal actions with a shared accessible confirmation dialog.
+- [x] Static scan of repository JavaScript found no remaining native alert(), confirm(), or prompt() calls.
+- [ ] Browser-test all collection routes, newest-first ordering after adding a book to a collection, Load more, and empty states.
+- [ ] Browser-test the confirmation dialog with mouse, keyboard, Escape, focus behaviour, and destructive actions.
+- [ ] Verify Discord profile opens correctly while signed out and signed in; actual DM availability depends on Discord privacy settings.
+- [ ] Review responsive layouts and image loading in desktop and mobile browsers.
+
+## E. Newsletter — APPROVED, QUEUED
 
 - [ ] Add functional signup form(s) to the agreed website locations.
 - [ ] Create subscriber storage in Supabase with consent, status, source, timestamps, and unsubscribe/suppression handling.
@@ -57,17 +72,19 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Ensure book approval or newsletter inclusion never triggers an automatic send.
 - [ ] Test signup, confirmation, unsubscribe, suppression, campaign preview, and controlled sending.
 
-## E. Club Journal hero image — APPROVED, QUEUED
+## F. Club Journal hero image — IMPLEMENTED; BROWSER REVIEW PENDING
 
-- [ ] Select a suitable Unsplash editorial/reading photograph.
-- [ ] Add it to the existing hero treatment with responsive crop and sufficient text contrast.
-- [ ] Preserve the current page design and verify desktop/mobile presentation.
+- [x] Select a free-to-use Unsplash editorial photograph of a vintage writing desk and open journal (Magic Fan; photo page linked from the hero for credit).
+- [x] Add it to the full-width hero treatment with responsive crop and layered contrast shading to match the site's other photographic heroes.
+- [ ] Verify image loading, text contrast, and desktop/mobile crop in the local browser.
 
-## F. Full-site audit and project documentation
+## G. Full-site audit and project documentation — IN PROGRESS
 
 - [ ] Reconcile stale/conflicting project documentation with the founder-approved Firebase + Supabase architecture and current workflow.
-- [ ] Update the AI workflow documentation to reflect direct ChatGPT implementation (no Claude handoff).
-- [ ] Audit public navigation, forms, links, accessibility, responsive layouts, security configuration, and broken/missing assets.
+- [x] Update AI_WORKFLOW.md and AI_HANDOFF_PROMPT.md to reflect direct ChatGPT implementation (no Claude handoff).
+- [x] Run a static audit across all HTML pages: local href/src targets resolve, in-page anchors exist, buttons declare type, images include alt text, external new-tab links include rel, and every page has an h1.
+- [x] Scan all repository JavaScript files for native alert(), confirm(), and prompt() calls; none remain.
+- [ ] Complete visual/browser audit of public pages and admin at desktop and mobile widths, including image loading, form states, keyboard interaction, and responsive overflow.
 - [ ] Record any newly discovered work here before expanding scope.
 - [ ] Run a final regression check before any production deployment.
 
