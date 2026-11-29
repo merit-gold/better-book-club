@@ -1028,3 +1028,15 @@ em { font-weight: 400; }
 .contact-note-section .author-form-message.success{color:#356344}
 .author-submission-form [data-intake-message]{min-height:1.5em}
 @media(max-width:640px){.author-interest-options{padding:12px}.contact-note-section .author-submission-form{padding:20px}}
+
+/* Direct contact routes: founder email and configurable Discord invite */
+.contact-direct-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:2rem 0 2.25rem}
+.contact-direct-card{display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:1.4rem 1.5rem;border:1px solid rgba(246,240,231,.25);background:rgba(255,255,255,.055);color:var(--paper);text-decoration:none}
+.contact-direct-card:hover{border-color:#d8b98e;background:rgba(255,255,255,.09);color:var(--paper)}
+.contact-direct-kicker{margin-bottom:.8rem;color:#e2c29a;font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.contact-direct-card strong{font:400 1.6rem/1.2 var(--serif)}
+.contact-direct-detail{margin-top:.6rem;color:rgba(246,240,231,.76);font-size:11px;overflow-wrap:anywhere}
+.contact-direct-action{display:inline-flex;gap:.5rem;align-items:center;margin-top:auto;padding-top:1.25rem;color:#e2c29a;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.contact-direct-pending{margin-top:auto;padding-top:1.25rem;color:rgba(246,240,231,.62);font-size:10px;font-style:italic}
+.contact-direct-card[hidden],.contact-direct-action[hidden],.contact-direct-pending[hidden]{display:none!important}
+@media(max-width:600px){.contact-direct-options{grid-template-columns:1fr}.contact-direct-card{min-height:165px}}
