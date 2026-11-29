@@ -21,12 +21,12 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Verify a successful live submission through the local form to the deployed Supabase function. The 2026-11-29 request returned HTTP 200; a `pending_review` row was persisted with author linkage and consent timestamp. The matching cover object exists in the private `submission-covers` bucket. Invitations remain disabled and are excluded from this completion gate.
 - [ ] Test duplicate/existing author handling, signed-in author handling, and author portal access.
 - [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
-- [x] Verify the admin review implementation, approval/rejection path, private signed-cover handling, RLS policies, and admin-only approval RPC protections by source/schema inspection. The live submission is persisted as `pending_review`; final visual confirmation in the admin queue is still to be made.
+- [x] Verify the admin review implementation, approval/rejection path, private signed-cover handling, RLS policies, and admin-only approval RPC protections by source/schema inspection. Founder visually confirmed that the live `Wura Ati Fadaka` submission appears in the admin review queue.
 - [ ] Complete session-based privacy checks with anonymous, author, and admin sessions.
 - [ ] Confirm the form's success/error messages accurately reflect whether the submission and invitation succeeded.
 - [x] Record the successful live submission and private cover persistence test evidence in this checklist.
 
-**Current completion gate:** verify the local form against the deployed Supabase function, confirm the submission and private cover are visible only to authorized admins, and verify the admin review workflow. Author invitations are explicitly deferred and do not block Part A's submission/review completion. Production hostname/CORS/redirect configuration is a pre-launch task; do not publish as part of this work.
+**Current status:** the live submission flow, private cover persistence, and admin review-queue visibility have been confirmed. Remaining Part A QA includes duplicate/existing-author and signed-in-author scenarios, author portal access, validation/failure-path tests, and session-based privacy checks. Author invitations are the only intentionally deferred feature; production hostname/CORS/redirect configuration remains a pre-launch task.
 
 ## B. Reader applications — APPROVED, QUEUED
 
@@ -161,3 +161,10 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - This is a real founder submission, not a disposable QA record. Do not delete or alter it.
 - Admin review code, RLS policies, private signed-cover handling, and admin-only approval RPC protections have been inspected. The submission is awaiting editorial review; final visual confirmation in the admin queue and session-based privacy tests remain.
 - Author invitations remain disabled and deferred. No invitation was sent. Production Firebase hostname/CORS/Auth redirect setup remains a pre-launch task, not a local Part A blocker.
+
+
+## A progress update — 2026-11-29 (admin queue visually confirmed)
+
+- Founder confirms the real `Wura Ati Fadaka` submission is visible in the admin review queue.
+- The core author-submission path is now confirmed end-to-end: form submission, HTTP 200 response, pending-review database record, private cover object, and admin queue visibility.
+- Remaining Part A QA is still tracked above; author invitations remain intentionally deferred and disabled.
