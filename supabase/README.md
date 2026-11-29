@@ -10,7 +10,7 @@ This directory contains the database foundation for BBC's Phase 1 backend.
 - **Frontend:** Existing HTML5, Bootstrap 5, and Vanilla JavaScript.
 - **Newsletter campaigns and delivery:** deliberately deferred to a later, separate phase.
 
-No Supabase project has been provisioned by this repository change. The founder should own the Supabase and Firebase accounts. No paid plan, billing method, or production resource should be activated without explicit approval.
+A founder-owned Supabase project has now been connected for Phase 1 development. The founder should own the Supabase and Firebase accounts. No paid plan, billing method, or production resource should be activated without explicit approval.
 
 ## Phase 1 migration
 
@@ -32,14 +32,13 @@ Public read policies expose only approved and published books, active collection
 
 ## Important setup and security notes
 
-1. Create a Supabase project under the founder's account when ready.
-2. Start with a development project; do not connect production data during initial testing.
-3. Install and use the Supabase CLI, link the intended project, and inspect the migration before applying it.
-4. Apply migrations through the CLI so schema changes remain version-controlled.
-5. Create the first Auth user through the Supabase Auth administration interface. Then grant that user the `owner` role by inserting their Auth user UUID into `public.admin_members` using the SQL editor as a trusted project owner. Never create a public admin sign-up route.
-6. Do not put a service-role key, database password, access token, or other secret in this repository or browser JavaScript.
-7. Review and test Row Level Security with anonymous, ordinary authenticated, and administrator sessions before connecting the public website.
-8. Do not import the current `data/books.json` into a live database until the migration mapping has been reviewed and the development schema has passed tests.
+1. The connected project is the Phase 1 development project; do not connect production data during initial testing.
+2. The initial migration is being security-reviewed in GitHub before it is applied to the connected project.
+3. Apply migrations only after the SQL has passed review and the target project has been reconfirmed.
+4. Create the first Auth user through Supabase Auth administration. Then grant that user the `owner` role by inserting their Auth user UUID into `public.admin_members` using the SQL editor as a trusted project owner. Never create a public admin sign-up route.
+5. Do not put a service-role key, database password, access token, or other secret in this repository or browser JavaScript.
+6. Review and test Row Level Security with anonymous, ordinary authenticated, and administrator sessions before connecting the public website.
+7. Do not import the current `data/books.json` into a live database until the migration mapping has been reviewed and the development schema has passed tests.
 
 ## Current boundary
 
