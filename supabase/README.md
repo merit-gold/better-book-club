@@ -33,19 +33,25 @@ Public read policies expose only approved and published books, active collection
 ## Important setup and security notes
 
 1. The connected project is the Phase 1 development project; do not connect production data during initial testing.
-2. The core schema and admin-membership, book, submission, post, author-audit and policy-hardening migrations have been applied to the development project. The founder has successfully tested admin sign-in. OTP expiry was adjusted by the founder. Leaked-password protection is unavailable on the current plan and remains a known plan limitation. Current admin screens cover books, authors, submissions and admin-authored posts; public submission intake and public catalogue integration are still outstanding.
+2. The core schema and admin-membership, book, submission, post, author-audit and policy-hardening migrations have been applied to the development project. The founder has successfully tested admin sign-in. OTP expiry was adjusted by the founder. Leaked-password protection is unavailable on the current plan and remains a known plan limitation. Current admin screens cover books, authors, submissions and admin-authored posts. The author submission form, author portal, and submission Edge Function source are in the development branch; public intake remains disabled until Turnstile, site URL, Auth redirects, and reliable email delivery are configured.
 3. Apply migrations only after the SQL has passed review and the target project has been reconfirmed.
 4. Create the first Auth user through Supabase Auth administration. Then grant that user the `owner` role by inserting their Auth user UUID into `public.admin_members` using the SQL editor as a trusted project owner. Never create a public admin sign-up route.
 5. Do not put a service-role key, database password, access token, or other secret in this repository or browser JavaScript.
 6. Review and test Row Level Security with anonymous, ordinary authenticated, and administrator sessions before connecting the public website.
 7. Do not import the current `data/books.json` into a live database until the migration mapping has been reviewed and the development schema has passed tests.
 
+## Author portal and submission workflow
+
+The founder approved a concise public submission form, invitation-based account creation, one author account for multiple books, author self-service profile completion, and a private status dashboard. Authors can read only their own profiles, submissions, books, and author-visible status events. Admin notes remain private. The author_status_events table intentionally stores author-visible messages only.
+
+The submission Edge Function source is in supabase/functions/submit-book/index.ts. It requires SITE_URL and TURNSTILE_SECRET_KEY secrets and uses Supabase Auth invitation email. The form's Turnstile site-key placeholder must be replaced with the real site key. Do not expose the form as accepting submissions until those settings and email delivery are tested. The private submission-covers bucket keeps submitted covers inaccessible to the public; admin review creates short-lived signed previews.
+
 ## Current boundary
 
 This is a schema foundation, not a finished backend. It does not yet include:
-- Public submission intake, admin audit-history screens, and public catalogue integration.
+- Edge Function deployment/configuration and public submission activation, admin audit-history screens, and public catalogue integration.
 - Book/submission management UI or public submission intake.
-- Storage buckets and cover upload handling.
+- Public cover promotion after rights clearance and reader-facing catalogue integration.
 - Newsletter subscriber management, campaign editor, or email delivery.
 - Firebase Hosting configuration or deployment.
 
