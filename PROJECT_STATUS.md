@@ -202,3 +202,31 @@ The founder remains the final authority on project direction, approvals, and sco
 - Updated `assets/js/explore.js` and `assets/css/bbc.css` to render source-linked text cards without requiring cover files or individual BBC book pages.
 - The 10 entries currently sit in Featured Books. Several are later books/novellas within a wider series; this is disclosed in the catalogue metadata rather than hidden.
 - Source-level implementation only; no browser visual QA has been performed by ChatGPT. `main` remains untouched.
+
+
+## 13. Phase 1 Backend Status — 2026-11-28
+
+**Architecture approved by founder:** Supabase PostgreSQL backend + Firebase Hosting frontend. Existing HTML5, Bootstrap 5, and Vanilla JavaScript stack is retained.
+
+### Phase 1 progress
+
+| Work item | Status |
+|---|---|
+| Core relational schema migration | Added to development branch; not yet applied to Supabase |
+| Supabase setup/security instructions | Added |
+| Admin authentication and dashboard | Not started |
+| Book and collection management UI | Not started |
+| Author submission intake and moderation UI | Not started |
+| Admin-created post manager | Not started |
+| RLS verification against a live project | Blocked until development project is provisioned |
+| Firebase Hosting configuration | Deferred until frontend/backend integration milestone |
+| Newsletter subscriber/campaign/delivery workflow | Deferred to separate future phase |
+
+No Supabase or Firebase project has been created by this repository change. No billing has been activated. No secrets or private user data have been added. `main` remains untouched.
+
+### Current Phase 1 artifact
+
+- `supabase/migrations/202611280001_initial_core_schema.sql`
+- `supabase/README.md`
+
+Next: founder-owned development Supabase project setup, migration review/application, and RLS verification.
