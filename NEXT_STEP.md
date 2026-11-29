@@ -3,24 +3,23 @@
 ## Current state
 - Active branch: `task-003/immersive-homepage-redesign`. Do not merge to `main` without explicit founder approval.
 - Approved architecture: Supabase backend + Firebase Hosting for the static frontend. No paid plan or hosting deployment is authorized.
-- Supabase Phase 1 core schema is applied to the development project.
-- The founder's BBC Auth user is provisioned and has the `owner` role in `public.admin_members`.
-- A first admin sign-in and dashboard shell now exists at `admin/index.html`. It uses the Supabase publishable key only, password authentication, a self-membership role check, sign-out, password reset request, and read-only dashboard totals.
-- The owner membership self-read RLS policy is live and its migration is committed.
+- Supabase core schema and book workflow/audit migration are applied to the development project.
+- Founder Auth user is confirmed and assigned the `owner` role in `public.admin_members`.
+- Founder has successfully tested the admin sign-in and accessed the workspace.
+- Admin workspace: `admin/index.html`; browser uses the Supabase publishable key only.
+- Book manager supports create/edit, search/filter, collection assignment, approve/reject, publish/unpublish, archive, soft-delete and restore. Database safeguards require approval and verified cover rights before publication; book and collection changes are audit logged.
+- The founder adjusted OTP expiry. Leaked-password protection remains unavailable on the current plan and is a documented plan limitation.
 - Newsletter subscriber and campaign features remain deferred to the separate later phase.
 
 ## Immediate next actions
-1. Complete security review and test the admin sign-in with the founder's account. Do not ask the founder to share their password.
-2. Build the admin books workflow: browse, create, edit, approve/reject, assign collections, publish/unpublish, archive, and soft-delete with audit events.
-3. Build author and submission review workflows with secure intake and spam controls.
-4. Build admin-created post CRUD, draft/publish/unpublish/archive, preserving `origin` distinctions.
-5. Import the curated catalogue only after field mapping, missing descriptions, source metadata, and cover-rights statuses are reviewed.
-6. Integrate public catalogue reads with Supabase after RLS tests pass.
-7. Complete anon/authenticated/owner/admin/editor RLS tests and resolve performance/security warnings before production.
-8. Configure Firebase Hosting only after the founder reviews the working admin and public site. No deploy or merge without approval.
+1. Continue admin operations with author records and external book-submission review.
+2. Build admin-authored post creation/editing, draft/publish/unpublish/archive and soft-delete, keeping origin distinct from external submissions.
+3. Add robust audit history views and verify role-based permissions for owner/admin/editor.
+4. Import the curated starter catalogue only after completing the six missing descriptions, source metadata review and cover-rights clearance.
+5. Connect public catalogue reads to Supabase only after anonymous/authenticated/admin RLS tests and browser QA.
+6. Configure Firebase Hosting after founder review. No production deploy or merge without approval.
 
-## Security notes
+## Security and scope
 - Never put Supabase secret/service-role keys in browser code.
-- The current admin page is a development implementation, not yet deployed or production-ready.
-- Supabase security advisor currently warns that Auth OTP expiry is longer than one hour and leaked-password protection is disabled. Review and enable appropriate protections before production.
-- Keep subscriber/newsletter functionality out of this phase.
+- Do not collect newsletter subscribers or implement newsletter delivery in this phase.
+- The admin workspace is a development implementation; it is not yet deployed.
