@@ -64,7 +64,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(req, { error: "Method not allowed." }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const secretKeys = (() => {
+    try {
+      return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? secretKeys.default ?? "";
   const siteUrlValue = Deno.env.get("SITE_URL");
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   if (!supabaseUrl || !serviceKey || !siteUrlValue || !turnstileSecret) {
