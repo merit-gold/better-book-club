@@ -41,7 +41,9 @@
       const at = am.assigned_at ? Date.parse(am.assigned_at) : 0;
       const bt = bm.assigned_at ? Date.parse(bm.assigned_at) : 0;
       if (at !== bt) return bt - at;
-      if (am.position != null && bm.position != null && am.position !== bm.position) return am.position - bm.position;
+      const ac = a.book.created_at ? Date.parse(a.book.created_at) : 0;
+      const bc = b.book.created_at ? Date.parse(b.book.created_at) : 0;
+      if (ac !== bc) return bc - ac;
       const ap = a.book.published_at ? Date.parse(a.book.published_at) : 0;
       const bp = b.book.published_at ? Date.parse(b.book.published_at) : 0;
       return ap !== bp ? bp - ap : a.index - b.index;
