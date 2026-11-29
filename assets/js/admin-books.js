@@ -47,6 +47,7 @@
     const fields=["title","author_name","slug","genre","publication_date","series","description","cover_url","cover_source_url","cover_credit","cover_rights_status","source_url","source_name","detail_source_url"];
     fields.forEach(name=>{ if(editor.elements[name]) editor.elements[name].value=book?.[name] ?? (name==="cover_rights_status"?"unverified":"");});
     $("approve-book-button").hidden=!book || book.review_status==="approved";
+    $("reject-book-button").hidden=!book || book.review_status==="rejected";
     $("book-collection-options").querySelectorAll("input").forEach(input=>input.checked=false);
     if(book){
       const {data,error}=await collectionIdsFor(book.id);
@@ -107,10 +108,22 @@
     const selected=[...$("book-collection-options").querySelectorAll("input:checked")].map(x=>x.value);
     if(!selected.length)return say(formMessage,"Choose at least one catalogue collection before approval.","error");
     try{
+      await syncCollections(editingBook.id,selected);
       const {error}=await client.from("books").update({review_status:"approved",approved_at:new Date().toISOString(),approved_by:activeUser.id}).eq("id",editingBook.id);
       if(error)throw error;
       say(formMessage,"Book approved and collections saved.","success");
-      await syncCollections(editingBook.id,selected); await load(); await openEditor(books.find(x=>x.id===editingBook.id));
+      await load(); await openEditor(books.find(x=>x.id===editingBook.id));
+    }catch(error){say(formMessage,error.message,"error");}
+  });
+  $("reject-book-button").addEventListener("click",async()=>{
+    if(!editingBook)return;
+    const note=prompt("Add an internal reason for rejecting this book (optional):") || "";
+    if(!confirm("Reject this book? It will remain private and can be edited and resubmitted for review."))return;
+    try{
+      const {error}=await client.from("books").update({review_status:"rejected",publication_status:"unpublished",approved_at:null,approved_by:null}).eq("id",editingBook.id);
+      if(error)throw error;
+      say(formMessage,"Book rejected. It remains private and can be edited later.","success");
+      await load(); await openEditor(books.find(x=>x.id===editingBook.id));
     }catch(error){say(formMessage,error.message,"error");}
   });
   tbody.addEventListener("click",async event=>{
