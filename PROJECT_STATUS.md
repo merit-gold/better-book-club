@@ -1,29 +1,26 @@
 # Better Book Club — Project Status
 
-## Current Status — 2026-11-29
+## Current Status — 2026-11-29 (latest update)
 
-- Approved architecture: Supabase backend + Firebase Hosting frontend. No paid plan or production deployment is authorized.
-- Admin workspace manages books, authors, submissions and admin-authored posts.
-- Routine book editing no longer asks for cover/source provenance URLs or credits. It uses a private cover upload, rights status and an internal permission record; slugs are generated automatically.
-- The development Supabase catalogue now contains 13 curated books, 10 authors and 18 collection assignments. All 13 books are approved but unpublished, with cover rights unverified.
-- The homepage, Explore and book-detail pages are connected to published Supabase records, merged with the current curated JSON catalogue as a transition fallback.
-- A private cover bucket, public delivery bucket, publication guard and deployed JWT-protected publish-book-cover function implement the rights-clearance path.
-- Published admin posts appear on the public Club Journal page. Drafts and unpublished posts remain private.
-- The author submission section has been moved to the third content section on the For Authors page.
-- Public submission intake remains inactive until Turnstile, site URL, Auth redirect and reliable invitation email delivery are configured. No public submission function is deployed.
-- No browser end-to-end QA, production deployment or merge to main has occurred. Main remains protected pending explicit founder approval.
+- Approved architecture: Supabase backend + Firebase Hosting frontend. No production deployment or merge to `main` is authorized.
+- Active branch: `task-003/immersive-homepage-redesign`.
+- Admin workspace manages books, authors, submissions, reader/contact inboxes, and admin-authored posts.
+- Supabase catalogue contains 13 imported curated books, 10 author profiles and collection assignments. Imported books remain unpublished until cover rights are cleared.
+- The public catalogue uses approved, published, non-deleted Supabase records as its source of truth. Static JSON is only a no-client fallback; it must not override publication or moderation state.
+- Part A author submission core flow is confirmed: the founder's real `Wura Ati Fadaka` submission is pending in the admin review queue and its cover is stored privately. Browser/session and edge-case QA remain open. Author invitations are intentionally deferred.
+- Part C reader-interest and general-contact forms, private database tables, Edge Function validation, and admin inboxes are implemented. Local browser end-to-end tests remain pending; contact email notifications remain disabled.
+- Discord contact now links directly to the founder's profile for private DMs; BBC does not advertise a server or community invite.
+- Task 003 website corrections are implemented on the branch: newest-first collection shelves, five-card Explore previews, dedicated collection catalogue pages with Load more, reusable admin confirmation dialog, and the Unsplash Club Journal hero. Browser visual and interaction review remains open.
+- Newsletter remains approved but queued, not started.
+- Static HTML reference/accessibility checks and JavaScript native-dialog scans have been performed. Full visual/browser QA remains outstanding.
+- No production deployment or merge to `main` has occurred. Do not deploy or merge without explicit founder approval.
 
 ## Historical Status — 2026-11-28
 
-**This update supersedes older roadmap/status statements below wherever they say the backend is deferred or the catalogue/public pages are awaiting approval.**
+**This historical update is superseded by the current status above wherever statements conflict.**
 
-- Public website pages and the starter catalogue have now been confirmed by the founder.
-- The active phase is **Stage B — backend, database, admin dashboard, and operational workflows**.
-- The active branch is `task-003/immersive-homepage-redesign`; `main` remains untouched pending explicit founder approval.
-- The founder has approved the functional admin and newsletter requirements recorded in `DECISIONS.md`, `TECHNICAL_ARCHITECTURE.md`, and `WEBSITE_SPECIFICATION.md`.
-- No backend provider, database, hosting provider, or newsletter delivery provider has yet been selected. Firebase remains a candidate, not an approved choice.
-- Backend implementation has not yet started. The immediate task is architecture/provider evaluation and a concrete data-flow plan, followed by founder approval before provider-specific implementation.
-
+- The project architecture and public page direction were still being established.
+- The active branch was `task-003/immersive-homepage-redesign`; `main` remained untouched pending founder approval.
 
 ## 2. Project Overview
 
@@ -39,17 +36,15 @@
 
 ## 3. Current Development Phase
 
-**Stage B — Backend, database, and admin operations (active phase; architecture selection pending)**
+**Task 003 — public workflows and website corrections (active).**
 
-Status: The public pages have been implemented on `task-003/immersive-homepage-redesign`; the founder has completed a site-wide review and is satisfied. The About page founder introduction and purpose refinement has been reviewed and accepted by the founder. The working branch has not been merged into `main`.
+- The founder has approved direct ChatGPT implementation; no Claude handoff is part of the active workflow.
+- Part A author submissions: core live submission and admin queue visibility confirmed; privacy/session and validation edge-case QA remains open; invitations deferred.
+- Part B reader interest and Part C general contact: implementation and backend controls complete; local browser E2E confirmation remains open.
+- Website corrections: collection previews and dedicated pages, confirmation dialog, Discord DM route, and Journal hero photo implemented; local browser QA remains open.
+- Newsletter: approved and queued for a later phase.
+- Hosting: Firebase Hosting remains the approved host. Local Firebase Hosting Emulator is available at `http://127.0.0.1:5000`; no public deployment has been authorized.
 
-- Phase 1 (project foundation and documentation): Completed.
-- Phase 2 (repository inspection and technical assessment): Completed. The report was reviewed with ChatGPT and the founder agreed the decisions recorded in `DECISIONS.md` on 2026-11-27.
-- Phase 3 (Foundation Skeleton): Committed to GitHub on `main` and reviewed. Real-browser and physical-device testing remain outstanding.
-- Stage A homepage: Immersive editorial redesign implemented on `task-003/immersive-homepage-redesign`; founder reports responsive layout and working page links.
-- Stage A About page: Existing design retained; the former generic “Why we exist” section has been replaced with a combined founder introduction and clearer explanation of BBC's purpose. The founder is identified as Aliyah Merit-gold, founder and Literary Growth Partner, with more than nine years' experience as supplied by the founder. Awaiting founder visual review of this refinement.
-- Stage A Explore Books page: Implemented with five editorial collections and a live cover-led catalogue of 10 researched books, including first-publication dates, Goodreads references and linked cover-source credits. Cover art is shown alongside the matching book details, with source links for attribution and edition reference.
-- For Authors has been implemented and refined after founder feedback; its final review is pending. For Readers has now been implemented on `task-003/immersive-homepage-redesign` and is awaiting founder review. Contact remains a placeholder. The founder has clarified that the homepage must act as a discovery gateway, with Featured Books visibly previewing real approved catalogue entries and Worth Discovering encouraging click-through exploration. The founder has also confirmed the delivery order: finish public page designs, populate the approved book catalogue and individual book pages, then build the admin dashboard, database and backend. Ten starter titles now appear as cover-led cards in Explore Books, with linked cover-source references. The homepage Featured Books section also reads the same approved catalogue and previews the first five covers. Author service payments, where applicable, are handled outside the website; submitting a book through the future website form itself carries no submission charge, and every submission must await admin approval before public listing.
 ## 4. Documentation Progress
 
 The planned documentation set is present, including `WEBSITE_SPECIFICATION.md`:
