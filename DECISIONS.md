@@ -186,3 +186,20 @@ Supabase provides a managed PostgreSQL database; Firebase's common database opti
 The Supabase recommendation is based on BBC's relational requirements: many-to-many book-to-collection placement, canonical book records reused in newsletters, separate editorial/publication/newsletter states, author submissions, posts, subscriber consent, and audit trails.
 
 A hybrid deployment is possible: Firebase Hosting serves the static HTML/CSS/JS frontend while Supabase supplies database, authentication, storage, and backend functions. Supabase does not require Vercel or Netlify specifically. Provider selection and billing remain subject to explicit founder approval.
+
+
+## 13. Founder-Approved Backend Architecture and Phase 1 Start (2026-11-28)
+
+| Decision | Approved position |
+|---|---|
+| Backend | Supabase with PostgreSQL |
+| Frontend hosting | Firebase Hosting for the existing static website |
+| Frontend stack | Retain HTML5, Bootstrap 5, Vanilla JavaScript, and custom CSS |
+| Newsletter scope | Defer subscriber management, campaign editor, and email delivery to a separate later phase |
+| Phase 1 priority | Core database, secure admin access, books/collections, author submissions, admin-created posts, and audit history |
+| Billing | No paid plan, billing method, or charge without explicit founder approval |
+| Main branch | No merge to `main` without explicit founder approval |
+
+The first version-controlled schema migration is `supabase/migrations/202611280001_initial_core_schema.sql`. It is not yet applied to a remote Supabase project. The schema README documents the migration boundary and secure setup.
+
+The newsletter is a future distinct workflow. Do not build newsletter campaign or delivery features during Phase 1. Keep the core data model extensible for later integration.
