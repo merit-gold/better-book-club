@@ -4,9 +4,10 @@
   if (!grid) return;
   try {
     const booksData = window.bbcCatalogue ? await window.bbcCatalogue.getBooks("data/books.json") : (await fetch("data/books.json", {cache:"no-store"})).json().then(data=>data.books||[]);
-    const books = booksData.filter(book =>
-      Array.isArray(book.collections) && book.collections.includes("featured") && book.title && book.author && book.cover_url
-    ).slice(0, 5);
+    const matches = booksData.filter(book =>
+      Array.isArray(book.collections) && book.collections.includes("featured") && book.slug && book.title && book.author && book.cover_url
+    );
+    const books = (window.bbcCatalogue?.sortByCollectionAdded ? window.bbcCatalogue.sortByCollectionAdded(matches, "featured") : matches).slice(0, 5);
     grid.replaceChildren();
     books.forEach(book => {
       const card = document.createElement("article"); card.className = "home-featured-card";
@@ -32,9 +33,10 @@
   if (!grid) return;
   try {
     const booksData = window.bbcCatalogue ? await window.bbcCatalogue.getBooks("data/books.json") : (await fetch("data/books.json", {cache:"no-store"})).json().then(data=>data.books||[]);
-    const books = booksData.filter(book =>
+    const matches = booksData.filter(book =>
       Array.isArray(book.collections) && book.collections.includes("worth-discovering") && book.slug && book.title && book.author && book.cover_url
-    ).slice(0, 4);
+    );
+    const books = (window.bbcCatalogue?.sortByCollectionAdded ? window.bbcCatalogue.sortByCollectionAdded(matches, "worth-discovering") : matches).slice(0, 4);
     grid.replaceChildren();
     books.forEach((book, index) => {
       const card = document.createElement("article");
