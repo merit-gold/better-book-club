@@ -1,3 +1,25 @@
+## 2026-11-29 — Admin Authentication Foundation
+
+### Added
+- Created a private `admin/index.html` sign-in route using Supabase Auth email/password login.
+- Added BBC role verification against `public.admin_members`; the browser checks membership after authentication and rejects accounts without an allowed BBC role.
+- Added sign-out, password-recovery request, session restoration, and a first dashboard shell with live counts for books, pending submissions, posts, and authors.
+- Added a self-row SELECT policy for `admin_members`; administrators can read only their own membership record.
+- Added a responsive admin stylesheet and a browser client configured with the Supabase publishable key only. No secret/service-role key is included.
+- Committed the corresponding RLS migration and updated project handoff/status documents.
+
+### Verification
+- Confirmed the self-membership RLS policy exists in the connected development database.
+- Confirmed the founder's BBC role remains `owner`.
+- Latest Supabase security advisor check reports two Auth configuration warnings: OTP expiry exceeds one hour and leaked-password protection is disabled.
+- Browser-based login and visual testing still need to be performed by the founder after pulling the branch. The admin page is not deployed.
+
+### Next
+- Complete security settings review and test sign-in, then implement actual book, submission, author, and post management workflows.
+- Newsletter/subscriber tools remain deferred to the separate later phase.
+
+---
+
 ### 2026-11-28 — Admin-Authored Posts and Backend Recommendation
 
 **Approved requirements**
