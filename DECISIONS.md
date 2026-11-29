@@ -203,3 +203,20 @@ A hybrid deployment is possible: Firebase Hosting serves the static HTML/CSS/JS 
 The first version-controlled schema migration is `supabase/migrations/202611280001_initial_core_schema.sql`. It is not yet applied to a remote Supabase project. The schema README documents the migration boundary and secure setup.
 
 The newsletter is a future distinct workflow. Do not build newsletter campaign or delivery features during Phase 1. Keep the core data model extensible for later integration.
+
+## 14. Author Submission and Transparency Workflow (2026-11-28)
+
+**Founder-approved product decision**
+
+- The public book submission form must remain concise: author name or pen name, email, book cover, book title, synopsis, genre, direct publication/reading link, optional author website/social link, and optional private note to BBC.
+- ISBN, publisher, word count, lengthy author biography, and other publication details are not required in the initial form.
+- The form offers explicit consent for a free author account invitation. The author must accept the invitation and complete account setup before the dashboard is activated.
+- One author account is associated with one author profile and can track multiple submissions and books.
+- Authors complete or update their biography, website, and social links after account activation.
+- The author dashboard shows submission status, publication state, public BBC book page links, external publication links, and author-visible status history.
+- Authors can see when a book is approved, published, unpublished, archived, or removed. Private BBC admin notes remain hidden.
+- The optional author note is private to BBC and stored separately from administrator notes.
+- BBC remains a discovery platform: book detail pages link outward to the author's chosen publication/reading page. No BBC reading, comment, or chat system is planned.
+- Email notifications may be used for invitations and important status changes; the dashboard remains the authoritative status record.
+- No public submissions may be accepted until CAPTCHA, email invitation delivery, storage, and security configuration are complete.
+
