@@ -8,7 +8,18 @@ It helps the founder and collaborating AIs understand what has been completed, w
 
 All progress reports must reflect actual work and verified evidence.
 
-## Current Status Correction — 2026-11-28
+## Current Status Correction — 2026-11-29
+
+- Founder-approved architecture is **Supabase + Firebase Hosting**. No paid service or production deployment has been activated.
+- The Supabase development project has the initial eight-table core schema and five editorial collections.
+- The founder's Auth user is confirmed and assigned the BBC `owner` role in `public.admin_members`.
+- A first admin sign-in/dashboard shell is committed at `admin/index.html`, with Supabase password sign-in, membership role verification, sign-out, password-reset request, and live record totals.
+- A self-membership SELECT policy has been added so each authenticated administrator can read only their own BBC role.
+- Admin CRUD workflows, submission intake/review, public database catalogue integration, Firebase Hosting, and newsletter features are not complete.
+- Latest Supabase security advisor warnings: Auth OTP expiry exceeds one hour; leaked-password protection is disabled. Address before production.
+- The active branch remains `task-003/immersive-homepage-redesign`; `main` remains untouched.
+
+## Historical Status — 2026-11-28
 
 **This update supersedes older roadmap/status statements below wherever they say the backend is deferred or the catalogue/public pages are awaiting approval.**
 
