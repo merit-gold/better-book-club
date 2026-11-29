@@ -3,10 +3,8 @@
   const grid = document.getElementById("home-featured-books");
   if (!grid) return;
   try {
-    const response = await fetch("data/books.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("The featured collection could not be loaded.");
-    const data = await response.json();
-    const books = (Array.isArray(data.books) ? data.books : []).filter(book =>
+    const booksData = window.bbcCatalogue ? await window.bbcCatalogue.getBooks("data/books.json") : (await fetch("data/books.json", {cache:"no-store"})).json().then(data=>data.books||[]);
+    const books = booksData.filter(book =>
       Array.isArray(book.collections) && book.collections.includes("featured") && book.title && book.author && book.cover_url
     ).slice(0, 5);
     grid.replaceChildren();
@@ -33,10 +31,8 @@
   const grid = document.getElementById("home-worth-books");
   if (!grid) return;
   try {
-    const response = await fetch("data/books.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("The discovery collection could not be loaded.");
-    const data = await response.json();
-    const books = (Array.isArray(data.books) ? data.books : []).filter(book =>
+    const booksData = window.bbcCatalogue ? await window.bbcCatalogue.getBooks("data/books.json") : (await fetch("data/books.json", {cache:"no-store"})).json().then(data=>data.books||[]);
+    const books = booksData.filter(book =>
       Array.isArray(book.collections) && book.collections.includes("worth-discovering") && book.slug && book.title && book.author && book.cover_url
     ).slice(0, 4);
     grid.replaceChildren();
