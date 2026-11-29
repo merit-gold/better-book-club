@@ -5,7 +5,7 @@
 - Active branch: `task-003/immersive-homepage-redesign`. Do not merge to `main` without explicit founder approval.
 - Approved architecture: Supabase backend + Firebase Hosting frontend. The Firebase Hosting Emulator runs locally at `http://127.0.0.1:5000`; no public deployment is authorized.
 - Admin workspace supports books, authors, submissions, reader applications, contact messages, and admin-authored journal posts.
-- The public catalogue treats approved, published, non-deleted Supabase records as authoritative. Static JSON is used only when no Supabase client is configured.
+- The public catalogue combines the curated JSON baseline with approved, published, non-deleted Supabase records; live records override matching static entries.
 - Part A author submission core flow is confirmed by the founder's real pending submission and private cover persistence. Invitations remain deliberately deferred; browser/session and edge-case QA remain open.
 - Reader-interest and contact forms, Turnstile-backed Edge Function validation, private storage tables, and admin inboxes are implemented. Local browser end-to-end tests remain pending.
 - Contact page includes a direct Discord profile link for private messaging; no server/invite link is used.
