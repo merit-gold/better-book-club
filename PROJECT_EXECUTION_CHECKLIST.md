@@ -14,8 +14,8 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Refactor the submission Edge Function source so the submission and cover are saved before the invitation is sent; clean up failed pre-save uploads/new author records and report invitation failures without pretending the submission failed. (Source change committed; deployment and live verification remain pending.)
 - [x] Add server-side checks for required fields, email/URL format, account consent, honeypot, 5 MB limit, allowed MIME types, image file signatures, Turnstile success, and Turnstile hostname. (Source change committed; runtime tests remain pending.)
 - [ ] Confirm the exact live Firebase Hosting URL, then configure it as the allowed CORS origin and Auth redirect URL.
-- [ ] Configure a workable email-delivery path for author invitations/acknowledgements. Current site uses a Firebase-provided `web.app` address and has no custom domain; Resend domain verification cannot be assumed. Evaluate a no-cost SMTP fallback for low-volume author mail.
-- [ ] Replace the Turnstile placeholder with the real site key and configure the secret securely in Supabase.
+- [ ] Configure Gmail SMTP for low-volume transactional author invitations if the user has an eligible Google account (2-Step Verification and App Password). Use `smtp.gmail.com:587` with TLS; credentials must be entered directly in Supabase Auth SMTP settings and never shared in chat or committed. This is a provisional low-cost bridge, not a bulk-newsletter provider.
+- [ ] Use Cloudflare's published Turnstile test key pair for local testing, with an explicit development-only hostname exception; replace both with a real widget key pair before public launch.
 - [ ] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project.
 - [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, invitation, and author portal activation.
 - [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
@@ -83,3 +83,12 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Confirmed the cover bucket is private and limited to 5 MB JPEG/PNG/WebP.
 - Confirmed RLS permits administrators to manage submissions and authors to read only their own profile/submissions; no public read/write policy was found for these private records.
 - The Edge Function has **not** been deployed. The Turnstile site key is still a placeholder, and production origin/email settings are not yet configured.
+
+
+## Local development clarification — 2026-11-29
+
+- The founder's terminal output shows only the Firebase Hosting Emulator at `http://127.0.0.1:5000`. This is local-only and does not establish that Firebase Hosting has been deployed publicly.
+- Keep the site local during development. Do not assume or invent the eventual `web.app` URL; obtain it from Firebase Hosting when the founder is ready to publish.
+- Updated the submission page to clear expired/errored Turnstile tokens instead of reusing stale tokens.
+- Google documents Gmail SMTP as `smtp.gmail.com` on port 587 with STARTTLS; an App Password requires 2-Step Verification to be enabled. Use only a dedicated, low-volume transactional sender and keep the app password private.
+- Cloudflare publishes test Turnstile keys that work on localhost. The current server-side hostname equality check must be adapted for Cloudflare's documented test response hostname before the local end-to-end test; production must retain strict hostname validation.
