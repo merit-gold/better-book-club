@@ -220,3 +220,14 @@ The newsletter is a future distinct workflow. Do not build newsletter campaign o
 - Email notifications may be used for invitations and important status changes; the dashboard remains the authoritative status record.
 - No public submissions may be accepted until CAPTCHA, email invitation delivery, storage, and security configuration are complete.
 
+
+## 15. Admin Catalogue, Cover Rights and Club Journal (2026-11-29)
+
+- Simplify the normal Add/Edit Book form. Do not ask admins for cover source URL, cover credit, book/source URL, source name, or book information/detail source URL. Keep those legacy provenance columns in the database for historical traceability only.
+- The admin book form uses a cover file upload, an internal cover permission status, and a private note recording the permission/licence/public-domain basis. The URL slug is generated automatically.
+- Uploaded covers remain in private storage until permission evidence is recorded and an administrator publishes the book. Only then is the image copied to the public cover bucket and made available to public pages.
+- Import the founder-curated JSON catalogue into Supabase as approved but unpublished records. Do not publish these records automatically: existing cover rights remain unverified until checked.
+- Homepage, Explore, and book-detail pages read published records from Supabase and merge them with the existing curated JSON catalogue so the current public catalogue remains available while records are reviewed and migrated.
+- The author submission invitation should be the third content section on the For Authors page, immediately after the introduction and principles.
+- Admin-created posts are published to the public Club Journal page. Draft, unpublished, archived, and deleted posts are not publicly displayed.
+
