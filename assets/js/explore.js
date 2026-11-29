@@ -3,10 +3,7 @@ async function renderExploreCollections() {
   const sections = document.querySelectorAll(".explore-collection[data-collection]");
   if (!sections.length) return;
   try {
-    const response = await fetch("../data/books.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Catalogue data could not be loaded.");
-    const catalogue = await response.json();
-    const books = Array.isArray(catalogue.books) ? catalogue.books : [];
+    const books = window.bbcCatalogue ? await window.bbcCatalogue.getBooks("../data/books.json") : (await fetch("../data/books.json",{cache:"no-store"})).json().then(data=>data.books||[]);
     const selectors = {
       featured: book => Array.isArray(book.collections) && book.collections.includes("featured"),
       recommended: book => Array.isArray(book.collections) && book.collections.includes("recommended"),
