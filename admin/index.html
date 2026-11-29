@@ -13,6 +13,7 @@
   <script defer src="../assets/js/supabase-client.js"></script>
   <script defer src="../assets/js/admin-auth.js"></script>
   <script defer src="../assets/js/admin-dashboard.js"></script>
+  <script defer src="../assets/js/admin-books.js"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -43,7 +44,35 @@
           <article class="stat-card"><span>Posts</span><strong id="post-count">—</strong><small>Editorial content</small></article>
           <article class="stat-card"><span>Authors</span><strong id="author-count">—</strong><small>Author records</small></article>
         </div>
-        <div class="dashboard-note"><strong>Admin workspace foundation</strong><p>Secure sign-in and role verification are in place. Book editing, submission review and post publishing are the next build steps.</p></div>
+        <section class="admin-module" id="books-module">
+          <div class="module-heading"><div><p class="eyebrow">Catalogue operations</p><h2>Manage <em>books.</em></h2></div><button class="primary-button module-add" id="new-book-button" type="button">Add a book <span>＋</span></button></div>
+          <div class="book-toolbar"><input id="book-search" type="search" placeholder="Search title or author…" aria-label="Search books"><select id="book-filter" aria-label="Filter books"><option value="all">All books</option><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="published">Published</option><option value="archived">Archived</option></select></div>
+          <div class="book-table-wrap"><table class="book-table"><thead><tr><th>Book</th><th>Review</th><th>Publication</th><th>Actions</th></tr></thead><tbody id="books-table-body"><tr><td colspan="4">Loading catalogue…</td></tr></tbody></table></div>
+          <p class="status-message" id="books-message" role="status" aria-live="polite"></p>
+          <form id="book-editor" class="book-editor" hidden>
+            <div class="editor-heading"><div><p class="eyebrow">Catalogue record</p><h3 id="book-editor-title">Add a book</h3></div><button class="text-button" id="cancel-book-edit" type="button">Close ×</button></div>
+            <input type="hidden" name="id">
+            <div class="editor-grid">
+              <div class="field-wide"><label for="book-title">Book title *</label><input id="book-title" name="title" required maxlength="240"></div>
+              <div><label for="book-author">Author name *</label><input id="book-author" name="author_name" required maxlength="200"></div>
+              <div><label for="book-slug">URL slug *</label><input id="book-slug" name="slug" required maxlength="240"></div>
+              <div><label for="book-genre">Genre</label><input id="book-genre" name="genre" maxlength="160"></div>
+              <div><label for="book-date">Publication date</label><input id="book-date" name="publication_date" maxlength="80" placeholder="e.g. 4 February 2019"></div>
+              <div class="field-wide"><label for="book-series">Series / reading order</label><input id="book-series" name="series" maxlength="240"></div>
+              <div class="field-wide"><label for="book-description">Book description</label><textarea id="book-description" name="description" rows="4" maxlength="5000"></textarea></div>
+              <div class="field-wide"><label for="book-cover">Cover image URL</label><input id="book-cover" name="cover_url" type="url" placeholder="https://…"></div>
+              <div><label for="book-cover-source">Cover source URL</label><input id="book-cover-source" name="cover_source_url" type="url"></div>
+              <div><label for="book-cover-credit">Cover credit</label><input id="book-cover-credit" name="cover_credit" maxlength="200"></div>
+              <div><label for="book-rights">Cover rights status *</label><select id="book-rights" name="cover_rights_status" required><option value="unverified">Unverified</option><option value="permission_granted">Permission granted</option><option value="licensed">Licensed</option><option value="public_domain">Public domain</option><option value="not_cleared">Not cleared</option></select></div>
+              <div><label for="book-source">Book/source URL</label><input id="book-source" name="source_url" type="url"></div>
+              <div><label for="book-source-name">Source name</label><input id="book-source-name" name="source_name" maxlength="120"></div>
+              <div class="field-wide"><label for="book-detail-source">Reader detail link (e.g. Goodreads)</label><input id="book-detail-source" name="detail_source_url" type="url"></div>
+            </div>
+            <fieldset class="collection-picker"><legend>Catalogue collections</legend><p>Choose where this book should appear. You can select more than one.</p><div id="book-collection-options" class="collection-options">Loading collections…</div></fieldset>
+            <div class="editor-actions"><button class="primary-button" id="save-book-button" type="submit">Save draft <span>→</span></button><button class="secondary-button" id="approve-book-button" type="button" hidden>Approve book</button></div>
+            <p class="status-message" id="book-editor-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
         <p class="status-message" id="dashboard-message" role="status" aria-live="polite"></p>
       </section>
       <p class="admin-foot">PRIVATE ADMIN AREA <span>•</span> BETTER BOOK CLUB</p>
