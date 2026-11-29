@@ -1,50 +1,103 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("SITE_URL") ?? "https://betterbookclub.org",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+const allowedOrigins = () => {
+  const configured = [Deno.env.get("SITE_URL") ?? "", Deno.env.get("ALLOWED_ORIGINS") ?? ""]
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+  return new Set(configured);
 };
 
-const json = (body: Record<string, unknown>, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const corsHeaders = (req: Request) => {
+  const origin = req.headers.get("origin");
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (origin && allowedOrigins().has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+};
 
-const clean = (v: FormDataEntryValue | null, max = 5000) =>
-  String(v ?? "").trim().slice(0, max);
+const json = (req: Request, body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders(req), "Content-Type": "application/json" },
+  });
+
+const clean = (value: FormDataEntryValue | null, max = 5000) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
 
 const validUrl = (value: string) => {
   if (!value) return null;
-  const url = new URL(value);
-  if (!["https:", "http:"].includes(url.protocol)) throw new Error("Please provide a valid website link.");
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Please provide a valid website link.");
+  }
+  if (!["https:", "http:"].includes(url.protocol)) {
+    throw new Error("Please provide a valid website link.");
+  }
   return url.toString();
 };
 
+const hasValidImageSignature = async (file: File) => {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = bytes.length >= 8 &&
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  const isWebp = bytes.length >= 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  return isJpeg || isPng || isWebp;
+};
+
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const origin = req.headers.get("origin");
+  if (origin && !allowedOrigins().has(origin)) {
+    return new Response("Origin not allowed.", { status: 403, headers: corsHeaders(req) });
+  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
+  if (req.method !== "POST") return json(req, { error: "Method not allowed." }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const siteUrl = Deno.env.get("SITE_URL");
+  const siteUrlValue = Deno.env.get("SITE_URL");
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
-  if (!supabaseUrl || !serviceKey || !siteUrl || !turnstileSecret) {
-    return json({ error: "The secure submission service is not configured yet. Please try again later." }, 503);
+  if (!supabaseUrl || !serviceKey || !siteUrlValue || !turnstileSecret) {
+    return json(req, { error: "The secure submission service is not configured yet. Please try again later." }, 503);
   }
 
+  let admin: ReturnType<typeof createClient> | null = null;
+  let createdAuthorId: string | null = null;
+  let uploadedCoverPath: string | null = null;
+  let submissionSaved = false;
+
   try {
+    const siteUrl = new URL(siteUrlValue).origin;
+    const expectedHostname = new URL(siteUrl).hostname;
     const form = await req.formData();
-    // Fail closed until the site has a verified anti-bot token.
+
     const captchaToken = clean(form.get("captcha_token"), 4096);
-    if (!captchaToken) return json({ error: "Please complete the security check before submitting." }, 400);
-    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "";
-    const captcha = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    if (!captchaToken) {
+      return json(req, { error: "Please complete the security check before submitting." }, 400);
+    }
+
+    const captchaResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ secret: turnstileSecret, response: captchaToken, ...(ip ? { remoteip: ip } : {}) }),
+      body: new URLSearchParams({ secret: turnstileSecret, response: captchaToken }),
     });
-    const captchaResult = await captcha.json();
-    if (!captchaResult.success) return json({ error: "The security check could not be verified. Please try again." }, 400);
+    if (!captchaResponse.ok) {
+      return json(req, { error: "The security check is temporarily unavailable. Please try again." }, 503);
+    }
+    const captchaResult = await captchaResponse.json();
+    if (!captchaResult.success || captchaResult.hostname !== expectedHostname) {
+      return json(req, { error: "The security check could not be verified for this website. Please try again." }, 400);
+    }
 
     const authorName = clean(form.get("author_name"), 200);
     const email = clean(form.get("email"), 320).toLowerCase();
@@ -56,82 +109,170 @@ Deno.serve(async (req) => {
     const note = clean(form.get("author_note"), 2000);
     const accountConsent = clean(form.get("account_consent"), 10) === "yes";
     const honeypot = clean(form.get("website_confirm"), 200);
-    if (honeypot) return json({ message: "Thank you. Your submission has been received." });
-    if (!authorName || !email || !title || !synopsis || !genre || !bookUrl || !accountConsent) {
-      return json({ error: "Please complete all required fields and accept the author account invitation." }, 400);
+
+    if (honeypot) {
+      return json(req, { message: "Thank you. Your submission has been received." });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Please enter a valid email address." }, 400);
+    if (!authorName || !email || !title || !synopsis || !genre || !bookUrl || !accountConsent) {
+      return json(req, { error: "Please complete all required fields and accept the author account invitation." }, 400);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return json(req, { error: "Please enter a valid email address." }, 400);
+    }
 
     const cover = form.get("cover");
     if (!(cover instanceof File) || !cover.size || cover.size > 5 * 1024 * 1024) {
-      return json({ error: "Please upload a book cover image no larger than 5 MB." }, 400);
+      return json(req, { error: "Please upload a book cover image no larger than 5 MB." }, 400);
     }
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowedTypes.includes(cover.type)) return json({ error: "Cover files must be JPG, PNG or WebP." }, 400);
+    if (!allowedTypes.includes(cover.type) || !(await hasValidImageSignature(cover))) {
+      return json(req, { error: "Cover files must be valid JPG, PNG or WebP images." }, 400);
+    }
 
-    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     let authUserId: string | null = null;
-    let invitationSent = false;
     const bearer = req.headers.get("authorization");
     if (bearer?.startsWith("Bearer ")) {
-      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
-        global: { headers: { Authorization: bearer } }, auth: { persistSession: false },
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+      if (!anonKey) {
+        return json(req, { error: "The secure submission service is not fully configured. Please try again later." }, 503);
+      }
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: bearer } },
+        auth: { persistSession: false },
       });
       const { data: { user }, error } = await userClient.auth.getUser();
       if (error || !user?.email || user.email.toLowerCase() !== email || !user.email_confirmed_at) {
-        return json({ error: "Please sign in with the verified email address you are submitting from." }, 401);
+        return json(req, { error: "Please sign in with the verified email address you are submitting from." }, 401);
       }
       authUserId = user.id;
     }
 
-    let authorId: string;
-    const { data: existing } = await admin.from("authors").select("id,auth_user_id").ilike("email", email).maybeSingle();
+    const { data: matches, error: lookupError } = await admin
+      .from("authors")
+      .select("id,auth_user_id")
+      .ilike("email", email)
+      .limit(2);
+    if (lookupError) throw new Error("We couldn't verify the author profile. Please try again later.");
+    if ((matches ?? []).length > 1) {
+      return json(req, { error: "We found more than one author profile for this email. Please contact BBC before submitting again." }, 409);
+    }
+
+    const existing = matches?.[0] ?? null;
     if (existing?.auth_user_id && existing.auth_user_id !== authUserId) {
-      return json({ error: "An author account already exists for this email. Please sign in to submit another book." }, 409);
+      return json(req, { error: "An author account already exists for this email. Please sign in to submit another book." }, 409);
     }
-    if (existing && !authUserId) {
-      return json({ error: "An author profile already exists for this email. Please sign in to submit another book." }, 409);
+    if (existing?.auth_user_id && !authUserId) {
+      return json(req, { error: "An author account already exists for this email. Please sign in to submit another book." }, 409);
     }
-    if (existing && authUserId) {
+
+    let authorId: string;
+    if (existing) {
       authorId = existing.id;
-    } else {
-      if (!authUserId) {
-        const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-          redirectTo: siteUrl + "/pages/author-portal.html",
-          data: { author_name: authorName, account_type: "bbc_author" },
-        });
-        if (inviteError || !invite.user) throw inviteError ?? new Error("The account invitation could not be created.");
-        authUserId = invite.user.id;
-        invitationSent = true;
+      if (authUserId && !existing.auth_user_id) {
+        const { error } = await admin.from("authors").update({ auth_user_id: authUserId }).eq("id", authorId);
+        if (error) throw new Error("We couldn't link your author profile. Please try again later.");
       }
-      const { data: author, error: authorError } = await admin.from("authors").insert({
-        display_name: authorName, email, website_url: authorWebsite, auth_user_id: authUserId,
+    } else {
+      const { data: author, error } = await admin.from("authors").insert({
+        display_name: authorName,
+        email,
+        website_url: authorWebsite,
+        auth_user_id: authUserId,
       }).select("id").single();
-      if (authorError || !author) throw authorError ?? new Error("The author profile could not be created.");
+      if (error || !author) throw new Error("We couldn't create your author profile. Please try again later.");
       authorId = author.id;
+      if (!authUserId) createdAuthorId = authorId;
     }
 
     const extension = cover.type === "image/png" ? "png" : cover.type === "image/webp" ? "webp" : "jpg";
     const coverPath = authorId + "/" + crypto.randomUUID() + "." + extension;
     const { error: uploadError } = await admin.storage.from("submission-covers").upload(coverPath, cover, {
-      contentType: cover.type, upsert: false,
+      contentType: cover.type,
+      upsert: false,
     });
-    if (uploadError) throw uploadError;
+    if (uploadError) throw new Error("We couldn't store your cover image. Please try again.");
+    uploadedCoverPath = coverPath;
 
     const { data: submission, error: submissionError } = await admin.from("book_submissions").insert({
-      author_id: authorId, submitter_name: authorName, submitter_email: email,
-      author_name: authorName, book_title: title, book_description: synopsis,
-      genre, book_url: bookUrl, author_website_url: authorWebsite, cover_storage_path: coverPath,
-      consent_to_contact: false, author_note: note || null, account_creation_consent_at: new Date().toISOString(),
-      account_invite_sent_at: invitationSent ? new Date().toISOString() : null,
+      author_id: authorId,
+      submitter_name: authorName,
+      submitter_email: email,
+      author_name: authorName,
+      book_title: title,
+      book_description: synopsis,
+      genre,
+      book_url: bookUrl,
+      author_website_url: authorWebsite,
+      cover_storage_path: coverPath,
+      consent_to_contact: false,
+      author_note: note || null,
+      account_creation_consent_at: new Date().toISOString(),
     }).select("id").single();
+
     if (submissionError || !submission) {
-      await admin.storage.from("submission-covers").remove([coverPath]);
-      throw submissionError ?? new Error("The submission could not be saved.");
+      throw new Error("We couldn't save your submission. Please try again.");
     }
-    return json({ message: "Your book has been submitted. Check your email for the secure author account invitation.", submission_id: submission.id });
+    submissionSaved = true;
+
+    if (!authUserId) {
+      const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
+        redirectTo: siteUrl + "/pages/author-portal.html",
+        data: { author_name: authorName, account_type: "bbc_author" },
+      });
+
+      if (inviteError || !invite.user) {
+        console.error("submit-book invitation:", inviteError);
+        return json(req, {
+          message: "Your book has been received and is pending review. We couldn't send your author account invitation just now, but your submission is safely saved. Please contact BBC to request the invitation.",
+          submission_id: submission.id,
+          invitation_sent: false,
+        });
+      }
+
+      const { error: linkError } = await admin.from("authors")
+        .update({ auth_user_id: invite.user.id })
+        .eq("id", authorId);
+      if (linkError) {
+        console.error("submit-book author link:", linkError);
+        return json(req, {
+          message: "Your book has been received and is pending review. Your account invitation was created, but we need to finish linking your author profile. Please contact BBC if you cannot access your dashboard.",
+          submission_id: submission.id,
+          invitation_sent: true,
+        });
+      }
+
+      const { error: timestampError } = await admin.from("book_submissions")
+        .update({ account_invite_sent_at: new Date().toISOString() })
+        .eq("id", submission.id);
+      if (timestampError) console.error("submit-book invite timestamp:", timestampError);
+
+      return json(req, {
+        message: "Your book has been submitted and is pending review. Check your email for the secure author account invitation.",
+        submission_id: submission.id,
+        invitation_sent: true,
+      });
+    }
+
+    return json(req, {
+      message: "Your book has been submitted and is pending review. You can follow its progress in your author dashboard.",
+      submission_id: submission.id,
+      invitation_sent: false,
+    });
   } catch (error) {
     console.error("submit-book:", error);
-    return json({ error: error instanceof Error ? error.message : "Your submission could not be completed." }, 400);
+    if (!submissionSaved && admin) {
+      if (uploadedCoverPath) {
+        await admin.storage.from("submission-covers").remove([uploadedCoverPath]);
+      }
+      if (createdAuthorId) {
+        await admin.from("authors").delete().eq("id", createdAuthorId);
+      }
+    }
+    return json(req, {
+      error: error instanceof Error && error.message.startsWith("Please")
+        ? error.message
+        : "Your submission could not be completed. Please check your details and try again.",
+    }, 400);
   }
 });
