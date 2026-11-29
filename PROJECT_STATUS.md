@@ -1,16 +1,17 @@
 # Better Book Club — Project Status
 
-## Current Status — 2026-11-28
+## Current Status — 2026-11-29
 
 - Approved architecture: Supabase backend + Firebase Hosting frontend. No paid plan or production deployment is authorized.
-- Development Supabase has the core schema, admin workflow, author ownership/status-history schema, private submission-cover bucket, and separate author-note/account-consent fields.
-- Founder-approved author workflow: concise book submission; secure invitation and account acceptance; one author account for multiple books; author profile completion after activation; private dashboard showing submissions, publication states, public BBC pages, external reading links, and status history.
-- The submission form, author portal and server-side submission Edge Function source are committed to task-003/immersive-homepage-redesign. Public intake is not active: Turnstile, site URL, Auth redirect and email delivery configuration remain prerequisites.
-- Admin review can display private signed cover previews and author-provided notes. Admin notes remain separate and private.
-- Book records now have an external publication/reading URL, and the BBC book-detail CTA points readers outward to that destination.
-- Public homepage/Explore/book pages still use the curated JSON catalogue; Supabase public catalogue integration is a remaining task.
-- No Edge Function has been deployed, no submissions or author accounts have been created, and no browser end-to-end QA has been performed.
-- main remains protected from merges without explicit founder approval.
+- Admin workspace manages books, authors, submissions and admin-authored posts.
+- Routine book editing no longer asks for cover/source provenance URLs or credits. It uses a private cover upload, rights status and an internal permission record; slugs are generated automatically.
+- The development Supabase catalogue now contains 13 curated books, 10 authors and 18 collection assignments. All 13 books are approved but unpublished, with cover rights unverified.
+- The homepage, Explore and book-detail pages are connected to published Supabase records, merged with the current curated JSON catalogue as a transition fallback.
+- A private cover bucket, public delivery bucket, publication guard and deployed JWT-protected publish-book-cover function implement the rights-clearance path.
+- Published admin posts appear on the public Club Journal page. Drafts and unpublished posts remain private.
+- The author submission section has been moved to the third content section on the For Authors page.
+- Public submission intake remains inactive until Turnstile, site URL, Auth redirect and reliable invitation email delivery are configured. No public submission function is deployed.
+- No browser end-to-end QA, production deployment or merge to main has occurred. Main remains protected pending explicit founder approval.
 
 ## Historical Status — 2026-11-28
 
