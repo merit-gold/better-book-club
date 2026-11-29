@@ -13,8 +13,9 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Confirm the Supabase project is healthy and the `book_submissions` table has RLS enabled.
 - [x] Refactor the submission Edge Function source so the submission and cover are saved before the invitation is sent; clean up failed pre-save uploads/new author records and report invitation failures without pretending the submission failed. (Source change committed; deployment and live verification remain pending.)
 - [x] Add server-side checks for required fields, email/URL format, account consent, honeypot, 5 MB limit, allowed MIME types, image file signatures, Turnstile success, and Turnstile hostname. (Source change committed; runtime tests remain pending.)
-- [ ] Confirm the exact live Firebase Hosting URL, then configure it as the allowed CORS origin and Auth redirect URL.
-- [ ] Configure Gmail SMTP for low-volume transactional author invitations if the user has an eligible Google account (2-Step Verification and App Password). Use `smtp.gmail.com:587` with TLS; credentials must be entered directly in Supabase Auth SMTP settings and never shared in chat or committed. This is a provisional low-cost bridge, not a bulk-newsletter provider.
+- [ ] For local testing, configure the Edge Function `SITE_URL` as `http://127.0.0.1:5000` and set the published Cloudflare Turnstile test secret directly in Supabase Edge Function Secrets. Keep `TURNSTILE_TEST_MODE=true` only for this localhost test. Do not commit secrets.
+- [ ] Confirm the exact live Firebase Hosting URL before production deployment, then configure it as the production CORS origin and Auth redirect URL.
+- [ ] **DEFERRED — does not block submission capture testing:** Configure transactional author-invitation email. Gmail SMTP was the proposed no-cost route, but Google account verification/2-Step Verification is currently blocked. Revisit later; do not send invitations until a verified sender is configured. No SMTP credentials are configured.
 - [x] Add Cloudflare's published always-pass Turnstile test sitekey to the local-development form and allow its documented `example.com` response hostname only when `TURNSTILE_TEST_MODE=true` and the configured site host is localhost/127.0.0.1. The test secret must be configured for local testing; replace both keys and disable test mode before public launch.
 - [ ] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project.
 - [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, invitation, and author portal activation.
@@ -96,3 +97,14 @@ Goal: accept free book submissions securely, store them privately for editorial 
 
 - The local form now uses Cloudflare's documented Turnstile test sitekey and clears expired/error tokens. The Edge Function's development-only hostname exception is restricted to localhost and requires `TURNSTILE_TEST_MODE=true`. Production hostname validation remains strict.
 - This test key is not suitable for a public launch; replace it with the real Cloudflare widget sitekey before publishing.
+
+
+## A progress update — 2026-11-29 (email deferred)
+
+- The founder has paused Gmail setup after Google required verification through another device. Do not ask them to repeat account creation or 2-Step Verification now.
+- Transactional author-invitation email is explicitly deferred and does not block local testing of form validation, Turnstile, private cover storage, submission persistence, or admin review.
+- Live Supabase project rechecked: status ACTIVE_HEALTHY; `book_submissions` exists with RLS enabled and currently has zero rows.
+- Live Edge Function inventory rechecked: only `publish-book-cover` is deployed; `submit-book` is not deployed yet.
+- Admin UI already includes submission listing, private signed cover preview, status updates, rejection, and approval into an unpublished book record. Admin and author RLS policies were inspected.
+- Local test prerequisites still require setting the function's local `SITE_URL` and Cloudflare's published Turnstile test secret in Supabase Edge Function Secrets, then deploying `submit-book` with JWT gateway verification disabled because the function validates Turnstile and any optional author session itself.
+- No test submission, author account, invitation, or email has been created/sent.
