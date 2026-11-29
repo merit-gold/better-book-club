@@ -451,3 +451,23 @@ Use this format:
 - Do not invent dates or implementation results.
 - Record major decisions and milestones.
 - Keep the changelog consistent with `PROJECT_STATUS.md` and `DECISIONS.md`.
+
+
+### 2026-11-28 — Phase 1 Backend Foundation Started
+
+**Approved**
+- Founder approved Supabase PostgreSQL as BBC's backend and Firebase Hosting for the existing static website.
+- Newsletter subscriber management, campaign editing, and email delivery are deferred to a separate future phase to keep the current work focused.
+
+**Added**
+- Added the initial Supabase core schema migration for admin membership, authors, books, collections, book/collection assignments, author submissions, posts, audit history, workflow states, indexes, timestamp triggers, and initial Row Level Security policies.
+- Added `supabase/README.md` documenting setup, safe owner-admin provisioning, migration usage, and current implementation boundaries.
+
+**Not yet done**
+- The migration has not been applied to a live Supabase project.
+- No Supabase or Firebase project has been provisioned.
+- Admin authentication, dashboard, public submission intake, catalogue integration, and hosting deployment remain future milestones.
+- No paid services or billing have been activated.
+
+**Next**
+- Set up a founder-owned Supabase development project, review/apply the migration, and verify RLS before building admin authentication and dashboard features.
