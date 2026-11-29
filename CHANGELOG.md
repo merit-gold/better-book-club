@@ -581,7 +581,7 @@ Use this format:
 
 - Replaced the placeholder Discord community invite with a direct link to the founder's Discord profile for private messages; removed the unused invite configuration scripts.
 - Added collection-assignment metadata to the public catalogue adapter and newest-first sorting for live collection additions.
-- Made approved/published Supabase records authoritative when the Supabase client is configured; the static JSON catalogue is now only a no-client fallback, preventing stale fallback entries from overriding live publication state.
+- Added collection assignment metadata and live-first overrides for matching catalogue records while preserving the curated JSON baseline during the cover-rights transition.
 - Homepage Featured and Worth Discovering shelves retain their exact five- and four-book limits.
 - Explore now caps every collection preview at five cards and routes “See more” links and the secondary collection navigation to dedicated catalogue pages.
 - Added standalone pages for all five collections, with an initial twelve-card batch and progressive Load more behaviour.
