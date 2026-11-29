@@ -51,20 +51,27 @@
   window.bbcCatalogue = {
     sortByCollectionAdded,
     async getBooks(fallbackUrl) {
-      const [fallback, live] = await Promise.all([
-        curated(fallbackUrl),
-        publishedRows().catch(error => { console.warn("BBC live catalogue:", error.message); return []; })
-      ]);
-      const map = new Map(fallback.map(book => [book.slug, book]));
-      live.forEach(book => map.set(book.slug, book));
-      return [...map.values()];
+      if (window.bbcSupabase) {
+        try { return await publishedRows(); }
+        catch (error) {
+          console.warn("BBC live catalogue:", error.message);
+          return await curated(fallbackUrl);
+        }
+      }
+      return await curated(fallbackUrl);
     },
     async getBook(slug, fallbackUrl) {
       if (window.bbcSupabase) {
-        const { data, error } = await window.bbcSupabase.from("books")
-          .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,created_at,published_at,book_collections(assigned_at,position,collections(slug))")
-          .eq("slug", slug).eq("review_status", "approved").eq("publication_status", "published").is("deleted_at", null).maybeSingle();
-        if (!error && data) return normalize(data);
+        try {
+          const { data, error } = await window.bbcSupabase.from("books")
+            .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,created_at,published_at,book_collections(assigned_at,position,collections(slug))")
+            .eq("slug", slug).eq("review_status", "approved").eq("publication_status", "published").is("deleted_at", null).maybeSingle();
+          if (error) throw error;
+          return data ? normalize(data) : null;
+        } catch (error) {
+          console.warn("BBC live book profile:", error.message);
+          return null;
+        }
       }
       return (await curated(fallbackUrl)).find(book => book.slug === slug) || null;
     }
