@@ -4,10 +4,7 @@
   const slug = new URLSearchParams(window.location.search).get("slug");
   const escapeHtml = value => String(value || "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   try {
-    const response = await fetch("../data/books.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Book information could not be loaded.");
-    const data = await response.json();
-    const book = (Array.isArray(data.books) ? data.books : []).find(item => item.slug === slug);
+    const book = window.bbcCatalogue ? await window.bbcCatalogue.getBook(slug,"../data/books.json") : (await fetch("../data/books.json",{cache:"no-store"})).json().then(data=>(data.books||[]).find(item=>item.slug===slug));
     if (!book) { root.innerHTML = "<p class='eyebrow'>Better Book Club</p><h1>We couldn't find that book.</h1><p>Please return to the collections and choose another title.</p><a class='book-detail-cta' href='explore.html'>Explore books</a>"; return; }
     document.title = book.title + " by " + book.author + " | Better Book Club";
     const image = book.cover_url ? "<img class='book-detail-cover' src='" + escapeHtml(book.cover_url) + "' alt='Cover of " + escapeHtml(book.title) + " by " + escapeHtml(book.author) + "'>" : "";
