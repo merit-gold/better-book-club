@@ -220,6 +220,14 @@ Deno.serve(async (req) => {
     }
     submissionSaved = true;
 
+    if (!authUserId && Deno.env.get("AUTHOR_INVITATIONS_ENABLED") !== "true") {
+      return json(req, {
+        message: "Your book has been received and is pending review. Your submission is safely saved. Author account invitations are temporarily paused; BBC will provide the next steps when invitations are available.",
+        submission_id: submission.id,
+        invitation_sent: false,
+      });
+    }
+
     if (!authUserId) {
       const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
         redirectTo: siteUrl + "/pages/author-portal.html",
