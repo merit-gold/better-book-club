@@ -33,7 +33,7 @@ Public read policies expose only approved and published books, active collection
 ## Important setup and security notes
 
 1. The connected project is the Phase 1 development project; do not connect production data during initial testing.
-2. The initial migration is being security-reviewed in GitHub before it is applied to the connected project.
+2. The initial core schema migration has been applied successfully to the connected development project. It created eight RLS-enabled tables and seeded the five editorial collections. The security advisor returned no findings immediately after application.
 3. Apply migrations only after the SQL has passed review and the target project has been reconfirmed.
 4. Create the first Auth user through Supabase Auth administration. Then grant that user the `owner` role by inserting their Auth user UUID into `public.admin_members` using the SQL editor as a trusted project owner. Never create a public admin sign-up route.
 5. Do not put a service-role key, database password, access token, or other secret in this repository or browser JavaScript.
@@ -43,7 +43,6 @@ Public read policies expose only approved and published books, active collection
 ## Current boundary
 
 This is a schema foundation, not a finished backend. It does not yet include:
-- A connected Supabase project or applied remote migration.
 - Admin login screens or dashboard.
 - Book/submission management UI or public submission intake.
 - Storage buckets and cover upload handling.
