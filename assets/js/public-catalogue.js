@@ -55,7 +55,7 @@
         try { return await publishedRows(); }
         catch (error) {
           console.warn("BBC live catalogue:", error.message);
-          return await curated(fallbackUrl);
+          return [];
         }
       }
       return await curated(fallbackUrl);
