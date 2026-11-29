@@ -17,7 +17,7 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Confirm the exact live Firebase Hosting URL before production deployment, then configure it as the production CORS origin and Auth redirect URL.
 - [ ] **DEFERRED — does not block submission capture testing:** Configure transactional author-invitation email. Gmail SMTP was the proposed no-cost route, but Google account verification/2-Step Verification is currently blocked. Revisit later; do not send invitations until a verified sender is configured. No SMTP credentials are configured.
 - [x] Add Cloudflare's published always-pass Turnstile test sitekey to the local-development form and allow its documented `example.com` response hostname only when `TURNSTILE_TEST_MODE=true` and the configured site host is localhost/127.0.0.1. The test secret must be configured for local testing; replace both keys and disable test mode before public launch.
-- [ ] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project after the real Turnstile secret and local `SITE_URL`/CORS settings are saved.
+- [x] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project with gateway JWT verification disabled because the function performs Turnstile validation and optional user-session verification itself. Deployed version 2; the function deliberately fails closed until required secrets/origin settings are configured.
 - [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, invitation, and author portal activation.
 - [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
 - [ ] Verify admin review and author privacy boundaries with anonymous, author, and admin sessions.
@@ -83,7 +83,7 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Added server-side image signature checks and stricter CAPTCHA hostname validation.
 - Confirmed the cover bucket is private and limited to 5 MB JPEG/PNG/WebP.
 - Confirmed RLS permits administrators to manage submissions and authors to read only their own profile/submissions; no public read/write policy was found for these private records.
-- The Edge Function has **not** been deployed. The Turnstile site key is still a placeholder, and production origin/email settings are not yet configured.
+- At the time of this historical note, the Edge Function had not been deployed. See the later deployment update below.
 
 
 ## Local development clarification — 2026-11-29
@@ -125,3 +125,14 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Updated optional signed-in user-key resolution to support Supabase's injected `SUPABASE_PUBLISHABLE_KEYS` JSON dictionary in addition to legacy environment variable names.
 - Reconfirmed that Cloudflare's always-pass test secret must never be put in the connected live Supabase project. The real Turnstile widget/key pair is a required prerequisite for safe live-backend testing.
 - The code changes above are committed to the Task 003 branch. The live function remains undeployed; no test submission has been created.
+
+
+## A progress update — 2026-11-29 (Edge Function deployed)
+
+- Deployed `submit-book` to the connected Supabase project as version 2. It is ACTIVE and has `verify_jwt=false`; the function itself validates Turnstile and validates any optional signed-in user token before using it.
+- Deployment is intentionally fail-closed until the project secrets/origin are configured. It will return a configuration error rather than accept a submission while required settings are absent.
+- Added support for both legacy Supabase service-role/anon environment variables and the current injected `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` dictionaries.
+- Added an explicit invitation pause: unless `AUTHOR_INVITATIONS_ENABLED=true`, a new submission is saved and returned as pending while no invitation email is attempted. This is the expected current mode.
+- Updated the public form's consent and footnote so it no longer promises an immediate invitation.
+- Remaining blocker before end-to-end tests: create a real Cloudflare Turnstile widget, replace the public test sitekey in the form with its real sitekey, and set the matching secret plus `SITE_URL=http://127.0.0.1:5000` in Supabase Edge Function Secrets. Do not use the Cloudflare always-pass test secret on the live Supabase project. Set `TURNSTILE_TEST_MODE` to false/unset. Later, before public deployment, change `SITE_URL` to the verified Firebase Hosting origin and add that hostname to the Turnstile widget.
+- No author submissions or test records have been created. The live `book_submissions` table remains untouched by this deployment.
