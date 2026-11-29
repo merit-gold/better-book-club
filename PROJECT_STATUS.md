@@ -13,10 +13,11 @@ All progress reports must reflect actual work and verified evidence.
 - Founder-approved architecture is **Supabase + Firebase Hosting**. No paid service or production deployment has been activated.
 - The Supabase development project has the initial eight-table core schema and five editorial collections.
 - The founder's Auth user is confirmed and assigned the BBC `owner` role in `public.admin_members`.
-- A first admin sign-in/dashboard shell is committed at `admin/index.html`, with Supabase password sign-in, membership role verification, sign-out, password-reset request, and live record totals.
-- A self-membership SELECT policy has been added so each authenticated administrator can read only their own BBC role.
-- Admin CRUD workflows, submission intake/review, public database catalogue integration, Firebase Hosting, and newsletter features are not complete.
-- Latest Supabase security advisor warnings: Auth OTP expiry exceeds one hour; leaked-password protection is disabled. Address before production.
+- The founder successfully tested sign-in and confirmed access to the admin page. The OTP expiry setting was adjusted by the founder; the latest security advisor no longer reports the OTP-expiry warning.
+- The admin workspace includes live summary counts and a working book catalogue manager: create/edit drafts, search/filter, assign collections, approve/reject, publish/unpublish, archive, soft-delete and restore.
+- A database trigger prevents publication unless the book is approved and its cover rights are marked permission-granted, licensed, or public-domain. Book and collection changes are recorded in the audit log.
+- The founder confirmed leaked-password protection is not available on the current plan; the remaining advisor warning is documented as a plan limitation, not an unresolved setup step.
+- Author/submission management, post management, public database catalogue integration, Firebase Hosting and newsletter features are not complete.
 - The active branch remains `task-003/immersive-homepage-redesign`; `main` remains untouched.
 
 ## Historical Status — 2026-11-28
