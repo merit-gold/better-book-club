@@ -18,11 +18,13 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] **DEFERRED — does not block submission capture testing:** Configure transactional author-invitation email. Gmail SMTP was the proposed no-cost route, but Google account verification/2-Step Verification is currently blocked. Revisit later; do not send invitations until a verified sender is configured. No SMTP credentials are configured.
 - [x] Add Cloudflare's published always-pass Turnstile test sitekey to the local-development form and allow its documented `example.com` response hostname only when `TURNSTILE_TEST_MODE=true` and the configured site host is localhost/127.0.0.1. The test secret must be configured for local testing; replace both keys and disable test mode before public launch.
 - [x] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project with gateway JWT verification disabled because the function performs Turnstile validation and optional user-session verification itself. Deployed version 2; the function deliberately fails closed until required secrets/origin settings are configured.
-- [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, and author portal access. Invitations are intentionally deferred and excluded from the current completion gate.
+- [x] Verify a successful live submission through the local form to the deployed Supabase function. The 2026-11-29 request returned HTTP 200; a `pending_review` row was persisted with author linkage and consent timestamp. The matching cover object exists in the private `submission-covers` bucket. Invitations remain disabled and are excluded from this completion gate.
+- [ ] Test duplicate/existing author handling, signed-in author handling, and author portal access.
 - [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
-- [ ] Verify admin review and author privacy boundaries with anonymous, author, and admin sessions.
+- [x] Verify the admin review implementation, approval/rejection path, private signed-cover handling, RLS policies, and admin-only approval RPC protections by source/schema inspection. The live submission is persisted as `pending_review`; final visual confirmation in the admin queue is still to be made.
+- [ ] Complete session-based privacy checks with anonymous, author, and admin sessions.
 - [ ] Confirm the form's success/error messages accurately reflect whether the submission and invitation succeeded.
-- [ ] Update project status and this checklist with test evidence.
+- [x] Record the successful live submission and private cover persistence test evidence in this checklist.
 
 **Current completion gate:** verify the local form against the deployed Supabase function, confirm the submission and private cover are visible only to authorized admins, and verify the admin review workflow. Author invitations are explicitly deferred and do not block Part A's submission/review completion. Production hostname/CORS/redirect configuration is a pre-launch task; do not publish as part of this work.
 
@@ -149,3 +151,13 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Founder explicitly authorized one clearly labelled test submission and cleanup after verification.
 - The available connected Supabase actions can inspect/deploy functions and query database/logs, but do not provide an Edge Function invocation or browser-control action. Therefore the assistant cannot submit the local browser form remotely. The founder's authorized test still needs to be initiated from the local form; once submitted, backend logs/database/storage/admin review can be verified and the temporary test data cleaned up.
 - Do not enable author invitations. Mark Part A's submission/review scope complete after the authorized end-to-end test passes; record invitations as the sole deferred item.
+
+
+## A live submission verification — 2026-11-29
+
+- The first live attempt returned HTTP 500 because the Supabase `service_role` lacked table privileges on `public.authors` and `public.book_submissions`. Granted the service role SELECT/INSERT/UPDATE/DELETE on those two tables and verified the grants. RLS remains enabled; this did not add anonymous access.
+- The founder resubmitted successfully. The deployed `submit-book` function returned HTTP 200 (function version 5).
+- Verified live submission: `Wura Ati Fadaka`, status `pending_review`, author linkage and consent timestamp present. The matching cover object exists in the private `submission-covers` bucket. The cover URL remains null as expected for private storage.
+- This is a real founder submission, not a disposable QA record. Do not delete or alter it.
+- Admin review code, RLS policies, private signed-cover handling, and admin-only approval RPC protections have been inspected. The submission is awaiting editorial review; final visual confirmation in the admin queue and session-based privacy tests remain.
+- Author invitations remain disabled and deferred. No invitation was sent. Production Firebase hostname/CORS/Auth redirect setup remains a pre-launch task, not a local Part A blocker.
