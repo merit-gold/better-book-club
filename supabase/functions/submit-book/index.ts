@@ -95,7 +95,12 @@ Deno.serve(async (req) => {
       return json(req, { error: "The security check is temporarily unavailable. Please try again." }, 503);
     }
     const captchaResult = await captchaResponse.json();
-    if (!captchaResult.success || captchaResult.hostname !== expectedHostname) {
+    const isLocalHost = expectedHostname === "localhost" || expectedHostname === "127.0.0.1";
+    const isDocumentedLocalTestResponse =
+      Deno.env.get("TURNSTILE_TEST_MODE") === "true" &&
+      isLocalHost &&
+      captchaResult.hostname === "example.com";
+    if (!captchaResult.success || (captchaResult.hostname !== expectedHostname && !isDocumentedLocalTestResponse)) {
       return json(req, { error: "The security check could not be verified for this website. Please try again." }, 400);
     }
 
