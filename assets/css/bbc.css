@@ -940,3 +940,54 @@ em { font-weight: 400; }
 @media (prefers-reduced-motion:reduce) {
   .explore-book-card-cover,.explore-book-cover { transition:none; }
 }
+
+
+/* Author submission and private portal */
+.author-form-shell,.author-portal-shell{padding:150px 0 100px}
+.author-form-heading{max-width:690px;margin:30px 0 42px}
+.author-form-heading h1,.author-portal-heading h1,.author-portal-auth h1{font-size:clamp(3rem,7vw,5.8rem);line-height:1.02;letter-spacing:-.06em}
+.author-form-heading h1 em,.author-portal-heading h1 em,.author-portal-auth h1 em{color:var(--wine)}
+.author-form-heading>p:last-child,.author-portal-heading>div>p:last-child,.author-portal-auth>p{max-width:590px;color:var(--muted);line-height:1.9}
+.author-submission-form,.author-profile-form{max-width:850px;padding:clamp(20px,4vw,42px);border:1px solid #ded4c7;background:rgba(255,255,255,.38)}
+.author-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.author-form-grid>div,.author-profile-form{display:flex;flex-direction:column;gap:7px}
+.author-form-grid .wide{grid-column:1/-1}
+.author-submission-form label,.author-profile-form label,.author-portal-auth label{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.author-submission-form label span,.author-profile-form label span{display:block;color:var(--muted);font-size:9px;font-weight:400;letter-spacing:0;text-transform:none}
+.author-submission-form input:not([type=checkbox]):not([type=file]),.author-submission-form textarea,.author-submission-form select,.author-profile-form input,.author-profile-form textarea,.author-portal-auth input{width:100%;padding:13px;border:1px solid #d8cec1;border-radius:0;background:rgba(255,255,255,.68);color:var(--ink);font:13px var(--sans)}
+.author-submission-form textarea,.author-profile-form textarea{resize:vertical;line-height:1.7}
+.author-submission-form input[type=file]{padding:10px;border:1px dashed #c7b8a7;background:rgba(255,255,255,.45);font-size:11px}
+.author-submission-form small{color:var(--muted);font-size:10px}
+.author-account-consent{margin:24px 0;padding:17px;border:1px solid #ded4c7;background:#eee5d9}
+.author-account-consent label{display:flex;gap:12px;align-items:flex-start;font-size:11px;line-height:1.7;letter-spacing:0;text-transform:none}
+.author-account-consent input{margin-top:4px;accent-color:var(--wine)}
+.author-submission-form .book-detail-cta,.author-profile-form .book-detail-cta,.author-portal-auth .book-detail-cta{margin-top:18px;cursor:pointer}
+.author-submission-form button:disabled{opacity:.55;cursor:wait}
+.author-form-footnote,.author-form-message{max-width:760px;margin-top:16px;color:var(--muted);font-size:10px;line-height:1.8}
+.author-form-message.error{color:#9d3440}.author-form-message.success{color:#356344}
+.author-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+.author-portal-shell{min-height:80vh}
+.author-portal-auth{max-width:560px;margin:50px auto;padding:clamp(24px,5vw,48px);border:1px solid #ded4c7;background:rgba(255,255,255,.42)}
+.author-portal-auth form{display:flex;flex-direction:column;gap:9px;margin-top:22px}
+.author-portal-text-button{padding:8px 0;border:0;background:transparent;color:var(--wine);font-size:10px;font-weight:700;text-align:left;cursor:pointer}
+.author-portal-heading,.author-portal-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.author-portal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:35px 0 55px}
+.author-portal-stats article{display:flex;flex-direction:column;gap:4px;padding:20px;border:1px solid #ded4c7;background:rgba(255,255,255,.38)}
+.author-portal-stats strong{font:400 34px var(--serif)}.author-portal-stats span,.author-portal-muted{color:var(--muted);font-size:10px;line-height:1.8}
+.author-portal-section{margin:50px 0;padding-top:30px;border-top:1px solid #d9cfc2}
+.author-portal-section h2{font-size:clamp(2rem,4vw,3rem)}
+.author-portal-section-heading .book-detail-cta{white-space:nowrap}
+.author-portal-books{display:grid;gap:12px;margin-top:20px}
+.author-book-row{padding:22px;border:1px solid #ded4c7;background:rgba(255,255,255,.35)}
+.author-book-row h3{margin:0 0 10px;font-size:24px}
+.author-status{display:inline-block;padding:5px 9px;background:#eee5d9;color:#62594f;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.author-status.status-published{background:#e1eadf;color:#35543d}.author-status.status-pending_review,.author-status.status-in_review{background:#f4ead6;color:#7d5b20}.author-status.status-rejected,.author-status.status-archived,.author-status.status-removed{background:#f1e1df;color:#803d37}
+.author-book-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+.author-book-links a,.author-book-row a{color:var(--wine);font-size:10px;font-weight:700}
+.author-portal-history{display:grid;gap:0;margin-top:20px;border-left:1px solid #c9b8a6}
+.author-portal-history article{position:relative;padding:0 0 22px 20px}
+.author-portal-history article:before{content:"";position:absolute;left:-4px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--wine)}
+.author-portal-history time{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em}
+.author-portal-history p{margin:5px 0 0;font-size:12px}
+.author-profile-form{gap:8px;margin-top:20px}
+@media(max-width:650px){.author-form-shell,.author-portal-shell{padding:125px 0 70px}.author-form-grid{grid-template-columns:1fr}.author-form-grid .wide{grid-column:auto}.author-portal-stats{gap:7px}.author-portal-stats article{padding:12px}.author-portal-stats strong{font-size:27px}.author-portal-heading,.author-portal-section-heading{align-items:flex-start;flex-direction:column}.author-portal-section-heading .book-detail-cta{white-space:normal}}
