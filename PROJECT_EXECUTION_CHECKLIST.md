@@ -11,10 +11,10 @@ Goal: accept free book submissions securely, store them privately for editorial 
 
 - [x] Inspect the existing submission page, browser code, Edge Function source, Supabase schema, storage setup, and deployed functions.
 - [x] Confirm the Supabase project is healthy and the `book_submissions` table has RLS enabled.
-- [ ] Correct the submission Edge Function flow so database/storage persistence succeeds before sending an invitation; handle cleanup and partial failures safely.
-- [ ] Verify file content, size, required fields, URLs, consent, honeypot, and Turnstile validation server-side.
-- [ ] Configure the actual Firebase Hosting origin for CORS and Auth redirect URLs.
-- [ ] Configure a workable email-delivery path for author invitations/acknowledgements. Current site uses a Firebase-provided `web.app` address and has no custom domain; do not assume it can be verified as a Resend sending domain.
+- [x] Refactor the submission Edge Function source so the submission and cover are saved before the invitation is sent; clean up failed pre-save uploads/new author records and report invitation failures without pretending the submission failed. (Source change committed; deployment and live verification remain pending.)
+- [x] Add server-side checks for required fields, email/URL format, account consent, honeypot, 5 MB limit, allowed MIME types, image file signatures, Turnstile success, and Turnstile hostname. (Source change committed; runtime tests remain pending.)
+- [ ] Confirm the exact live Firebase Hosting URL, then configure it as the allowed CORS origin and Auth redirect URL.
+- [ ] Configure a workable email-delivery path for author invitations/acknowledgements. Current site uses a Firebase-provided `web.app` address and has no custom domain; Resend domain verification cannot be assumed. Evaluate a no-cost SMTP fallback for low-volume author mail.
 - [ ] Replace the Turnstile placeholder with the real site key and configure the secret securely in Supabase.
 - [ ] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project.
 - [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, invitation, and author portal activation.
@@ -73,3 +73,13 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Never commit service-role keys, SMTP passwords, Turnstile secrets, or other credentials.
 - Book submissions remain free and pending editorial review; no submission guarantees acceptance or publication.
 - Keep working on the Task 003 branch. Do not merge to `main` without explicit approval.
+
+
+## Latest A progress — 2026-11-29
+
+- Added this execution checklist to the Task 003 branch.
+- Refactored `supabase/functions/submit-book/index.ts` so a new author's cover and submission are persisted before the account invitation is attempted. Invitation failure no longer falsely reports that the submission itself failed.
+- Added server-side image signature checks and stricter CAPTCHA hostname validation.
+- Confirmed the cover bucket is private and limited to 5 MB JPEG/PNG/WebP.
+- Confirmed RLS permits administrators to manage submissions and authors to read only their own profile/submissions; no public read/write policy was found for these private records.
+- The Edge Function has **not** been deployed. The Turnstile site key is still a placeholder, and production origin/email settings are not yet configured.
