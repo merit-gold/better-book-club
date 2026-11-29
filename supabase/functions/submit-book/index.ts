@@ -202,9 +202,32 @@ Deno.serve(async (req) => {
         website_url: authorWebsite,
         auth_user_id: authUserId,
       }).select("id").single();
-      if (error || !author) throw new Error("We couldn't create your author profile. Please try again later.");
-      authorId = author.id;
-      createdAuthorId = authorId;
+
+      if (!error && author) {
+        authorId = author.id;
+        createdAuthorId = authorId;
+      } else if (error?.code === "23505") {
+        // A concurrent request may have created this email profile after the initial lookup.
+        const { data: racedMatches, error: racedLookupError } = await admin
+          .from("authors").select("id,auth_user_id").ilike("email", email).limit(2);
+        if (racedLookupError || (racedMatches ?? []).length !== 1) {
+          throw new Error("We couldn't verify the author profile. Please try again later.");
+        }
+        const racedAuthor = racedMatches![0];
+        if (racedAuthor.auth_user_id && racedAuthor.auth_user_id !== authUserId) {
+          return json(req, { error: "An author account already exists for this email. Please sign in to submit another book." }, 409);
+        }
+        if (racedAuthor.auth_user_id && !authUserId) {
+          return json(req, { error: "An author account already exists for this email. Please sign in to submit another book." }, 409);
+        }
+        authorId = racedAuthor.id;
+        if (authUserId && !racedAuthor.auth_user_id) {
+          const { error: linkError } = await admin.from("authors").update({ auth_user_id: authUserId }).eq("id", authorId);
+          if (linkError) throw new Error("We couldn't link your author profile. Please try again later.");
+        }
+      } else {
+        throw new Error("We couldn't create your author profile. Please try again later.");
+      }
     }
 
     const extension = cover.type === "image/png" ? "png" : cover.type === "image/webp" ? "webp" : "jpg";
