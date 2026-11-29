@@ -14,10 +14,13 @@ All progress reports must reflect actual work and verified evidence.
 - The Supabase development project has the initial eight-table core schema and five editorial collections.
 - The founder's Auth user is confirmed and assigned the BBC `owner` role in `public.admin_members`.
 - The founder successfully tested sign-in and confirmed access to the admin page. The OTP expiry setting was adjusted by the founder; the latest security advisor no longer reports the OTP-expiry warning.
-- The admin workspace includes live summary counts and a working book catalogue manager: create/edit drafts, search/filter, assign collections, approve/reject, publish/unpublish, archive, soft-delete and restore.
-- A database trigger prevents publication unless the book is approved and its cover rights are marked permission-granted, licensed, or public-domain. Book and collection changes are recorded in the audit log.
-- The founder confirmed leaked-password protection is not available on the current plan; the remaining advisor warning is documented as a plan limitation, not an unresolved setup step.
-- Author/submission management, post management, public database catalogue integration, Firebase Hosting and newsletter features are not complete.
+- The admin workspace includes live summary counts and a book catalogue manager: create/edit drafts, search/filter, assign collections, approve/reject, publish/unpublish, archive, soft-delete and restore.
+- Author profiles can be created and edited. External submissions can be searched, marked in review, approved into canonical unpublished book records with collection assignment, or rejected; private admin notes are supported.
+- Admin-authored posts can be created and edited as drafts, published, unpublished, archived, soft-deleted and restored. Their `admin_created` origin remains distinct from external submissions.
+- Database audit triggers record book, collection, submission, author and post changes. Publication is blocked until approval and cover-rights clearance.
+- Submission approval uses an exposed invoker RPC wrapper with privileged logic kept in the private schema; membership SELECT remains self-only and owner management writes are separately role-gated.
+- Founder confirmed leaked-password protection is not available on the current plan; this is the only remaining Supabase security advisor warning.
+- Public database catalogue integration, Firebase Hosting and newsletter features are not complete.
 - The active branch remains `task-003/immersive-homepage-redesign`; `main` remains untouched.
 
 ## Historical Status — 2026-11-28
