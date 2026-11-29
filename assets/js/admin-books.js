@@ -131,7 +131,7 @@
   });
   $("reject-book-button").addEventListener("click",async()=>{
     if(!editingBook)return;
-    if(!confirm("Reject this book? It will remain private and can be edited and resubmitted for review."))return;
+    if(!await window.bbcConfirm("Reject this book? It will remain private and can be edited and resubmitted for review.", { title: "Reject book", confirmLabel: "Reject book", danger: true }))return;
     try{
       const {error}=await client.from("books").update({review_status:"rejected",publication_status:"unpublished",approved_at:null,approved_by:null}).eq("id",editingBook.id);
       if(error)throw error;
@@ -147,24 +147,24 @@
     const type=action.dataset.action;
     try{
       if(type==="restore"){
-        if(!confirm('Restore "'+book.title+'" to the active catalogue records as an unpublished book?'))return;
+        if(!await window.bbcConfirm('Restore "'+book.title+'" to the active catalogue records as an unpublished book?', { title: "Restore book", confirmLabel: "Restore book" }))return;
         await updateBook(book,{deleted_at:null,publication_status:"unpublished"});
       }else if(type==="publish"){
         if(book.review_status!=="approved")throw new Error("Approve this book before publishing.");
         if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))throw new Error("Verify cover rights before publishing. Update the book's cover rights status first.");
         if(!String(book.cover_rights_note||"").trim())throw new Error("Add an internal note recording the permission, licence or public-domain basis.");
         if(!book.cover_storage_path&&!book.cover_url)throw new Error("Upload an authorised cover before publishing.");
-        if(!confirm('Publish "'+book.title+'" to its selected public collection(s)?'))return;
+        if(!await window.bbcConfirm('Publish "'+book.title+'" to its selected public collection(s)?', { title: "Publish book", confirmLabel: "Publish book" }))return;
         if(book.cover_storage_path){const promoted=await client.functions.invoke("publish-book-cover",{body:{book_id:book.id}});if(promoted.error)throw promoted.error;if(promoted.data?.error)throw new Error(promoted.data.error);}
         await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id});
       }else if(type==="unpublish"){
-        if(!confirm('Unpublish "'+book.title+'"? It will no longer appear publicly.'))return;
+        if(!await window.bbcConfirm('Unpublish "'+book.title+'"? It will no longer appear publicly.', { title: "Unpublish book", confirmLabel: "Unpublish" }))return;
         await updateBook(book,{publication_status:"unpublished"});
       }else if(type==="archive"){
-        if(!confirm('Archive "'+book.title+'"? It will no longer appear in public collections.'))return;
+        if(!await window.bbcConfirm('Archive "'+book.title+'"? It will no longer appear in public collections.', { title: "Archive book", confirmLabel: "Archive" }))return;
         await updateBook(book,{publication_status:"archived",archived_at:new Date().toISOString()});
       }else if(type==="delete"){
-        if(!confirm('Move "'+book.title+'" to deleted records? This is a soft delete and can be recovered by an administrator.'))return;
+        if(!await window.bbcConfirm('Move "'+book.title+'" to deleted records? This is a soft delete and can be recovered by an administrator.', { title: "Move book to deleted", confirmLabel: "Move to deleted", danger: true }))return;
         await updateBook(book,{deleted_at:new Date().toISOString(),publication_status:"unpublished"});
       }
       say(listMessage,"Book updated.","success"); await load();
