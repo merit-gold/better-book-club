@@ -59,6 +59,8 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Static scan of repository JavaScript found no remaining native alert(), confirm(), or prompt() calls.
 - [ ] Browser-test all collection routes, newest-first ordering after adding a book to a collection, Load more, and empty states.
 - [ ] Browser-test the confirmation dialog with mouse, keyboard, Escape, focus behaviour, and destructive actions.
+- [x] Redesign the admin landing/workspace layout: compact photographic masthead, image retained as a secondary visual, centered sign-in card, and full-width responsive dashboard rather than a fixed left/right split.
+- [ ] Review the redesigned admin layout in the browser at desktop, tablet, and mobile widths.
 - [ ] Verify Discord profile opens correctly while signed out and signed in; actual DM availability depends on Discord privacy settings.
 - [ ] Review responsive layouts and image loading in desktop and mobile browsers.
 
