@@ -13,18 +13,18 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Confirm the Supabase project is healthy and the `book_submissions` table has RLS enabled.
 - [x] Refactor the submission Edge Function source so the submission and cover are saved before the invitation is sent; clean up failed pre-save uploads/new author records and report invitation failures without pretending the submission failed. (Source change committed; deployment and live verification remain pending.)
 - [x] Add server-side checks for required fields, email/URL format, account consent, honeypot, 5 MB limit, allowed MIME types, image file signatures, Turnstile success, and Turnstile hostname. (Source change committed; runtime tests remain pending.)
-- [ ] Create a real Cloudflare Turnstile widget with authorized hostnames for local testing (`localhost` and `127.0.0.1`) and the eventual Firebase `web.app` hostname. Use the real sitekey in the form and the matching real secret in Supabase. Never use Cloudflare's always-pass test secret on the connected live Supabase project.
+- [x] Create a real Cloudflare Turnstile widget for local testing; the founder confirms the widget completes successfully. The real public sitekey is committed in the form and the founder confirms the matching private secret is configured in Supabase. Local hostnames are configured. Never use Cloudflare's always-pass test secret on the connected live Supabase project.
 - [ ] Confirm the exact live Firebase Hosting URL before production deployment, then configure it as the production CORS origin and Auth redirect URL.
 - [ ] **DEFERRED — does not block submission capture testing:** Configure transactional author-invitation email. Gmail SMTP was the proposed no-cost route, but Google account verification/2-Step Verification is currently blocked. Revisit later; do not send invitations until a verified sender is configured. No SMTP credentials are configured.
 - [x] Add Cloudflare's published always-pass Turnstile test sitekey to the local-development form and allow its documented `example.com` response hostname only when `TURNSTILE_TEST_MODE=true` and the configured site host is localhost/127.0.0.1. The test secret must be configured for local testing; replace both keys and disable test mode before public launch.
 - [x] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project with gateway JWT verification disabled because the function performs Turnstile validation and optional user-session verification itself. Deployed version 2; the function deliberately fails closed until required secrets/origin settings are configured.
-- [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, invitation, and author portal activation.
+- [ ] Test successful submission, private cover storage, duplicate/existing author handling, signed-in author handling, and author portal access. Invitations are intentionally deferred and excluded from the current completion gate.
 - [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
 - [ ] Verify admin review and author privacy boundaries with anonymous, author, and admin sessions.
 - [ ] Confirm the form's success/error messages accurately reflect whether the submission and invitation succeeded.
 - [ ] Update project status and this checklist with test evidence.
 
-**A is complete only when the public submission flow is configured, deployed, and verified end-to-end.** Do not mark it complete merely because code has been committed.
+**Current completion gate:** verify the local form against the deployed Supabase function, confirm the submission and private cover are visible only to authorized admins, and verify the admin review workflow. Author invitations are explicitly deferred and do not block Part A's submission/review completion. Production hostname/CORS/redirect configuration is a pre-launch task; do not publish as part of this work.
 
 ## B. Reader applications — APPROVED, QUEUED
 
@@ -136,3 +136,16 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Updated the public form's consent and footnote so it no longer promises an immediate invitation.
 - Remaining blocker before end-to-end tests: create a real Cloudflare Turnstile widget, replace the public test sitekey in the form with its real sitekey, and set the matching secret plus `SITE_URL=http://127.0.0.1:5000` in Supabase Edge Function Secrets. Do not use the Cloudflare always-pass test secret on the live Supabase project. Set `TURNSTILE_TEST_MODE` to false/unset. Later, before public deployment, change `SITE_URL` to the verified Firebase Hosting origin and add that hostname to the Turnstile widget.
 - No author submissions or test records have been created. The live `book_submissions` table remains untouched by this deployment.
+
+
+## A progress update — 2026-11-29 (real Turnstile confirmed; end-to-end test authorized)
+
+- Founder confirms the real Cloudflare Turnstile widget now completes successfully in the local form.
+- Real public Sitekey is committed in `pages/submit-book.html` (commit `509e24cb6caede0a765cd2033b2c58a00cc85132`); founder confirms the matching private key is stored as `TURNSTILE_SECRET_KEY` in Supabase Edge Function Secrets.
+- Founder confirms `SITE_URL=http://127.0.0.1:5000`.
+- Live `submit-book` Edge Function is ACTIVE, version 4, `verify_jwt=false`. Invitations remain gated off.
+- Read-only verification confirms `submission-covers` is private, limited to 5 MB JPEG/PNG/WebP; storage policy allows admins to view submitted covers. `book_submissions` and `authors` have RLS enabled; anonymous execution of the approval RPC is denied, and its internal implementation checks admin membership.
+- Current live data check: 0 book submissions; 10 pre-existing author records. No test record or cover has been created.
+- Founder explicitly authorized one clearly labelled test submission and cleanup after verification.
+- The available connected Supabase actions can inspect/deploy functions and query database/logs, but do not provide an Edge Function invocation or browser-control action. Therefore the assistant cannot submit the local browser form remotely. The founder's authorized test still needs to be initiated from the local form; once submitted, backend logs/database/storage/admin review can be verified and the temporary test data cleaned up.
+- Do not enable author invitations. Mark Part A's submission/review scope complete after the authorized end-to-end test passes; record invitations as the sole deferred item.
