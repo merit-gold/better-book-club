@@ -43,7 +43,7 @@ Public read policies expose only approved and published books, active collection
 ## Current boundary
 
 This is a schema foundation, not a finished backend. It does not yet include:
-- Admin login screens or dashboard.
+- Full admin workflows for book editing, submission review, post publishing, and audit history.
 - Book/submission management UI or public submission intake.
 - Storage buckets and cover upload handling.
 - Newsletter subscriber management, campaign editor, or email delivery.
