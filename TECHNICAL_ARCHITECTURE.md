@@ -355,3 +355,33 @@ Prices and quotas are subject to change, tax, region, and actual usage. Do not e
 ### Decision status
 
 **Proposed recommendation: Supabase backend + Firebase Hosting frontend. Awaiting explicit founder approval.** Firebase-only (Firestore + Firebase Hosting + Functions) remains a viable alternative, but is not the preferred fit for BBC's relational catalogue and editorial workflow.
+
+
+## 24. Founder Approval and Phase 1 Implementation Update (2026-11-28)
+
+The founder has approved the architecture: **Supabase PostgreSQL backend + Firebase Hosting for the existing static website**. Keep HTML5, Bootstrap 5, Vanilla JavaScript, and custom CSS. Supabase is the backend; Firebase Hosting serves the frontend. A separate Vercel or Netlify service is not required.
+
+### Phase 1 scope
+
+Phase 1 is the core backend foundation only:
+- Database schema for administrator membership, authors, books, editorial collections, book-to-collection assignments, external author book submissions, admin-created/editorial posts, and audit history.
+- Secure administrator authentication and role enforcement.
+- Initial admin dashboard foundation and core record management, delivered in focused milestones.
+- Newsletter subscriber management, campaign editing, and email delivery are deferred to a separate later phase. The schema should remain extensible, but newsletter implementation must not distract from Phase 1.
+
+### Initial schema committed
+
+The initial migration is `supabase/migrations/202611280001_initial_core_schema.sql`. It defines the core relational tables, workflow enums, indexes, timestamp triggers, and Row Level Security policies. `supabase/README.md` records setup and security boundaries.
+
+This migration is version-controlled only. It has **not** been applied to a Supabase project, and no Supabase/Firebase account or paid resource has been created by this change.
+
+### Next implementation milestones
+
+1. Founder-owned development Supabase project setup and migration application.
+2. RLS verification with anonymous, ordinary authenticated, and administrator test identities.
+3. Secure owner-admin provisioning and admin authentication.
+4. Admin dashboard shell and core management actions.
+5. Public submission intake with server-side validation and abuse protection.
+6. Import the existing starter catalogue after schema and mapping verification.
+
+Do not expose service-role keys in browser code. Do not enable billing or paid services without explicit approval.
