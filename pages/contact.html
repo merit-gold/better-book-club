@@ -14,6 +14,8 @@
   <!-- TODO: add og:image once the original BBC logo/share image is supplied. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../assets/css/bbc.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script defer src="../assets/js/public-intake.js"></script>
 </head>
 
 <body>
@@ -129,17 +131,34 @@
       </div>
     </section>
 
-    <section class="contact-note-section">
-      <div class="container contact-note-grid">
-        <div class="contact-note-symbol" aria-hidden="true">“</div>
-        <div>
-          <p class="eyebrow eyebrow-light">A note on getting in touch</p>
-          <h2>We’re preparing a proper way to <em>reach us.</em></h2>
-          <p>Our direct contact details and message channel are not published yet. We don’t want to display an address
-            or a form that may not reach the right person. This page will be updated when an official contact route is
-            ready.</p>
-          <p class="contact-note-small">For now, the links above will take you to the relevant information on the site.
-            No message or enquiry is being submitted from this page.</p>
+    <section class="contact-note-section" id="contact-form">
+      <div class="container">
+        <div class="contact-note-grid">
+          <div class="contact-note-symbol" aria-hidden="true">“</div>
+          <div>
+            <p class="eyebrow eyebrow-light">A note to the BBC team</p>
+            <h2>Start a <em>conversation.</em></h2>
+            <p>Send a general question, correction, copyright concern or other enquiry. Your message is stored privately for the BBC team to review. This form does not send an email notification.</p>
+            <form class="author-submission-form" data-intake-form="contact">
+              <div class="author-form-grid">
+                <div><label for="contact-name">Your name *</label><input id="contact-name" name="full_name" required maxlength="160" autocomplete="name"></div>
+                <div><label for="contact-email">Email address *</label><input id="contact-email" name="email" type="email" required maxlength="320" autocomplete="email"></div>
+                <div class="wide"><label for="contact-topic">What is this about? *</label>
+                  <select id="contact-topic" name="topic" required>
+                    <option value="">Choose a topic</option><option value="general">General enquiry</option><option value="book_information">Book or catalogue information</option><option value="author_enquiry">Author enquiry</option><option value="reader_enquiry">Reader opportunities</option><option value="correction_copyright">Correction, copyright or permissions</option><option value="privacy_request">Privacy request</option><option value="other">Something else</option>
+                  </select>
+                </div>
+                <div class="wide"><label for="contact-subject">Subject *</label><input id="contact-subject" name="subject" required maxlength="160"></div>
+                <div class="wide"><label for="contact-message">Your message *</label><textarea id="contact-message" name="message" required rows="6" maxlength="5000" placeholder="Tell us how we can help."></textarea></div>
+              </div>
+              <div class="author-account-consent"><label><input type="checkbox" name="consent" value="yes" required><span>I agree that Better Book Club may use my details to review and respond to this enquiry.</span></label></div>
+              <p class="author-form-footnote">Please read our <a href="privacy.html">Privacy Notice</a>. Do not include passwords, payment details or other sensitive information.</p>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYc-2nVXNF8PwS-" data-callback="bbcIntakeVerified" data-expired-callback="bbcIntakeExpired" data-error-callback="bbcIntakeExpired"></div>
+              <input type="text" name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="author-honeypot">
+              <button class="book-detail-cta" type="submit">Send your message <span aria-hidden="true">→</span></button>
+              <p class="author-form-message" data-intake-message role="status" aria-live="polite"></p>
+            </form>
+          </div>
         </div>
       </div>
     </section>
