@@ -1,3 +1,23 @@
+## 2026-11-29 — Admin Book Catalogue Workflow
+
+### Added
+- Added an admin book catalogue manager to the private dashboard: create and edit records, search and filter, assign one or more editorial collections, approve or reject, publish or unpublish, archive, soft-delete and restore.
+- Added a database publication guard: a book cannot be published unless it is approved, not deleted, and its cover rights status is permission-granted, licensed, or public-domain.
+- Added database audit triggers for book creation/updates/deletion, review/publication status changes, and collection assignments/removals.
+- Added migration `202611290002_book_workflow_audit.sql` and applied it to the Supabase development project.
+- Founder confirmed successful login and admin-page access. Founder adjusted OTP expiry; leaked-password protection is unavailable on the current plan and remains a documented plan limitation.
+
+### Verification and boundaries
+- Confirmed development database contains the five seeded editorial collections and currently has zero book records; curated catalogue import has not been performed.
+- Database migration application returned success.
+- Browser end-to-end testing of create/edit/approve/publish and public visibility remains outstanding.
+- No public deployment or merge to `main`.
+
+### Next
+- Build author and external-submission review, followed by admin-authored posts. Newsletter remains a separate later phase.
+
+---
+
 ## 2026-11-29 — Admin Authentication Foundation
 
 ### Added
