@@ -185,3 +185,12 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - JavaScript syntax checks passed for the shared public form script and admin inbox script. Supabase security advisor shows the existing leaked-password-protection warning; no new RLS warning was returned for these tables.
 - Browser end-to-end submission, Turnstile interaction on both new forms, and visual admin inbox review remain pending because this environment cannot control the founder's local browser or invoke Edge Functions directly.
 - No public Firebase deployment or branch merge was performed.
+
+
+## Contact page direct channels — 2026-11-29
+
+- Added a founder email card linking to `mailto:allialiyahmeritgold10@gmail.com`.
+- Added a Discord community card with a safe configurable invite URL in `assets/js/community-links-config.js`. The Discord join action remains hidden until a valid HTTPS Discord invite is supplied, so visitors never receive a dead placeholder link.
+- Added responsive styling and URL host/path validation in `assets/js/community-links.js`.
+- Discord invite should be created with **Expire After: Never** and **Max Uses: No limit**. Such a link does not have a scheduled expiry, but a server admin can still revoke it; if revoked, replace the configured URL.
+- Founder still needs to provide the actual Discord invite URL. No invite was invented or hard-coded.
