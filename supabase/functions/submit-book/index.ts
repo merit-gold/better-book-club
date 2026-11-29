@@ -138,7 +138,17 @@ Deno.serve(async (req) => {
     let authUserId: string | null = null;
     const bearer = req.headers.get("authorization");
     if (bearer?.startsWith("Bearer ")) {
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+      const publishableKeys = (() => {
+        try {
+          return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+        } catch {
+          return {};
+        }
+      })();
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ??
+        Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
+        publishableKeys.default ??
+        "";
       if (!anonKey) {
         return json(req, { error: "The secure submission service is not fully configured. Please try again later." }, 503);
       }
