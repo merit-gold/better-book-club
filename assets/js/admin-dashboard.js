@@ -12,7 +12,8 @@
       ["authors", "author-count", "id", null]
     ];
     const results = await Promise.all(queries.map(async ([table, element, column, status]) => {
-      let query = client.from(table).select(column, { count: "exact", head: true }).is("deleted_at", null);
+      let query = client.from(table).select(column, { count: "exact", head: true });
+      if (table !== "authors") query = query.is("deleted_at", null);
       if (status) query = query.eq("status", status);
       const { count, error } = await query;
       return { element, count, error };
