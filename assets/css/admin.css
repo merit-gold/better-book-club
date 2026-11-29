@@ -11,3 +11,19 @@
 .book-table details{min-width:130px;max-width:320px;font-size:10px;line-height:1.7}
 .book-table details summary{color:var(--wine);font-weight:700;cursor:pointer}
 .book-table details p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* Shared confirmation dialog for consequential admin actions */
+.bbc-confirm-dialog { width:min(92vw,520px); max-width:520px; padding:0; border:1px solid #d8c9b8; background:transparent; color:var(--ink); box-shadow:0 28px 90px rgba(20,15,12,.35); }
+.bbc-confirm-dialog::backdrop { background:rgba(24,20,18,.68); backdrop-filter:blur(4px); }
+.bbc-confirm-card { padding:clamp(26px,5vw,42px); background:var(--paper); }
+.bbc-confirm-eyebrow { margin:0 0 16px; color:var(--wine); font-size:9px; font-weight:700; letter-spacing:.18em; }
+.bbc-confirm-card h2 { margin:0 0 12px; color:var(--ink); font:400 clamp(28px,5vw,38px)/1.12 var(--serif); letter-spacing:-.04em; }
+.bbc-confirm-message { margin:0; color:#665d54; font-size:13px; line-height:1.8; }
+.bbc-confirm-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:30px; }
+.bbc-confirm-actions button { min-height:44px; padding:0 18px; border:1px solid #cfc2b5; background:transparent; color:var(--ink); font:700 10px var(--sans); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+.bbc-confirm-actions .bbc-confirm-accept { border-color:var(--wine); background:var(--wine); color:#fff; }
+.bbc-confirm-actions .bbc-confirm-accept:hover { background:var(--wine-dark); }
+.bbc-confirm-actions .bbc-confirm-accept.is-danger { border-color:#8d2934; background:#8d2934; }
+.bbc-confirm-actions button:focus-visible { outline:3px solid rgba(196,154,98,.65); outline-offset:3px; }
+@media(max-width:480px) { .bbc-confirm-actions { flex-direction:column-reverse; } .bbc-confirm-actions button { width:100%; } }
