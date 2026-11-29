@@ -60,7 +60,7 @@
     catch(e){say($("submission-review-message"),e.message,"error");}
   });
   $("reject-submission-button").addEventListener("click",async()=>{
-    if(!selectedSubmission||!confirm('Reject the submission for "'+selectedSubmission.book_title+'"?'))return;
+    if(!selectedSubmission||!await window.bbcConfirm('Reject the submission for "'+selectedSubmission.book_title+'"?', { title: "Reject submission", confirmLabel: "Reject submission", danger: true }))return;
     try{await saveNotes("rejected");say($("submission-review-message"),"Submission rejected. It remains private in the review history.","success");await loadAll();$("submission-review-card").hidden=true;}
     catch(e){say($("submission-review-message"),e.message,"error");}
   });
@@ -68,7 +68,7 @@
     if(!selectedSubmission)return;
     const ids=[...$("submission-collections").querySelectorAll("input:checked")].map(x=>x.value);
     if(!ids.length)return say($("submission-review-message"),"Choose at least one catalogue collection before approval.","error");
-    if(!confirm('Approve "'+selectedSubmission.book_title+'" and create its BBC book record? The new book will remain unpublished until its cover rights are verified.'))return;
+    if(!await window.bbcConfirm('Approve "'+selectedSubmission.book_title+'" and create its BBC book record? The new book will remain unpublished until its cover rights are verified.', { title: "Approve submission", confirmLabel: "Approve and add book" }))return;
     const btn=$("approve-submission-button");btn.disabled=true;btn.textContent="Approving…";
     try{
       const {data,error}=await client.rpc("approve_book_submission",{p_submission_id:selectedSubmission.id,p_collection_ids:ids});
