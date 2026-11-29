@@ -6,7 +6,7 @@
     genre:row.genre||"",publication_date:row.publication_date||"",series:row.series||"",
     cover_url:row.cover_url||"",external_read_url:row.external_read_url||"",
     collections:(row.book_collections||[]).map(link=>link.collections?.slug).filter(Boolean),
-    author_url:row.authors?.website_url||"",status:"published"
+    status:"published"
   });
   async function curated(fallbackUrl){
     try{const response=await fetch(fallbackUrl,{cache:"no-store"});if(!response.ok)return[];const json=await response.json();return Array.isArray(json.books)?json.books:[];}catch{return[];}
@@ -14,7 +14,7 @@
   async function publishedRows(){
     if(!window.bbcSupabase)return[];
     const {data,error}=await window.bbcSupabase.from("books")
-      .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,book_collections(collections(slug)),authors(website_url)")
+      .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,book_collections(collections(slug))")
       .eq("review_status","approved").eq("publication_status","published").is("deleted_at",null)
       .order("published_at",{ascending:false});
     if(error)throw error;
@@ -30,7 +30,7 @@
     async getBook(slug,fallbackUrl){
       if(window.bbcSupabase){
         const {data,error}=await window.bbcSupabase.from("books")
-          .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,book_collections(collections(slug)),authors(website_url)")
+          .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,book_collections(collections(slug))")
           .eq("slug",slug).eq("review_status","approved").eq("publication_status","published").is("deleted_at",null).maybeSingle();
         if(!error&&data)return normalize(data);
       }
