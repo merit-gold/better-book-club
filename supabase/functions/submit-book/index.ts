@@ -71,6 +71,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     let authUserId: string | null = null;
+    let invitationSent = false;
     const bearer = req.headers.get("authorization");
     if (bearer?.startsWith("Bearer ")) {
       const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
@@ -101,6 +102,7 @@ Deno.serve(async (req) => {
         });
         if (inviteError || !invite.user) throw inviteError ?? new Error("The account invitation could not be created.");
         authUserId = invite.user.id;
+        invitationSent = true;
       }
       const { data: author, error: authorError } = await admin.from("authors").insert({
         display_name: authorName, email, website_url: authorWebsite, auth_user_id: authUserId,
@@ -121,7 +123,7 @@ Deno.serve(async (req) => {
       author_name: authorName, book_title: title, book_description: synopsis,
       genre, book_url: bookUrl, author_website_url: authorWebsite, cover_storage_path: coverPath,
       consent_to_contact: false, author_note: note || null, account_creation_consent_at: new Date().toISOString(),
-      account_invite_sent_at: authUserId ? new Date().toISOString() : null,
+      account_invite_sent_at: invitationSent ? new Date().toISOString() : null,
     }).select("id").single();
     if (submissionError || !submission) {
       await admin.storage.from("submission-covers").remove([coverPath]);
