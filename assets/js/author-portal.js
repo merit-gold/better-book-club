@@ -58,7 +58,7 @@
     const cards=[];
     s.forEach(item=>{
       const book=b.find(x=>x.id===item.converted_book_id);
-      const state=book?(book.deleted_at?"removed":book.publication_status):item.status;
+      const state=book?(book.deleted_at?"removed":(book.review_status==="approved"&&book.publication_status==="unpublished"?"approved":book.publication_status)):item.status;
       const publicLink=book?.publication_status==="published"&&!book.deleted_at?"<a href='../pages/book.html?slug="+encodeURIComponent(book.slug)+"' target='_blank' rel='noopener'>View BBC page ↗</a>":"";
       const external=item.book_url?"<a href='"+esc(item.book_url)+"' target='_blank' rel='noopener'>Where readers can find it ↗</a>":"";
       cards.push("<article class='author-book-row'><div><p class='eyebrow'>"+esc(item.genre||"Book submission")+"</p><h3>"+esc(item.book_title)+"</h3><span class='author-status status-"+esc(state)+"'>"+esc(statusLabel(state))+"</span><p class='author-portal-muted'>Submitted "+esc(date(item.created_at))+"</p><div class='author-book-links'>"+publicLink+external+"</div></div></article>");
