@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Collection — Better Book Club</title>
+  <meta name="description" content="Browse a complete Better Book Club book collection, with new discoveries added over time.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/css/bbc.css">
+</head>
+<body class="collection-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+      <div class="container">
+        <a class="navbar-brand" href="../index.html" aria-label="Better Book Club home"><span class="brand-mark" aria-hidden="true">b.</span><span class="brand-name">Better Book <i>Club</i></span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Show or hide the menu"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="main-menu">
+          <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="explore.html" aria-current="page">Explore Books</a></li>
+            <li class="nav-item"><a class="nav-link" href="authors.html">For Authors</a></li>
+            <li class="nav-item"><a class="nav-link" href="readers.html">For Readers</a></li>
+            <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="journal.html">Club Journal</a></li>
+            <li class="nav-item"><a class="nav-link nav-contact" href="contact.html">Get in touch <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="collection-hero">
+      <div class="container">
+        <p class="eyebrow eyebrow-light">BETTER BOOK CLUB / THE COLLECTIONS</p>
+        <h1 id="collection-title">Books <em>to discover.</em></h1>
+        <p id="collection-description">A considered collection of stories selected with curiosity and care.</p>
+        <a class="text-link-light" href="explore.html">← Back to Explore Books</a>
+      </div>
+    </section>
+    <nav class="collection-nav" aria-label="Browse book collections">
+      <div class="container">
+        <a href="collection.html?collection=featured">Featured</a>
+        <a href="collection.html?collection=recommended">Recommended</a>
+        <a href="collection.html?collection=worth-discovering">Worth Discovering</a>
+        <a href="collection.html?collection=coming-soon">Coming Soon</a>
+        <a href="collection.html?collection=past-features">Past Features</a>
+      </div>
+    </nav>
+    <section class="collection-catalogue">
+      <div class="container">
+        <p class="collection-count" id="collection-count" role="status" aria-live="polite">Loading this collection…</p>
+        <div id="collection-books" class="explore-book-grid explore-book-grid-covers" aria-live="polite"></div>
+        <p class="collection-empty" id="collection-empty" hidden>There are no books in this collection just yet. Please check back as the catalogue grows.</p>
+        <div class="collection-load-more-wrap"><button class="book-detail-cta" id="collection-load-more" type="button" hidden>Load more books <span aria-hidden="true">↓</span></button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand"><a class="footer-logo" href="../index.html"><span class="brand-mark">b.</span><span>Better Book <i>Club</i></span></a><p>For the love of stories<br>and the people who find them.</p></div>
+        <div class="footer-links"><span class="eyebrow eyebrow-light">Explore</span><a href="explore.html">Books</a><a href="readers.html">Readers</a><a href="authors.html">Authors</a></div>
+        <div class="footer-links"><span class="eyebrow eyebrow-light">The club</span><a href="about.html">Our story</a><a href="journal.html">Club Journal</a><a href="contact.html">Get in touch</a></div>
+        <div class="footer-signoff"><span>TURN THE PAGE.</span><strong>Stay curious.</strong></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="footer-year">2026</span> Better Book Club</span><span>An independent literary discovery and reader community.</span></div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/public-catalogue.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/collection-page.js"></script>
+</body>
+</html>
