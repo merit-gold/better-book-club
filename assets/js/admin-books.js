@@ -47,8 +47,10 @@
     $("book-editor-title").textContent=book?"Edit book":"Add a book";
     editor.reset();
     editor.elements.id.value=book?.id || "";
-    const fields=["title","author_name","slug","genre","publication_date","series","description","cover_url","cover_source_url","cover_credit","cover_rights_status","source_url","source_name","detail_source_url","external_read_url"];
+    const fields=["title","author_name","slug","genre","publication_date","series","description","cover_rights_status","cover_rights_note","external_read_url"];
     fields.forEach(name=>{ if(editor.elements[name]) editor.elements[name].value=book?.[name] ?? (name==="cover_rights_status"?"unverified":"");});
+    editor.elements.cover_file.value="";
+    $("book-cover-preview").textContent=book?.cover_url?"A cover is currently attached.":book?.cover_storage_path?"A private cover is awaiting clearance.":"No cover uploaded yet.";
     $("approve-book-button").hidden=!book || book.review_status==="approved";
     $("reject-book-button").hidden=!book || book.review_status==="rejected";
     $("book-collection-options").querySelectorAll("input").forEach(input=>input.checked=false);
@@ -66,10 +68,7 @@
     return {
       title:value("title"), author_name:value("author_name"), slug:slugify(value("slug")||value("title")),
       genre:value("genre")||null, publication_date:value("publication_date")||null, series:value("series")||null,
-      description:value("description")||null, cover_url:value("cover_url")||null,
-      cover_source_url:value("cover_source_url")||null, cover_credit:value("cover_credit")||null,
-      cover_rights_status:value("cover_rights_status"), source_url:value("source_url")||null,
-      source_name:value("source_name")||null, detail_source_url:value("detail_source_url")||null, external_read_url:value("external_read_url")||value("detail_source_url")||value("source_url")||null,
+      description:value("description")||null, cover_rights_status:value("cover_rights_status"), cover_rights_note:value("cover_rights_note")||null, external_read_url:value("external_read_url")||null,
       review_status:editingBook?.review_status || "draft",
       publication_status:editingBook?.publication_status || "unpublished"
     };
@@ -87,6 +86,8 @@
     const save=$("save-book-button"); save.disabled=true; save.textContent="Saving…";
     try{
       const payload=formData();
+      const coverFile=editor.elements.cover_file.files[0];
+      if(coverFile && (coverFile.size>5*1024*1024 || !["image/jpeg","image/png","image/webp"].includes(coverFile.type))) throw new Error("Choose a JPG, PNG or WebP cover no larger than 5 MB.");
       if(!payload.title || !payload.author_name || !payload.slug) throw new Error("Title, author and slug are required.");
       const selected=[...$("book-collection-options").querySelectorAll("input:checked")].map(x=>x.value);
       let result;
@@ -96,6 +97,15 @@
         result=await client.from("books").insert(payload).select().single();
       }
       if(result.error) throw result.error;
+      if(coverFile){
+        const ext=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";
+        const path=result.data.id+"/"+crypto.randomUUID()+"."+ext;
+        const uploaded=await client.storage.from("book-covers-private").upload(path,coverFile,{contentType:coverFile.type,upsert:false});
+        if(uploaded.error) throw uploaded.error;
+        const saved=await client.from("books").update({cover_storage_path:path,cover_url:null}).eq("id",result.data.id);
+        if(saved.error) throw saved.error;
+        result.data.cover_storage_path=path;result.data.cover_url=null;
+      }
       await syncCollections(result.data.id,selected);
       say(formMessage,"Book saved. It remains unpublished until approved and cleared for publication.","success");
       await load(); await openEditor(result.data);
@@ -142,6 +152,7 @@
         if(book.review_status!=="approved")throw new Error("Approve this book before publishing.");
         if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))throw new Error("Verify cover rights before publishing. Update the book's cover rights status first.");
         if(!confirm('Publish "'+book.title+'" to its selected public collection(s)?'))return;
+        if(book.cover_storage_path){const promoted=await client.functions.invoke("publish-book-cover",{body:{book_id:book.id}});if(promoted.error)throw promoted.error;if(promoted.data?.error)throw new Error(promoted.data.error);}
         await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id});
       }else if(type==="unpublish"){
         if(!confirm('Unpublish "'+book.title+'"? It will no longer appear publicly.'))return;
