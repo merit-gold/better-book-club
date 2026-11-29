@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
       author_id: authorId, submitter_name: authorName, submitter_email: email,
       author_name: authorName, book_title: title, book_description: synopsis,
       genre, book_url: bookUrl, author_website_url: authorWebsite, cover_storage_path: coverPath,
-      consent_to_contact: true, admin_notes: note || null,
+      consent_to_contact: false, author_note: note || null, account_creation_consent_at: new Date().toISOString(),
       account_invite_sent_at: authUserId ? new Date().toISOString() : null,
     }).select("id").single();
     if (submissionError || !submission) {
