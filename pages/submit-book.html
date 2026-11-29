@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submit a Book — Better Book Club</title>
+  <meta name="description" content="Introduce your book to Better Book Club for independent editorial consideration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="../assets/css/bbc.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../assets/js/supabase-client.js"></script><script defer src="../assets/js/submit-book.js"></script>
+</head>
+<body class="author-submit-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header"><nav class="navbar navbar-expand-lg"><div class="container">
+    <a class="navbar-brand" href="../index.html"><span class="brand-mark">b.</span><span class="brand-name">Better Book <i>Club</i></span></a>
+    <a class="nav-link" href="authors.html">For Authors</a>
+  </div></nav></header>
+  <main id="main" class="author-form-shell"><div class="container">
+    <a class="book-detail-back" href="authors.html">← For authors</a>
+    <div class="author-form-heading"><p class="eyebrow">Introduce your book</p><h1>A simple beginning<br><em>for your story.</em></h1><p>Tell us about the book. If you choose to create an author account, you can follow its progress from your private dashboard.</p></div>
+    <form id="book-submission-form" class="author-submission-form">
+      <div class="author-form-grid">
+        <div><label for="submission-author">Author name or pen name *</label><input id="submission-author" name="author_name" required maxlength="200" autocomplete="name"></div>
+        <div><label for="submission-email">Email address *</label><input id="submission-email" name="email" type="email" required maxlength="320" autocomplete="email"></div>
+        <div class="wide"><label for="submission-title">Book title *</label><input id="submission-title" name="book_title" required maxlength="240"></div>
+        <div class="wide"><label for="submission-synopsis">Synopsis *</label><textarea id="submission-synopsis" name="synopsis" required rows="6" maxlength="5000" placeholder="Give us a sense of the story, its world and what makes it distinctive."></textarea></div>
+        <div><label for="submission-genre">Genre *</label><select id="submission-genre" name="genre" required><option value="">Choose a genre</option><option>Fantasy</option><option>Romance</option><option>Science Fiction</option><option>Mystery / Thriller</option><option>Horror</option><option>Literary Fiction</option><option>Historical Fiction</option><option>Young Adult</option><option>Contemporary</option><option>Other</option></select></div>
+        <div><label for="submission-cover">Book cover * <span>JPG, PNG or WebP · max 5 MB</span></label><input id="submission-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+        <div class="wide"><label for="submission-book-link">Where readers can find the book *</label><input id="submission-book-link" name="book_url" type="url" required placeholder="https://…"><small>Use the direct book page on the website where it is published or available.</small></div>
+        <div class="wide"><label for="submission-author-link">Author website or social link <span>Optional</span></label><input id="submission-author-link" name="author_website_url" type="url" placeholder="https://…"></div>
+        <div class="wide"><label for="submission-note">A note for BBC <span>Optional · private to our team</span></label><textarea id="submission-note" name="author_note" rows="3" maxlength="2000" placeholder="Anything else you'd like us to know?"></textarea></div>
+      </div>
+      <div class="author-account-consent"><label><input type="checkbox" name="account_consent" value="yes" required><span>I agree to BBC creating a free author account using this email and sending me a secure invitation. I understand I must accept the invitation to activate my dashboard.</span></label></div>
+      <div class="cf-turnstile" data-sitekey="REPLACE_WITH_BBC_TURNSTILE_SITE_KEY" data-callback="bbcTurnstileVerified"></div>
+      <input type="text" name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="author-honeypot">
+      <button class="book-detail-cta" type="submit" id="submission-submit">Send book for consideration <span aria-hidden="true">→</span></button>
+      <p id="submission-message" class="author-form-message" role="status" aria-live="polite"></p>
+      <p class="author-form-footnote">Submitting a book is free and does not guarantee acceptance or publication. We do not accept full manuscripts through this form. Your cover will remain private during review; please only submit artwork you own or are authorised to share.</p>
+    </form>
+  </div></main>
+  <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© 2026 Better Book Club</span><a href="authors.html">Author information</a></div></div></footer>
+</body></html>
