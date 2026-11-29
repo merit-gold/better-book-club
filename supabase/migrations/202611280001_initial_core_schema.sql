@@ -100,7 +100,6 @@ create table public.book_submissions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   deleted_at timestamptz,
-  constraint submission_contact_consent check (consent_to_contact = true)
 );
 
 create table public.posts (
@@ -139,7 +138,9 @@ create index submissions_status_created_idx on public.book_submissions (status, 
 create index posts_public_status_idx on public.posts (status, published_at desc) where deleted_at is null;
 create index audit_entity_idx on public.admin_audit_log (entity_type, entity_id, created_at desc);
 
-create or replace function public.is_admin()
+create schema if not exists private;
+
+create or replace function private.is_admin()
 returns boolean
 language sql
 stable
@@ -152,7 +153,7 @@ as $$
   );
 $$;
 
-create or replace function public.has_admin_role(allowed_roles public.admin_role[])
+create or replace function private.has_admin_role(allowed_roles public.admin_role[])
 returns boolean
 language sql
 stable
@@ -176,6 +177,13 @@ begin
   return new;
 end;
 $$;
+
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+revoke all on function private.is_admin() from public;
+revoke all on function private.has_admin_role(public.admin_role[]) from public;
+grant execute on function private.is_admin() to authenticated;
+grant execute on function private.has_admin_role(public.admin_role[]) to authenticated;
 
 create trigger admin_members_set_updated_at before update on public.admin_members
 for each row execute function public.set_updated_at();
@@ -245,12 +253,12 @@ using (status = 'published' and deleted_at is null);
 -- Admin access is role-gated in the database, not by hidden frontend routes.
 create policy "Admins manage admin members"
 on public.admin_members for all to authenticated
-using (public.has_admin_role(array['owner','admin']::public.admin_role[]))
+using (private.has_admin_role(array['owner','admin']::public.admin_role[]))
 with check (public.has_admin_role(array['owner','admin']::public.admin_role[]));
 
 create policy "Admins manage authors"
 on public.authors for all to authenticated
-using (public.is_admin())
+using (private.is_admin())
 with check (public.is_admin());
 
 create policy "Admins manage collections"
@@ -285,6 +293,11 @@ using (public.is_admin());
 create policy "Admins insert audit log"
 on public.admin_audit_log for insert to authenticated
 with check (public.is_admin());
+
+-- Explicit grants are required for Data API access on newly created projects.
+-- RLS policies remain the row-level security boundary.
+grant select on public.books, public.collections, public.book_collections, public.posts to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
 
 -- Seed the five editorial collection destinations. This is reference data only.
 insert into public.collections (slug, name, description, sort_order) values
