@@ -88,3 +88,26 @@ Only one AI edits project files at a time.
 ## 8. Guiding Principle
 
 Build the operational system BBC actually needs: secure, manageable by its founder, editorially controlled, and safe for authors and subscribers. The repository must always reflect confirmed decisions and actual implementation status.
+
+
+## 9. Updated Immediate Task — Phase 1 Core Backend Foundation (2026-11-28)
+
+The founder has approved **Supabase PostgreSQL + Firebase Hosting**. Phase 1 is now active. The previous instruction to wait for provider approval is superseded.
+
+### Completed in this first Phase 1 increment
+- Added `supabase/migrations/202611280001_initial_core_schema.sql` with the initial relational schema, workflow states, indexes, timestamp triggers, RLS enablement and initial access policies.
+- Added `supabase/README.md` with setup, migration, admin provisioning, security, and scope notes.
+- Newsletter campaign management and email delivery remain explicitly deferred.
+
+### Next task
+Set up a founder-owned Supabase development project and apply the migration only after reviewing the SQL. Then verify access policies before implementing admin authentication and the dashboard.
+
+### Safety boundaries
+- Do not create or use a paid plan or add billing details without explicit approval.
+- Do not commit secrets or private author data.
+- Do not put the Supabase service-role key in frontend code.
+- Do not add public admin registration.
+- Do not expose submissions or draft content to anonymous visitors.
+- Do not merge to `main` without explicit founder approval.
+
+The founder must create/own the Supabase project and provide access through a secure approved method; never request database passwords or service-role secrets in chat.
