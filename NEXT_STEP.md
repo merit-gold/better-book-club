@@ -2,32 +2,33 @@
 
 ## Current state
 
-- Active branch: task-003/immersive-homepage-redesign. Do not merge to main without explicit founder approval.
-- Supabase development project is active; Firebase Hosting is the approved frontend hosting choice. No production deployment or paid plan is authorized.
-- Admin workspace manages books, authors, submissions and admin-authored posts.
-- The Add/Edit Book form is simplified. Cover artwork is uploaded privately; internal permission evidence is recorded separately. The cover is copied to public storage only after rights clearance.
-- 13 curated books, 10 author profiles and 18 collection assignments have been imported into Supabase. All 13 books are approved but unpublished, with cover rights unverified. This is intentional: the import did not automatically publish any covers.
-- Homepage, Explore and book-detail pages now query published Supabase records and merge them with the existing curated JSON catalogue while the initial records undergo rights review.
-- Club Journal is available at pages/journal.html and displays published, non-deleted admin posts. Admin has a shortcut to the public Journal.
-- Author submission invitation is now the third content section on the For Authors page.
-- The publish-book-cover Edge Function is deployed with JWT verification. It requires an admin account, cleared rights status, internal permission evidence and a private uploaded cover before public promotion.
-- Public book visibility is guarded by database checks: approved, published, non-deleted, cleared cover rights, internal evidence and a public cover URL.
-- Public author submission remains inactive; the submit-book Edge Function is not deployed. Turnstile, site URL/Auth redirect configuration and invitation email delivery must be completed first.
-- No browser end-to-end QA, production deployment, or merge to main has occurred. Newsletter remains deferred.
+- Active branch: `task-003/immersive-homepage-redesign`. Do not merge to `main` without explicit founder approval.
+- Approved architecture: Supabase backend + Firebase Hosting frontend. The Firebase Hosting Emulator runs locally at `http://127.0.0.1:5000`; no public deployment is authorized.
+- Admin workspace supports books, authors, submissions, reader applications, contact messages, and admin-authored journal posts.
+- The public catalogue treats approved, published, non-deleted Supabase records as authoritative. Static JSON is used only when no Supabase client is configured.
+- Part A author submission core flow is confirmed by the founder's real pending submission and private cover persistence. Invitations remain deliberately deferred; browser/session and edge-case QA remain open.
+- Reader-interest and contact forms, Turnstile-backed Edge Function validation, private storage tables, and admin inboxes are implemented. Local browser end-to-end tests remain pending.
+- Contact page includes a direct Discord profile link for private messaging; no server/invite link is used.
+- Task 003 website corrections are implemented on the branch: homepage collection shelves, Explore previews, standalone collection pages with Load more, shared confirmation dialog, and Club Journal Unsplash hero.
+- Static local-reference/accessibility checks have passed; JavaScript scan found no native alert(), confirm(), or prompt() calls. Visual/browser QA remains outstanding.
+- Newsletter is approved and queued, not started.
+- No merge to `main` or Firebase public deployment has occurred.
 
 ## Immediate next actions
 
-1. Review cover permissions for the 13 imported catalogue books. Obtain author/rights-holder permission or replace the covers with authorised artwork, then upload and publish cleared covers.
-2. Configure Turnstile, site URL and Supabase Auth redirect allowlist; select/configure reliable invitation email delivery.
-3. Deploy and test the author submission function and full invitation acceptance journey.
-4. Complete author dashboard and role-specific RLS browser testing.
-5. Run browser QA for homepage, Explore, book detail, Club Journal and admin publishing.
-6. Complete searchable admin audit-history view and resolve relevant database performance warnings.
-7. Configure Firebase Hosting after founder review. Do not deploy or merge to main without explicit approval.
+1. Pull the latest Task 003 branch and run the Firebase Hosting Emulator locally.
+2. Browser-test the homepage and all five collection routes: verify the exact 5 Featured / 4 Worth Discovering homepage counts, five-card Explore previews, newest collection additions appearing first, and Load more behaviour.
+3. Test the shared admin confirmation dialog for keyboard focus, Escape cancellation, cancel/confirm outcomes, and destructive book/submission/post actions.
+4. Test the Discord profile link and confirm whether Discord privacy settings allow incoming DMs.
+5. Complete local browser tests for reader-interest and general-contact forms; verify records appear in the admin inboxes without creating unnecessary test data.
+6. Finish Part A anonymous/admin/author session and validation/failure-path checks when safe test identities are available. Keep invitations disabled.
+7. Complete desktop/mobile visual review of all public pages and admin, including responsive navigation, images, forms, focus states, and layout overflow.
+8. Reconcile any new audit findings in `PROJECT_EXECUTION_CHECKLIST.md`, then request founder review before any production deployment or merge.
 
-## Security and scope
+## Deferred work and safety
 
-- Never expose Supabase service-role keys in browser code.
-- Authors can read only their own profiles, submissions, books and author-visible events. Admin notes remain private.
-- Public submissions must fail closed until CAPTCHA and invitation email configuration are tested.
-- Newsletter subscriber and campaign features remain deferred.
+- Newsletter subscriber/campaign implementation remains queued.
+- Author invitation email remains deferred until a verified sender and delivery route are configured.
+- Do not publish imported books until cover rights and internal evidence are cleared.
+- Do not send emails, publish posts, deploy Firebase Hosting, merge to `main`, or alter real production records without explicit founder approval.
+- Never expose Supabase service-role keys or other secrets in browser code or source control.
