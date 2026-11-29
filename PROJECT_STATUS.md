@@ -1,27 +1,16 @@
 # Better Book Club — Project Status
 
-## 1. Purpose
+## Current Status — 2026-11-28
 
-This document records the actual development status of Better Book Club (BBC).
-
-It helps the founder and collaborating AIs understand what has been completed, what remains outstanding, and what should happen next.
-
-All progress reports must reflect actual work and verified evidence.
-
-## Current Status Correction — 2026-11-29
-
-- Founder-approved architecture is **Supabase + Firebase Hosting**. No paid service or production deployment has been activated.
-- The Supabase development project has the initial eight-table core schema and five editorial collections.
-- The founder's Auth user is confirmed and assigned the BBC `owner` role in `public.admin_members`.
-- The founder successfully tested sign-in and confirmed access to the admin page. The OTP expiry setting was adjusted by the founder; the latest security advisor no longer reports the OTP-expiry warning.
-- The admin workspace includes live summary counts and a book catalogue manager: create/edit drafts, search/filter, assign collections, approve/reject, publish/unpublish, archive, soft-delete and restore.
-- Author profiles can be created and edited. External submissions can be searched, marked in review, approved into canonical unpublished book records with collection assignment, or rejected; private admin notes are supported.
-- Admin-authored posts can be created and edited as drafts, published, unpublished, archived, soft-deleted and restored. Their `admin_created` origin remains distinct from external submissions.
-- Database audit triggers record book, collection, submission, author and post changes. Publication is blocked until approval and cover-rights clearance.
-- Submission approval uses an exposed invoker RPC wrapper with privileged logic kept in the private schema; membership SELECT remains self-only and owner management writes are separately role-gated.
-- Founder confirmed leaked-password protection is not available on the current plan; this is the only remaining Supabase security advisor warning.
-- Public database catalogue integration, Firebase Hosting and newsletter features are not complete.
-- The active branch remains `task-003/immersive-homepage-redesign`; `main` remains untouched.
+- Approved architecture: Supabase backend + Firebase Hosting frontend. No paid plan or production deployment is authorized.
+- Development Supabase has the core schema, admin workflow, author ownership/status-history schema, private submission-cover bucket, and separate author-note/account-consent fields.
+- Founder-approved author workflow: concise book submission; secure invitation and account acceptance; one author account for multiple books; author profile completion after activation; private dashboard showing submissions, publication states, public BBC pages, external reading links, and status history.
+- The submission form, author portal and server-side submission Edge Function source are committed to task-003/immersive-homepage-redesign. Public intake is not active: Turnstile, site URL, Auth redirect and email delivery configuration remain prerequisites.
+- Admin review can display private signed cover previews and author-provided notes. Admin notes remain separate and private.
+- Book records now have an external publication/reading URL, and the BBC book-detail CTA points readers outward to that destination.
+- Public homepage/Explore/book pages still use the curated JSON catalogue; Supabase public catalogue integration is a remaining task.
+- No Edge Function has been deployed, no submissions or author accounts have been created, and no browser end-to-end QA has been performed.
+- main remains protected from merges without explicit founder approval.
 
 ## Historical Status — 2026-11-28
 
