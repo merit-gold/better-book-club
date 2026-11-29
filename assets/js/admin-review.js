@@ -1,0 +1,119 @@
+(() => {
+  const client=window.bbcSupabase, root=document.getElementById("review-module");
+  if(!root || !client)return;
+  const $=id=>document.getElementById(id);
+  let submissions=[],authors=[],collections=[],activeUser=null,selectedSubmission=null,editingAuthor=null;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const say=(el,msg,kind="")=>{el.textContent=msg;el.className="status-message"+(kind?" "+kind:"");};
+  const date=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—";
+  const label=v=>String(v||"—").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  const loadAll=async()=>{
+    const [s,a,c]=await Promise.all([
+      client.from("book_submissions").select("*").is("deleted_at",null).order("created_at",{ascending:false}),
+      client.from("authors").select("*").order("display_name"),
+      client.from("collections").select("id,name,sort_order").eq("is_active",true).order("sort_order")
+    ]);
+    if(s.error||a.error||c.error){say($("submissions-message"),(s.error||a.error||c.error).message,"error");return;}
+    submissions=s.data||[];authors=a.data||[];collections=c.data||[];
+    renderSubmissions();renderAuthors();
+    $("submission-collections").innerHTML=collections.map(c=>'<label class="collection-option"><input type="checkbox" value="'+esc(c.id)+'"><span>'+esc(c.name)+'</span></label>').join("");
+  };
+  const renderSubmissions=()=>{
+    const q=$("submission-search").value.trim().toLowerCase(),filter=$("submission-filter").value;
+    const rows=submissions.filter(s=>{
+      const match=(s.book_title+" "+s.author_name+" "+s.submitter_name+" "+s.submitter_email).toLowerCase().includes(q);
+      const state=filter==="all" || (filter==="open"?(s.status==="pending_review"||s.status==="in_review"):s.status===filter);
+      return match&&state;
+    });
+    $("submissions-table-body").innerHTML=rows.length?rows.map(s=>'<tr><td><strong>'+esc(s.book_title)+'</strong><small>'+esc(s.author_name)+'</small></td><td>'+esc(s.submitter_name)+'<small>'+esc(s.submitter_email)+'</small></td><td><span class="status-pill status-'+esc(s.status)+'">'+esc(label(s.status))+'</span></td><td>'+esc(date(s.created_at))+'</td><td><div class="row-actions"><button type="button" data-review="'+esc(s.id)+'">Review</button></div></td></tr>').join(""):'<tr><td colspan="5" class="empty-cell">No submissions in this view.</td></tr>';
+  };
+  const renderAuthors=()=>{
+    const q=$("author-search").value.trim().toLowerCase();
+    const rows=authors.filter(a=>(a.display_name+" "+(a.email||"")).toLowerCase().includes(q));
+    $("authors-table-body").innerHTML=rows.length?rows.map(a=>'<tr><td><strong>'+esc(a.display_name)+'</strong></td><td>'+esc(a.email||"—")+'</td><td>'+(a.website_url?'<a href="'+esc(a.website_url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>':"—")+'</td><td><div class="row-actions"><button type="button" data-author-edit="'+esc(a.id)+'">Edit</button></div></td></tr>').join(""):'<tr><td colspan="4" class="empty-cell">No author records yet.</td></tr>';
+  };
+  const openSubmission=s=>{
+    selectedSubmission=s;
+    $("submission-review-title").textContent=s.book_title+" — "+s.author_name;
+    $("submission-summary").innerHTML='<p><strong>Submitted by:</strong> '+esc(s.submitter_name)+' · '+esc(s.submitter_email)+'</p><p><strong>Genre:</strong> '+esc(s.genre||"Not supplied")+'</p><p>'+esc(s.book_description||"No description supplied.")+'</p>'+(s.book_url?'<p><a href="'+esc(s.book_url)+'" target="_blank" rel="noopener noreferrer">Book link ↗</a></p>':"")+(s.author_website_url?'<p><a href="'+esc(s.author_website_url)+'" target="_blank" rel="noopener noreferrer">Author website ↗</a></p>':"")+(s.cover_url?'<p><a href="'+esc(s.cover_url)+'" target="_blank" rel="noopener noreferrer">Submitted cover image ↗</a></p>':"")+'<p class="submission-consent">Contact consent: '+(s.consent_to_contact?"Given":"Not given")+'</p>';
+    $("submission-admin-notes").value=s.admin_notes||"";
+    $("submission-collections").querySelectorAll("input").forEach(x=>x.checked=false);
+    $("submission-review-card").hidden=false;
+    $("approve-submission-button").disabled=!(s.status==="pending_review"||s.status==="in_review");
+    $("mark-in-review-button").disabled=!(s.status==="pending_review");
+    $("reject-submission-button").disabled=!(s.status==="pending_review"||s.status==="in_review");
+    say($("submission-review-message"),"");
+    $("submission-review-card").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  $("submissions-table-body").addEventListener("click",e=>{
+    const b=e.target.closest("[data-review]");if(!b)return;
+    const s=submissions.find(x=>x.id===b.dataset.review);if(s)openSubmission(s);
+  });
+  const saveNotes=async status=>{
+    if(!selectedSubmission)return;
+    const {error}=await client.from("book_submissions").update({status,admin_notes:$("submission-admin-notes").value.trim()||null,reviewed_by:activeUser.id,reviewed_at:new Date().toISOString()}).eq("id",selectedSubmission.id);
+    if(error)throw error;
+  };
+  $("mark-in-review-button").addEventListener("click",async()=>{
+    try{await saveNotes("in_review");say($("submission-review-message"),"Submission marked in review.","success");await loadAll();selectedSubmission=submissions.find(s=>s.id===selectedSubmission.id);if(selectedSubmission)openSubmission(selectedSubmission);}
+    catch(e){say($("submission-review-message"),e.message,"error");}
+  });
+  $("reject-submission-button").addEventListener("click",async()=>{
+    if(!selectedSubmission||!confirm('Reject the submission for "'+selectedSubmission.book_title+'"?'))return;
+    try{await saveNotes("rejected");say($("submission-review-message"),"Submission rejected. It remains private in the review history.","success");await loadAll();$("submission-review-card").hidden=true;}
+    catch(e){say($("submission-review-message"),e.message,"error");}
+  });
+  $("approve-submission-button").addEventListener("click",async()=>{
+    if(!selectedSubmission)return;
+    const ids=[...$("submission-collections").querySelectorAll("input:checked")].map(x=>x.value);
+    if(!ids.length)return say($("submission-review-message"),"Choose at least one catalogue collection before approval.","error");
+    if(!confirm('Approve "'+selectedSubmission.book_title+'" and create its BBC book record? The new book will remain unpublished until its cover rights are verified.'))return;
+    const btn=$("approve-submission-button");btn.disabled=true;btn.textContent="Approving…";
+    try{
+      const {data,error}=await client.rpc("approve_book_submission",{p_submission_id:selectedSubmission.id,p_collection_ids:ids});
+      if(error)throw error;
+      const note=$("submission-admin-notes").value.trim();
+      if(note){
+        const {error:noteError}=await client.from("book_submissions").update({admin_notes:note}).eq("id",selectedSubmission.id);
+        if(noteError)throw noteError;
+      }
+      say($("submission-review-message"),"Approved. A private, unpublished book record has been created. Book ID: "+data,"success");
+      await loadAll();$("submission-review-card").hidden=true;
+    }catch(e){say($("submission-review-message"),e.message,"error");}
+    finally{btn.disabled=false;btn.innerHTML='Approve &amp; add book <span>→</span>';}
+  });
+  $("close-submission-review").addEventListener("click",()=>$("submission-review-card").hidden=true);
+  const openAuthor=a=>{
+    editingAuthor=a||null;$("author-editor").hidden=false;$("author-editor").reset();
+    $("author-editor-title").textContent=a?"Edit author":"Add author";
+    $("author-editor").elements.id.value=a?.id||"";
+    ["display_name","email","website_url","biography"].forEach(k=>{if($("author-editor").elements[k])$("author-editor").elements[k].value=a?.[k]||"";});
+    say($("author-editor-message"),"");
+    $("author-editor").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  $("authors-table-body").addEventListener("click",e=>{
+    const b=e.target.closest("[data-author-edit]");if(!b)return;
+    const a=authors.find(x=>x.id===b.dataset.authorEdit);if(a)openAuthor(a);
+  });
+  $("author-editor").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.currentTarget),value=k=>String(fd.get(k)||"").trim();
+    const payload={display_name:value("display_name"),email:value("email")||null,website_url:value("website_url")||null,biography:value("biography")||null};
+    try{
+      const q=editingAuthor?client.from("authors").update(payload).eq("id",editingAuthor.id):client.from("authors").insert(payload);
+      const {error}=await q;if(error)throw error;
+      say($("author-editor-message"),"Author record saved.","success");await loadAll();$("author-editor").hidden=true;
+    }catch(err){say($("author-editor-message"),err.message,"error");}
+  });
+  $("new-author-button").addEventListener("click",()=>openAuthor(null));
+  $("close-author-editor").addEventListener("click",()=>$("author-editor").hidden=true);
+  $("submission-search").addEventListener("input",renderSubmissions);
+  $("submission-filter").addEventListener("change",renderSubmissions);
+  $("author-search").addEventListener("input",renderAuthors);
+  root.querySelectorAll("[data-review-tab]").forEach(button=>button.addEventListener("click",()=>{
+    root.querySelectorAll("[data-review-tab]").forEach(b=>b.classList.toggle("active",b===button));
+    const authorsTab=button.dataset.reviewTab==="authors";
+    $("submissions-panel").hidden=authorsTab;$("authors-panel").hidden=!authorsTab;
+  }));
+  window.addEventListener("bbc-admin-ready",e=>{activeUser=e.detail.user;loadAll();});
+})();
