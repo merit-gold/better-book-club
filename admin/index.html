@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>BBC Admin — Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../assets/js/supabase-client.js"></script>
+  <script defer src="../assets/js/admin-auth.js"></script>
+  <script defer src="../assets/js/admin-dashboard.js"></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <section class="admin-panel">
+      <a class="admin-brand" href="../index.html"><span class="brand-mark">b.</span><span>Better Book <i>Club</i></span></a>
+      <div id="auth-view" class="auth-view">
+        <p class="eyebrow">The club, behind the stories</p>
+        <h1>Welcome <em>back.</em></h1>
+        <p class="intro">Sign in with your BBC administrator account to manage the club.</p>
+        <form id="login-form">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="primary-button" type="submit" id="login-button">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <button class="text-button" id="forgot-password" type="button">Forgot your password?</button>
+        <p class="status-message" id="auth-message" role="status" aria-live="polite"></p>
+      </div>
+      <section id="dashboard-view" class="dashboard-view" hidden>
+        <div class="dashboard-topline"><p class="eyebrow">Better Book Club</p><button class="text-button" id="logout-button" type="button">Sign out ↗</button></div>
+        <h1>Your <em>club desk.</em></h1>
+        <p class="intro">A clear view of the work happening behind the stories.</p>
+        <p class="signed-in" id="signed-in-as"></p>
+        <div class="stat-grid" aria-live="polite">
+          <article class="stat-card"><span>Books</span><strong id="book-count">—</strong><small>Catalogue records</small></article>
+          <article class="stat-card"><span>Submissions</span><strong id="submission-count">—</strong><small>Awaiting your attention</small></article>
+          <article class="stat-card"><span>Posts</span><strong id="post-count">—</strong><small>Editorial content</small></article>
+          <article class="stat-card"><span>Authors</span><strong id="author-count">—</strong><small>Author records</small></article>
+        </div>
+        <div class="dashboard-note"><strong>Admin workspace foundation</strong><p>Secure sign-in and role verification are in place. Book editing, submission review and post publishing are the next build steps.</p></div>
+        <p class="status-message" id="dashboard-message" role="status" aria-live="polite"></p>
+      </section>
+      <p class="admin-foot">PRIVATE ADMIN AREA <span>•</span> BETTER BOOK CLUB</p>
+    </section>
+    <aside class="admin-aside" aria-label="Better Book Club message">
+      <div><p class="eyebrow">A thoughtful home for stories</p><h2>Good stories<br>deserve <em>care.</em></h2><p>Discoveries, decisions and the people who bring books into the world — all in one place.</p></div>
+      <span class="aside-mark">b.</span>
+    </aside>
+  </main>
+</body>
+</html>
