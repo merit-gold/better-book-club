@@ -51,6 +51,7 @@
     fields.forEach(name=>{ if(editor.elements[name]) editor.elements[name].value=book?.[name] ?? (name==="cover_rights_status"?"unverified":"");});
     editor.elements.cover_file.value="";
     $("book-cover-preview").textContent=book?.cover_url?"A cover is currently attached.":book?.cover_storage_path?"A private cover is awaiting clearance.":"No cover uploaded yet.";
+    if(book?.cover_storage_path){const preview=await client.storage.from("book-covers-private").createSignedUrl(book.cover_storage_path,1800);if(preview.data?.signedUrl){const img=document.createElement("img");img.src=preview.data.signedUrl;img.alt="Private cover preview";img.style.cssText="display:block;max-height:180px;max-width:130px;object-fit:contain;margin-top:8px";$("book-cover-preview").appendChild(img);}}
     $("approve-book-button").hidden=!book || book.review_status==="approved";
     $("reject-book-button").hidden=!book || book.review_status==="rejected";
     $("book-collection-options").querySelectorAll("input").forEach(input=>input.checked=false);
