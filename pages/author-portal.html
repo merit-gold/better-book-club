@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Author Dashboard — Better Book Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="../assets/css/bbc.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../assets/js/supabase-client.js"></script><script defer src="../assets/js/author-portal.js"></script>
+</head>
+<body class="author-portal-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header"><nav class="navbar"><div class="container"><a class="navbar-brand" href="../index.html"><span class="brand-mark">b.</span><span class="brand-name">Better Book <i>Club</i></span></a><a class="nav-link" href="../index.html">Return to BBC ↗</a></div></nav></header>
+  <main id="main" class="author-portal-shell"><div class="container">
+    <section id="portal-auth" class="author-portal-auth">
+      <p class="eyebrow">A private space for authors</p><h1>Your books,<br><em>in view.</em></h1>
+      <p>Accept your invitation, create a password, or sign in to follow your books through BBC.</p>
+      <form id="portal-password-form" hidden><label for="portal-new-password">Create a password</label><input id="portal-new-password" type="password" minlength="10" autocomplete="new-password" required><button class="book-detail-cta" type="submit">Activate my account →</button></form>
+      <form id="portal-login-form"><label for="portal-email">Email address</label><input id="portal-email" type="email" autocomplete="username" required><label for="portal-password">Password</label><input id="portal-password" type="password" autocomplete="current-password" required><button class="book-detail-cta" type="submit">Sign in →</button><button id="portal-reset" class="author-portal-text-button" type="button">Forgot password?</button></form>
+      <p id="portal-auth-message" class="author-form-message" role="status" aria-live="polite"></p>
+    </section>
+    <section id="portal-dashboard" hidden>
+      <div class="author-portal-heading"><div><p class="eyebrow">Your private author space</p><h1>Welcome,<br><em id="portal-author-name">author.</em></h1><p>Follow your submissions and see what is currently public on BBC.</p></div><button id="portal-signout" class="author-portal-text-button" type="button">Sign out ↗</button></div>
+      <div class="author-portal-stats"><article><strong id="portal-total">0</strong><span>Books submitted</span></article><article><strong id="portal-live">0</strong><span>Public on BBC</span></article><article><strong id="portal-review">0</strong><span>Under review</span></article></div>
+      <section class="author-portal-section"><div class="author-portal-section-heading"><div><p class="eyebrow">Your catalogue</p><h2>My <em>books.</em></h2></div><a class="book-detail-cta" href="submit-book.html">Submit another book →</a></div><div id="portal-books" class="author-portal-books" aria-live="polite"></div></section>
+      <section class="author-portal-section"><p class="eyebrow">Your profile</p><h2>A little more <em>about you.</em></h2><p class="author-portal-muted">Your biography and author links are optional. You can complete or update them whenever you like.</p>
+        <form id="portal-profile-form" class="author-profile-form"><label for="portal-bio">Author biography</label><textarea id="portal-bio" rows="5" maxlength="5000" placeholder="Tell readers a little about yourself…"></textarea><label for="portal-website">Author website</label><input id="portal-website" type="url" placeholder="https://…"><label for="portal-socials">Social links <span>One link per line</span></label><textarea id="portal-socials" rows="3" placeholder="https://…"></textarea><button class="book-detail-cta" type="submit">Save profile →</button><p id="portal-profile-message" class="author-form-message" role="status"></p></form>
+      </section>
+      <section class="author-portal-section"><p class="eyebrow">A clear record</p><h2>Status <em>history.</em></h2><div id="portal-history" class="author-portal-history"></div></section>
+    </section>
+  </div></main>
+  <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© 2026 Better Book Club</span><span>Your author information is private to your account and BBC's authorised team.</span></div></div></footer>
+</body></html>
