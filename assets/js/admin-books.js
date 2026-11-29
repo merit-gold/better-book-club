@@ -1,0 +1,148 @@
+(() => {
+  const client = window.bbcSupabase;
+  const module = document.getElementById("books-module");
+  if (!module || !client) return;
+  const $ = id => document.getElementById(id);
+  const tbody = $("books-table-body");
+  const editor = $("book-editor");
+  const formMessage = $("book-editor-message");
+  const listMessage = $("books-message");
+  let books = [], collections = [], activeUser = null, activeRole = null, editingBook = null;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const slugify = value => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const say = (el, text, kind="") => { el.textContent=text; el.className="status-message"+(kind?" "+kind:""); };
+  const label = value => String(value || "—").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  const collectionIdsFor = bookId => bookId ? client.from("book_collections").select("collection_id").eq("book_id",bookId) : Promise.resolve({data:[],error:null});
+  const load = async () => {
+    const [b,c] = await Promise.all([
+      client.from("books").select("*").is("deleted_at",null).order("updated_at",{ascending:false}),
+      client.from("collections").select("id,slug,name,sort_order").order("sort_order")
+    ]);
+    if(b.error || c.error) {
+      say(listMessage, (b.error || c.error).message, "error");
+      tbody.innerHTML="<tr><td colspan='4'>The catalogue could not be loaded.</td></tr>";
+      return;
+    }
+    books=b.data || []; collections=c.data || []; render();
+    $("book-collection-options").innerHTML=collections.map(c=>'<label class="collection-option"><input type="checkbox" name="collection_ids" value="'+esc(c.id)+'"><span>'+esc(c.name)+'</span></label>').join("");
+  };
+  const render = () => {
+    const q=$("book-search").value.trim().toLowerCase(), filter=$("book-filter").value;
+    const shown=books.filter(b=>{
+      const matches=(b.title+" "+b.author_name+" "+(b.slug||"")).toLowerCase().includes(q);
+      const statusMatch=filter==="all" || (filter==="published" ? b.publication_status==="published" : filter==="archived" ? b.publication_status==="archived" : b.review_status===filter);
+      return matches && statusMatch;
+    });
+    if(!shown.length){tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No books match this view yet.</td></tr>';return;}
+    tbody.innerHTML=shown.map(b=>{
+      const pub=b.publication_status==="published";
+      return '<tr><td><strong>'+esc(b.title)+'</strong><small>'+esc(b.author_name)+'</small></td><td><span class="status-pill status-'+esc(b.review_status)+'">'+esc(label(b.review_status))+'</span></td><td><span class="status-pill status-'+esc(b.publication_status)+'">'+esc(label(b.publication_status))+'</span></td><td><div class="row-actions"><button type="button" data-edit="'+esc(b.id)+'">Edit</button><button type="button" data-action="'+(pub?"unpublish":"publish")+'" data-id="'+esc(b.id)+'">'+(pub?"Unpublish":"Publish")+'</button><button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button><button type="button" class="danger-action" data-action="delete" data-id="'+esc(b.id)+'">Delete</button></div></td></tr>';
+    }).join("");
+  };
+  const openEditor = async book => {
+    editingBook=book || null; editor.hidden=false;
+    $("book-editor-title").textContent=book?"Edit book":"Add a book";
+    editor.reset();
+    editor.elements.id.value=book?.id || "";
+    const fields=["title","author_name","slug","genre","publication_date","series","description","cover_url","cover_source_url","cover_credit","cover_rights_status","source_url","source_name","detail_source_url"];
+    fields.forEach(name=>{ if(editor.elements[name]) editor.elements[name].value=book?.[name] ?? (name==="cover_rights_status"?"unverified":"");});
+    $("approve-book-button").hidden=!book || book.review_status==="approved";
+    $("book-collection-options").querySelectorAll("input").forEach(input=>input.checked=false);
+    if(book){
+      const {data,error}=await collectionIdsFor(book.id);
+      if(error){say(formMessage,error.message,"error");return;}
+      const ids=new Set((data||[]).map(x=>x.collection_id));
+      $("book-collection-options").querySelectorAll("input").forEach(input=>input.checked=ids.has(input.value));
+    }
+    say(formMessage,"");
+    editor.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  const formData = () => {
+    const fd=new FormData(editor), value=name=>String(fd.get(name)||"").trim();
+    return {
+      title:value("title"), author_name:value("author_name"), slug:slugify(value("slug")||value("title")),
+      genre:value("genre")||null, publication_date:value("publication_date")||null, series:value("series")||null,
+      description:value("description")||null, cover_url:value("cover_url")||null,
+      cover_source_url:value("cover_source_url")||null, cover_credit:value("cover_credit")||null,
+      cover_rights_status:value("cover_rights_status"), source_url:value("source_url")||null,
+      source_name:value("source_name")||null, detail_source_url:value("detail_source_url")||null,
+      review_status:editingBook?.review_status || "draft",
+      publication_status:editingBook?.publication_status || "unpublished"
+    };
+  };
+  const syncCollections = async (bookId, ids) => {
+    const {error:delError}=await client.from("book_collections").delete().eq("book_id",bookId);
+    if(delError) throw delError;
+    if(ids.length){
+      const {error}=await client.from("book_collections").insert(ids.map((collection_id,index)=>({book_id:bookId,collection_id,position:index,assigned_by:activeUser.id})));
+      if(error) throw error;
+    }
+  };
+  editor.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const save=$("save-book-button"); save.disabled=true; save.textContent="Saving…";
+    try{
+      const payload=formData();
+      if(!payload.title || !payload.author_name || !payload.slug) throw new Error("Title, author and slug are required.");
+      const selected=[...$("book-collection-options").querySelectorAll("input:checked")].map(x=>x.value);
+      let result;
+      if(editingBook){
+        result=await client.from("books").update(payload).eq("id",editingBook.id).select().single();
+      }else{
+        result=await client.from("books").insert(payload).select().single();
+      }
+      if(result.error) throw result.error;
+      await syncCollections(result.data.id,selected);
+      say(formMessage,"Book saved. It remains unpublished until approved and cleared for publication.","success");
+      await load(); await openEditor(result.data);
+    }catch(error){say(formMessage,error.message || "The book could not be saved.","error");}
+    finally{save.disabled=false;save.innerHTML='Save draft <span>→</span>';}
+  });
+  const updateBook = async (book,patch) => {
+    const {error}=await client.from("books").update(patch).eq("id",book.id);
+    if(error) throw error;
+  };
+  $("approve-book-button").addEventListener("click",async()=>{
+    if(!editingBook)return;
+    const selected=[...$("book-collection-options").querySelectorAll("input:checked")].map(x=>x.value);
+    if(!selected.length)return say(formMessage,"Choose at least one catalogue collection before approval.","error");
+    try{
+      const {error}=await client.from("books").update({review_status:"approved",approved_at:new Date().toISOString(),approved_by:activeUser.id}).eq("id",editingBook.id);
+      if(error)throw error;
+      say(formMessage,"Book approved and collections saved.","success");
+      await syncCollections(editingBook.id,selected); await load(); await openEditor(books.find(x=>x.id===editingBook.id));
+    }catch(error){say(formMessage,error.message,"error");}
+  });
+  tbody.addEventListener("click",async event=>{
+    const edit=event.target.closest("[data-edit]");
+    if(edit){const book=books.find(x=>x.id===edit.dataset.edit);if(book)openEditor(book);return;}
+    const action=event.target.closest("[data-action]"); if(!action)return;
+    const book=books.find(x=>x.id===action.dataset.id); if(!book)return;
+    const type=action.dataset.action;
+    try{
+      if(type==="publish"){
+        if(book.review_status!=="approved")throw new Error("Approve this book before publishing.");
+        if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))throw new Error("Verify cover rights before publishing. Update the book's cover rights status first.");
+        if(!confirm('Publish "'+book.title+'" to its selected public collection(s)?'))return;
+        await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id});
+      }else if(type==="unpublish"){
+        if(!confirm('Unpublish "'+book.title+'"? It will no longer appear publicly.'))return;
+        await updateBook(book,{publication_status:"unpublished"});
+      }else if(type==="archive"){
+        if(!confirm('Archive "'+book.title+'"? It will no longer appear in public collections.'))return;
+        await updateBook(book,{publication_status:"archived",archived_at:new Date().toISOString()});
+      }else if(type==="delete"){
+        if(!confirm('Move "'+book.title+'" to deleted records? This is a soft delete and can be recovered by an administrator.'))return;
+        await updateBook(book,{deleted_at:new Date().toISOString(),publication_status:"unpublished"});
+      }
+      say(listMessage,"Book updated.","success"); await load();
+    }catch(error){say(listMessage,error.message,"error");}
+  });
+  $("new-book-button").addEventListener("click",()=>openEditor(null));
+  $("cancel-book-edit").addEventListener("click",()=>{editor.hidden=true;editingBook=null;});
+  $("book-search").addEventListener("input",render);
+  $("book-filter").addEventListener("change",render);
+  $("book-title").addEventListener("input",()=>{if(!$("book-slug").dataset.touched)$("book-slug").value=slugify($("book-title").value);});
+  $("book-slug").addEventListener("input",()=>{$("book-slug").dataset.touched="true";});
+  window.addEventListener("bbc-admin-ready",event=>{activeUser=event.detail.user;activeRole=event.detail.role;load();});
+})();
