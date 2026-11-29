@@ -68,7 +68,8 @@
               <div><label for="book-rights">Cover rights status *</label><select id="book-rights" name="cover_rights_status" required><option value="unverified">Unverified</option><option value="permission_granted">Permission granted</option><option value="licensed">Licensed</option><option value="public_domain">Public domain</option><option value="not_cleared">Not cleared</option></select></div>
               <div><label for="book-source">Book/source URL</label><input id="book-source" name="source_url" type="url"></div>
               <div><label for="book-source-name">Source name</label><input id="book-source-name" name="source_name" maxlength="120"></div>
-              <div class="field-wide"><label for="book-detail-source">Reader detail link (e.g. Goodreads)</label><input id="book-detail-source" name="detail_source_url" type="url"></div>
+              <div class="field-wide"><label for="book-detail-source">Book information / detail source URL</label><input id="book-detail-source" name="detail_source_url" type="url"></div>
+              <div class="field-wide"><label for="book-external-read">External publication / reading link</label><input id="book-external-read" name="external_read_url" type="url" placeholder="Where readers can find this book"></div>
             </div>
             <fieldset class="collection-picker"><legend>Catalogue collections</legend><p>Choose where this book should appear. You can select more than one.</p><div id="book-collection-options" class="collection-options">Loading collections…</div></fieldset>
             <div class="editor-actions"><button class="primary-button" id="save-book-button" type="submit">Save draft <span>→</span></button><button class="secondary-button" id="approve-book-button" type="button" hidden>Approve book</button><button class="secondary-button" id="reject-book-button" type="button" hidden>Reject book</button></div>
