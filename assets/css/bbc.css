@@ -1015,3 +1015,16 @@ em { font-weight: 400; }
 .journal-article-body p{margin:0 0 22px}
 @media(max-width:800px){.journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.journal-grid{grid-template-columns:1fr}.journal-content{padding:45px 0 75px}}
+
+
+/* Public reader-interest and contact forms */
+.author-interest-options{display:grid;gap:10px;margin:8px 0;padding:14px;border:1px solid #ded4c7;background:rgba(255,255,255,.42)}
+.author-interest-options label{display:flex;align-items:flex-start;gap:10px;font-size:11px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
+.author-interest-options input{margin-top:3px;accent-color:var(--wine)}
+.contact-note-section .author-submission-form{margin-top:24px;background:#f5f0e8;color:var(--ink);text-align:left}
+.contact-note-section .author-form-footnote{color:var(--muted)}
+.contact-note-section .author-form-message{color:var(--muted)}
+.contact-note-section .author-form-message.error{color:#9d3440}
+.contact-note-section .author-form-message.success{color:#356344}
+.author-submission-form [data-intake-message]{min-height:1.5em}
+@media(max-width:640px){.author-interest-options{padding:12px}.contact-note-section .author-submission-form{padding:20px}}
