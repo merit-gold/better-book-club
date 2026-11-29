@@ -534,3 +534,30 @@ Use this format:
 
 **Next**
 - Set up a founder-owned Supabase development project, review/apply the migration, and verify RLS before building admin authentication and dashboard features.
+
+### 2026-11-28 — Author Portal Foundation and Submission Workflow
+
+**Approved**
+- Founder approved the concise book submission form, invitation-based author accounts, one account per author with multiple books, self-service profile completion, and a transparent author dashboard.
+- Confirmed BBC remains a discovery platform; readers visit the external publication/reading link from the BBC book detail page. No internal reading, comments, or chat.
+
+**Added**
+- Added author account ownership to author profiles, author-owned submission/book read policies, and a private author-visible status-history table with database triggers for submission and publication changes.
+- Added private Supabase Storage for submitted book covers; only BBC administrators can create signed cover previews.
+- Added the public submission form UI, author portal UI, and a server-side submission Edge Function source file. The function requires Cloudflare Turnstile verification and configured site/email settings before accepting submissions.
+- Added optional author-note storage separately from private administrator notes, and explicit account-creation consent timestamp.
+- Added external publication/reading URL to canonical book records and the admin book editor; the book detail CTA directs readers to the publication page.
+- Updated submission review to show private cover previews and the author's private note.
+
+**Verified**
+- Three author portal/submission migrations were applied to the development Supabase project.
+- Schema columns and private storage bucket were confirmed. Supabase Security Advisor still reports only the previously known leaked-password-protection plan limitation.
+- No Edge Function was deployed, no public submission was accepted, no author account was created, and no production deployment or merge to main occurred.
+- No browser end-to-end QA has been performed.
+
+**Next**
+- Configure Turnstile site/secret keys, the correct BBC site URL and Auth redirect URL, and reliable transactional email delivery.
+- Deploy and test the submission Edge Function; complete author invitation acceptance, profile, multi-book dashboard, and status-history tests.
+- Connect homepage, Explore and book detail pages to the approved/published Supabase catalogue while retaining the existing curated catalogue until its records are migrated.
+- Ensure submitted cover rights are cleared before any cover is made public.
+
