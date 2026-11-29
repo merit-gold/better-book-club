@@ -1040,3 +1040,43 @@ em { font-weight: 400; }
 .contact-direct-pending{margin-top:auto;padding-top:1.25rem;color:rgba(246,240,231,.62);font-size:10px;font-style:italic}
 .contact-direct-card[hidden],.contact-direct-action[hidden],.contact-direct-pending[hidden]{display:none!important}
 @media(max-width:600px){.contact-direct-options{grid-template-columns:1fr}.contact-direct-card{min-height:165px}}
+
+
+/* Standalone collection catalogues and concise preview links */
+.explore-see-more { display:flex; justify-content:flex-end; margin:2rem 0 0; }
+.explore-see-more a { color:var(--wine); font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; text-decoration:underline; text-underline-offset:4px; }
+.collection-hero { position:relative; overflow:hidden; padding:clamp(145px,17vw,215px) 0 78px; color:var(--paper); background:linear-gradient(110deg,rgba(36,28,25,.96),rgba(75,29,41,.9)); }
+.collection-hero h1 { max-width:900px; margin:1rem 0 1.2rem; font-size:clamp(3.5rem,8vw,6.5rem); line-height:1; letter-spacing:-.06em; }
+.collection-hero h1 em { color:#e7c99f; }
+.collection-hero p:not(.eyebrow) { max-width:620px; margin-bottom:1.6rem; color:rgba(246,240,231,.8); }
+.collection-hero .text-link-light { color:var(--paper); font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.collection-nav { position:sticky; z-index:10; top:0; padding:1rem 0; border-bottom:1px solid rgba(38,35,31,.12); background:rgba(246,240,231,.97); backdrop-filter:blur(12px); }
+.collection-nav .container { display:flex; flex-wrap:wrap; gap:.7rem 1.5rem; }
+.collection-nav a { color:#5c544b; font-size:10px; font-weight:700; }
+.collection-nav a:hover { color:var(--wine); }
+.collection-catalogue { min-height:55vh; padding:4.5rem 0 7rem; }
+.collection-count { margin:0; color:var(--muted); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+.collection-empty { margin-top:2rem; padding:2rem; border:1px solid #ded4c7; color:var(--muted); }
+.collection-load-more-wrap { display:flex; justify-content:center; margin-top:3.5rem; }
+.collection-load-more-wrap button { border:0; cursor:pointer; }
+.collection-page .explore-book-grid-covers { margin-top:2rem; }
+@media(max-width:700px) {
+  .collection-hero { padding:130px 0 58px; }
+  .collection-hero h1 { font-size:clamp(3rem,12vw,4.8rem); }
+  .collection-nav .container { gap:.65rem 1rem; }
+  .collection-nav a { font-size:9px; }
+  .collection-catalogue { padding:3rem 0 5rem; }
+}
+
+/* Club Journal hero — full-bleed editorial photograph with the same layered treatment as other hero sections */
+.journal-hero { position:relative; isolation:isolate; display:flex; align-items:center; min-height:610px; overflow:hidden; padding:clamp(150px,18vw,220px) 0 88px; color:var(--paper); background:#30261f; }
+.journal-hero-image,.journal-hero-shade { position:absolute; inset:0; }
+.journal-hero-image { z-index:-2; background:url("https://images.unsplash.com/photo-1780246032243-3ac9620a8d4d?auto=format&fit=crop&fm=jpg&q=85&w=2400") center 54%/cover no-repeat; transform:scale(1.02); }
+.journal-hero-shade { z-index:-1; background:linear-gradient(90deg,rgba(24,22,20,.86),rgba(24,22,20,.64) 48%,rgba(24,22,20,.22)),linear-gradient(0deg,rgba(24,22,20,.48),transparent 45%); }
+.journal-hero-content { position:relative; z-index:1; }
+.journal-hero h1 { max-width:900px; margin:18px 0; font:500 clamp(3.6rem,9vw,7rem)/.98 var(--serif); letter-spacing:-.06em; }
+.journal-hero h1 em { color:#e7c99f; }
+.journal-hero-content>p:not(.eyebrow) { max-width:580px; color:rgba(246,240,231,.84); line-height:1.8; }
+.journal-photo-credit { display:inline-block; margin-top:1.2rem; color:rgba(246,240,231,.75); font-size:9px; text-decoration:underline; text-underline-offset:3px; }
+.journal-photo-credit:hover { color:#e7c99f; }
+@media(max-width:700px) { .journal-hero { min-height:540px; padding:130px 0 70px; } .journal-hero-image { background-position:58% center; } .journal-hero h1 { font-size:clamp(3.4rem,12vw,5rem); } }
