@@ -14,6 +14,7 @@
   <script defer src="../assets/js/admin-auth.js"></script>
   <script defer src="../assets/js/admin-dashboard.js"></script>
   <script defer src="../assets/js/admin-books.js"></script>
+  <script defer src="../assets/js/admin-review.js"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -72,6 +73,41 @@
             <div class="editor-actions"><button class="primary-button" id="save-book-button" type="submit">Save draft <span>→</span></button><button class="secondary-button" id="approve-book-button" type="button" hidden>Approve book</button><button class="secondary-button" id="reject-book-button" type="button" hidden>Reject book</button></div>
             <p class="status-message" id="book-editor-message" role="status" aria-live="polite"></p>
           </form>
+        </section>
+        <section class="admin-module" id="review-module">
+          <div class="module-heading"><div><p class="eyebrow">People &amp; editorial review</p><h2>Authors &amp; <em>submissions.</em></h2></div></div>
+          <div class="review-tabs"><button type="button" class="active" data-review-tab="submissions">Submissions</button><button type="button" data-review-tab="authors">Authors</button></div>
+          <section id="submissions-panel">
+            <div class="book-toolbar"><input id="submission-search" type="search" placeholder="Search title, author or submitter…" aria-label="Search submissions"><select id="submission-filter" aria-label="Filter submissions"><option value="open">Needs review</option><option value="all">All submissions</option><option value="pending_review">Pending</option><option value="in_review">In review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+            <div class="book-table-wrap"><table class="book-table"><thead><tr><th>Book / author</th><th>Submitted by</th><th>Status</th><th>Received</th><th>Action</th></tr></thead><tbody id="submissions-table-body"><tr><td colspan="5">Loading submissions…</td></tr></tbody></table></div>
+            <p class="status-message" id="submissions-message" role="status" aria-live="polite"></p>
+            <section id="submission-review-card" class="book-editor" hidden>
+              <div class="editor-heading"><div><p class="eyebrow">Submission review</p><h3 id="submission-review-title">Review submission</h3></div><button class="text-button" id="close-submission-review" type="button">Close ×</button></div>
+              <div id="submission-summary" class="submission-summary"></div>
+              <label for="submission-admin-notes">Private admin notes</label><textarea id="submission-admin-notes" rows="3" maxlength="3000"></textarea>
+              <fieldset class="collection-picker"><legend>Approval destination</legend><p>Approval creates an unpublished book record and assigns it to the selected collection(s).</p><div id="submission-collections" class="collection-options">Loading collections…</div></fieldset>
+              <div class="editor-actions"><button class="primary-button" id="approve-submission-button" type="button">Approve &amp; add book <span>→</span></button><button class="secondary-button" id="mark-in-review-button" type="button">Mark in review</button><button class="secondary-button" id="reject-submission-button" type="button">Reject</button></div>
+              <p class="status-message" id="submission-review-message" role="status" aria-live="polite"></p>
+            </section>
+          </section>
+          <section id="authors-panel" hidden>
+            <div class="module-heading author-heading"><p class="intro">Manage author profiles linked to BBC catalogue books.</p><button class="primary-button module-add" id="new-author-button" type="button">Add author <span>＋</span></button></div>
+            <div class="book-toolbar"><input id="author-search" type="search" placeholder="Search authors…" aria-label="Search authors"></div>
+            <div class="book-table-wrap"><table class="book-table"><thead><tr><th>Author</th><th>Email</th><th>Website</th><th>Action</th></tr></thead><tbody id="authors-table-body"><tr><td colspan="4">Loading authors…</td></tr></tbody></table></div>
+            <form id="author-editor" class="book-editor" hidden>
+              <div class="editor-heading"><div><p class="eyebrow">Author profile</p><h3 id="author-editor-title">Add author</h3></div><button class="text-button" id="close-author-editor" type="button">Close ×</button></div>
+              <input type="hidden" name="id">
+              <div class="editor-grid">
+                <div><label for="author-name">Display name *</label><input id="author-name" name="display_name" required maxlength="200"></div>
+                <div><label for="author-email">Email</label><input id="author-email" name="email" type="email"></div>
+                <div class="field-wide"><label for="author-website">Website</label><input id="author-website" name="website_url" type="url"></div>
+                <div class="field-wide"><label for="author-biography">Biography</label><textarea id="author-biography" name="biography" rows="4" maxlength="5000"></textarea></div>
+              </div>
+              <div class="editor-actions"><button class="primary-button" type="submit">Save author <span>→</span></button></div>
+              <p class="status-message" id="author-editor-message" role="status" aria-live="polite"></p>
+            </form>
+            <p class="status-message" id="authors-message" role="status" aria-live="polite"></p>
+          </section>
         </section>
         <p class="status-message" id="dashboard-message" role="status" aria-live="polite"></p>
       </section>
