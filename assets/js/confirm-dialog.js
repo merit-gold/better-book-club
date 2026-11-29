@@ -31,6 +31,7 @@
     cancel.textContent = options.cancelLabel || "Cancel";
     accept.textContent = options.confirmLabel || "Continue";
     accept.classList.toggle("is-danger", Boolean(options.danger));
+    modal.returnValue = "cancel";
 
     return new Promise(resolve => {
       const finish = value => {
