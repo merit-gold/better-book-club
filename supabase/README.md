@@ -33,7 +33,7 @@ Public read policies expose only approved and published books, active collection
 ## Important setup and security notes
 
 1. The connected project is the Phase 1 development project; do not connect production data during initial testing.
-2. The initial core schema migration has been applied successfully to the connected development project. It created eight RLS-enabled tables and seeded the five editorial collections. The admin-membership self-read policy was subsequently added to the database and recorded in `migrations/202611290001_admin_members_self_read.sql`. The latest security advisor check reports two Auth configuration warnings: OTP expiry exceeds one hour and leaked-password protection is disabled.
+2. The initial core schema and subsequent admin-membership and book-workflow migrations have been applied to the connected development project. The founder has successfully tested admin sign-in. OTP expiry was adjusted by the founder. Leaked-password protection is unavailable on the current plan and remains a known plan limitation.
 3. Apply migrations only after the SQL has passed review and the target project has been reconfirmed.
 4. Create the first Auth user through Supabase Auth administration. Then grant that user the `owner` role by inserting their Auth user UUID into `public.admin_members` using the SQL editor as a trusted project owner. Never create a public admin sign-up route.
 5. Do not put a service-role key, database password, access token, or other secret in this repository or browser JavaScript.
@@ -43,7 +43,7 @@ Public read policies expose only approved and published books, active collection
 ## Current boundary
 
 This is a schema foundation, not a finished backend. It does not yet include:
-- Full admin workflows for book editing, submission review, post publishing, and audit history.
+- Author/submission review, post publishing, public submission intake, and admin audit-history screens.
 - Book/submission management UI or public submission intake.
 - Storage buckets and cover upload handling.
 - Newsletter subscriber management, campaign editor, or email delivery.
