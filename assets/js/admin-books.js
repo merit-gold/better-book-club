@@ -47,7 +47,7 @@
     $("book-editor-title").textContent=book?"Edit book":"Add a book";
     editor.reset();
     editor.elements.id.value=book?.id || "";
-    const fields=["title","author_name","slug","genre","publication_date","series","description","cover_url","cover_source_url","cover_credit","cover_rights_status","source_url","source_name","detail_source_url"];
+    const fields=["title","author_name","slug","genre","publication_date","series","description","cover_url","cover_source_url","cover_credit","cover_rights_status","source_url","source_name","detail_source_url","external_read_url"];
     fields.forEach(name=>{ if(editor.elements[name]) editor.elements[name].value=book?.[name] ?? (name==="cover_rights_status"?"unverified":"");});
     $("approve-book-button").hidden=!book || book.review_status==="approved";
     $("reject-book-button").hidden=!book || book.review_status==="rejected";
@@ -69,7 +69,7 @@
       description:value("description")||null, cover_url:value("cover_url")||null,
       cover_source_url:value("cover_source_url")||null, cover_credit:value("cover_credit")||null,
       cover_rights_status:value("cover_rights_status"), source_url:value("source_url")||null,
-      source_name:value("source_name")||null, detail_source_url:value("detail_source_url")||null,
+      source_name:value("source_name")||null, detail_source_url:value("detail_source_url")||null, external_read_url:value("external_read_url")||value("detail_source_url")||value("source_url")||null,
       review_status:editingBook?.review_status || "draft",
       publication_status:editingBook?.publication_status || "unpublished"
     };
