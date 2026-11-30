@@ -48,6 +48,10 @@
 - Email notifications are disabled where no verified delivery route exists.
 - Privacy Notice states that a fixed retention schedule still requires review before public launch.
 
+## Admin-to-public catalogue audit — 2026-11-30
+
+A founder browser review identified missing collection hero photography, stale public books remaining visible after unpublish/archive/delete, and a non-working publish path. Source inspection confirmed the public catalogue was merging stale static JSON with live published rows, and the submission approval RPC was not transferring the original private submission cover into the new book's private cover area. The Task 003 branch now addresses those source-level causes, adds a recovery control for previously converted submissions, and improves admin update feedback. Browser verification is still required. No live records or storage objects were changed during this audit.
+
 ## Task 003 website corrections
 
 Implemented on the active branch:
