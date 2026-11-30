@@ -671,3 +671,9 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Deployed `invite-author` v10 to Supabase: existing invitation retries request a fresh one-time magic link; stuck pending invitations can be retried; response messaging distinguishes Auth request acceptance from inbox delivery.
 - Verified both functions are ACTIVE with their existing JWT verification settings. No other Edge Functions, Firebase Hosting, or main branch were changed.
 - Frontend branch changes and hosted Supabase email-template updates are still pending before end-to-end testing.
+
+
+## 2026-11-30 — Author submission session/email mismatch
+- Fixed `assets/js/submit-book.js` so the submission form only sends the active Supabase bearer token when the signed-in account email matches the email entered for the submission (case-insensitive, trimmed).
+- When the form email differs, the request follows the unauthenticated author invitation flow instead of failing with “Please sign in with the verified email address you are submitting from.” Existing author profiles linked to an account remain protected by the Edge Function's server-side check.
+- This frontend correction is committed to `task-003/immersive-homepage-redesign`; it is not live on Firebase Hosting until the frontend is deployed. The deployed `submit-book` Edge Function remains v14; no Edge Function deployment or invitation setting change was made as part of this fix.
