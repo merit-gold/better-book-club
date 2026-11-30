@@ -84,7 +84,8 @@ Deno.serve(async (req) => {
   let submissionSaved = false;
 
   try {
-    const siteUrl = new URL(siteUrlValue).origin;
+    const requestOrigin = req.headers.get("origin");
+    const siteUrl = requestOrigin && allowedOrigins().has(requestOrigin) ? requestOrigin : new URL(siteUrlValue).origin;
     const expectedHostname = new URL(siteUrl).hostname;
     const form = await req.formData();
 
