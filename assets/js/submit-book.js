@@ -41,12 +41,20 @@
       form.hidden=true;successCard.hidden=false;
       if(result.invitation_sent){
         successTitle.textContent="Your book has been submitted.";
-        successCopy.textContent="Thank you. We have received your book for editorial consideration. A secure author account setup email has been requested for "+recipient+".";
-        successNext.textContent="Please check your inbox and spam or junk folder. Open the invitation and create a password using this same email address. You do not need an existing password or account.";
+        successCopy.textContent="Thank you. We have received your book for editorial consideration. A secure author account invitation has been requested for "+recipient+".";
+        successNext.textContent="Check your inbox and spam or junk folder. Open “Accept your invitation”, create and confirm a password, then sign in with this same email address. You do not need an existing password.";
+      }else if(!requestedAccount && !result.account_active){
+        successTitle.textContent="Your book has been submitted.";
+        successCopy.textContent="Thank you. Your book is safely with the BBC editorial team. You chose not to create an author account at this time.";
+        successNext.textContent="If you would like to track your submission or receive author-dashboard updates later, contact the BBC team and ask us to create an author account for you. You do not need to submit your book again.";
+      }else if(result.account_active){
+        successTitle.textContent="Your book has been submitted.";
+        successCopy.textContent="Your submission has been received and is linked to your existing author account.";
+        successNext.textContent="Sign in to your Better Book Club author dashboard to follow its progress.";
       }else{
-        successTitle.textContent="Your book is safe with us.";
-        successCopy.textContent="Your submission has been received, but the author setup email could not be confirmed as sent.";
-        successNext.textContent="Please check your inbox and spam folder. If no setup email arrives, contact the BBC team so an administrator can retry the invitation. Your submission does not need to be sent again.";
+        successTitle.textContent="Your book has been submitted.";
+        successCopy.textContent="Your book is safe with us, but the author setup email could not be confirmed as sent.";
+        successNext.textContent="Please check your inbox and spam folder. If the invitation does not arrive, contact BBC so an administrator can retry it. Your submission does not need to be sent again.";
       }
       successCard.scrollIntoView({behavior:"smooth",block:"start"});
     }catch(error){message.textContent=error.message;message.className="author-form-message error";}
