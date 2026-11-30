@@ -38,9 +38,17 @@ Deno.serve(async req => {
     if(!/^[0-9a-f-]{36}$/i.test(authorId)) return reply(req,{error:"Choose a valid author profile."},400);
     const {data:author,error:authorError}=await admin.from("authors").select("id,email,display_name,auth_user_id").eq("id",authorId).maybeSingle();
     if(authorError||!author) return reply(req,{error:"Author profile not found."},404);
-    const {data:consentedSubmission,error:consentError}=await admin.from("book_submissions").select("id").eq("author_id",authorId).not("account_creation_consent_at","is",null).is("deleted_at",null).limit(1).maybeSingle();
+    let {data:consentedSubmission,error:consentError}=await admin.from("book_submissions").select("id").eq("author_id",authorId).not("account_creation_consent_at","is",null).is("deleted_at",null).limit(1).maybeSingle();
     if(consentError) return reply(req,{error:"We couldn't verify the author's account invitation consent. Please try again."},500);
-    if(!consentedSubmission) return reply(req,{error:"This author has not opted in to an author account invitation. Their book submission remains valid, but BBC must not send an account invitation without their consent."},403);
+    if(!consentedSubmission && body.confirm_author_request===true) {
+      const confirmedAt=new Date().toISOString();
+      const {error:recordConsentError}=await admin.from("book_submissions").update({account_creation_consent_at:confirmedAt}).eq("author_id",authorId).is("account_creation_consent_at",null).is("deleted_at",null);
+      if(recordConsentError) return reply(req,{error:"We couldn't record the author's account request. Please try again."},500);
+      const refreshed=await admin.from("book_submissions").select("id").eq("author_id",authorId).not("account_creation_consent_at","is",null).is("deleted_at",null).limit(1).maybeSingle();
+      consentedSubmission=refreshed.data;consentError=refreshed.error;
+      if(consentError) return reply(req,{error:"We couldn't verify the recorded account request. Please try again."},500);
+    }
+    if(!consentedSubmission) return reply(req,{error:"This author has not requested an author account. Only send an invitation after the author has explicitly asked BBC to create one."},403);
     const email=String(author.email??"").trim().toLowerCase();
     if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(req,{error:"This author needs a valid email address before an invitation can be sent."},400);
     const testEmail=(Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL")??"").trim().toLowerCase();
