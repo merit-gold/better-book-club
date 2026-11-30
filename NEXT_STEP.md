@@ -59,3 +59,13 @@ The founder has checked the public-facing design, core author submission experie
 
 - Newsletter remains the main feature area not yet implemented. It is not a prerequisite for controlled website testing.
 - No live database grants, book records, submissions, covers, or storage objects were changed during the 2026-11-30 diagnosis.
+
+
+## Founder clarification — Archive means Past Features (2026-11-30)
+
+- `Past Features` is the public-facing archive, not a hidden/deactivated state.
+- Archive keeps `publication_status='published'`, sets `archived_at`, adds the book to `past-features`, and removes it from `featured`. Other collection assignments are preserved.
+- Unpublish is separate: it sets the book to `unpublished`, removes its `past-features` assignment, and makes it disappear from public collections and its public detail page.
+- Unarchive removes the `past-features` assignment and clears `archived_at`, leaving the book published. Admin can assign it to an active collection afterward.
+- The admin status/filter now uses `archived_at` and labels archived books `Archived · Public`.
+- Next: founder tests Archive → confirms the book appears in Past Features and no longer in Featured; then Unarchive and Unpublish separately. Once confirmed, proceed to author invitation + author dashboard implementation, starting with a verified email sender and keeping invitation sends disabled until explicitly approved.
