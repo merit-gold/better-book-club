@@ -642,3 +642,5 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Automatic and manual invitations remain disabled pending controlled email-delivery testing.
 
 - Deployed invitation Edge Functions to Supabase: `submit-book` v9, `invite-author` v5, and `claim-author-account` v2. Automatic invitations are opt-in only; admin fallback requires recorded consent and supports resend.
+
+- Added allowlisted test-only delivery mode so the founder can test a single personal inbox without enabling invitations for all authors. Latest deployed versions: `submit-book` v10, `invite-author` v6, `claim-author-account` v2. Global invitation sending remains disabled pending the controlled test.
