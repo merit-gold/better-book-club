@@ -30,7 +30,7 @@
     const q=$("book-search").value.trim().toLowerCase(), filter=$("book-filter").value;
     const shown=books.filter(b=>{
       const matches=(b.title+" "+b.author_name+" "+(b.slug||"")).toLowerCase().includes(q);
-      const statusMatch=filter==="all" ? !b.deleted_at : filter==="deleted" ? !!b.deleted_at : (filter==="published" ? !b.deleted_at && b.publication_status==="published" : filter==="archived" ? !b.deleted_at && b.publication_status==="archived" : !b.deleted_at && b.review_status===filter);
+      const statusMatch=filter==="all" ? !b.deleted_at : filter==="deleted" ? !!b.deleted_at : filter==="published" ? !b.deleted_at && b.publication_status==="published" : filter==="unpublished" ? !b.deleted_at && b.publication_status==="unpublished" : filter==="archived" ? !b.deleted_at && b.publication_status==="archived" : !b.deleted_at && b.review_status===filter;
       return matches && statusMatch;
     });
     if(!shown.length){tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No books match this view yet.</td></tr>';return;}
@@ -96,6 +96,8 @@
       const payload=formData();
       const coverFile=editor.elements.cover_file.files[0];
       if(coverFile && (coverFile.size>5*1024*1024 || !["image/jpeg","image/png","image/webp"].includes(coverFile.type))) throw new Error("Choose a JPG, PNG or WebP cover no larger than 5 MB.");
+      // A replacement cover must be reviewed independently; take a currently public book offline first.
+      if(coverFile){payload.publication_status="unpublished";payload.cover_rights_status="unverified";payload.cover_rights_note=null;}
       if(!payload.title || !payload.author_name || !payload.slug) throw new Error("Title, author and slug are required.");
       const selected=[...$("book-collection-options").querySelectorAll("input:checked")].map(x=>x.value);
       let result;
