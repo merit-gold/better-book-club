@@ -51,22 +51,22 @@ Deno.serve(async req => {
     const redirectBase=origin && allowed.includes(origin) ? origin : site;
     const redirectTo=new URL("/pages/author-portal.html",redirectBase).toString();
     if(existing?.status==="accepted") return reply(req,{status:"accepted",message:"This author account is already active."},409);
-    if(existing?.status==="pending") return reply(req,{status:"pending",message:"An invitation request is already being processed. Please wait before trying again."},409);
+    if(existing?.status==="pending" && body.resend!==true) return reply(req,{status:"pending",message:"An invitation request is already being processed. Use retry setup link if it has been stuck for several minutes."},409);
     if(existing?.status==="sent") {
       if(body.resend!==true) return reply(req,{status:"sent",message:"An invitation has already been sent. Use the resend action only if the author cannot find the original email."},409);
       const mailer=createClient(url,anon,{auth:{persistSession:false}});
-      let {error:resendError}=await mailer.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});
-      if(resendError && /already confirmed|already verified/i.test(resendError.message)) {
-        const recovery=await mailer.auth.resetPasswordForEmail(email,{redirectTo});
-        resendError=recovery.error;
-      }
+      const {error:resendError}=await mailer.auth.signInWithOtp({
+        email,
+        options:{emailRedirectTo:redirectTo,shouldCreateUser:false}
+      });
       if(resendError) {
         await admin.from("author_invitations").update({last_error:resendError.message,updated_at:new Date().toISOString(),attempt_count:(existing.attempt_count??0)+1}).eq("author_id",authorId);
-        return reply(req,{error:"We couldn't resend the account email. The author profile and original invitation remain recorded; check the email provider and try again later."},502);
+        return reply(req,{error:"Supabase could not issue a fresh author setup link. The author profile and original invitation remain safe. Check the Auth email settings and try again later."},502);
       }
       const resentAt=new Date().toISOString();
-      await admin.from("author_invitations").update({last_error:null,updated_at:resentAt,invited_at:resentAt,attempt_count:(existing.attempt_count??0)+1}).eq("author_id",authorId);
-      return reply(req,{status:"sent",message:"A fresh account setup email has been sent to "+email+"."});
+      const {error:trackingError}=await admin.from("author_invitations").update({status:"sent",last_error:null,updated_at:resentAt,invited_at:resentAt,attempt_count:(existing.attempt_count??0)+1}).eq("author_id",authorId);
+      if(trackingError) console.error("invite-author resend tracking:",trackingError);
+      return reply(req,{status:"sent",message:"Supabase accepted a fresh author account setup email request for "+email+". This confirms request acceptance, not final inbox delivery; ask the author to check inbox and spam."});
     }
     await admin.from("author_invitations").upsert({
       author_id:authorId,email,status:"pending",invited_by:user.id,
