@@ -7,7 +7,8 @@
   const date=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";
   const statusLabel=v=>({pending_review:"Submitted",in_review:"Under review",approved:"Approved",rejected:"Not accepted",withdrawn:"Withdrawn",published:"Published",unpublished:"Unpublished",archived:"Archived"}[v]||String(v||"").replace(/_/g," "));
   let user=null,author=null;
-  const inviteFlow= new URLSearchParams(location.search).get("type")==="invite" || location.hash.includes("type=invite");
+  const emailAction=new URLSearchParams(location.search).get("type") || new URLSearchParams(location.hash.replace(/^#/,"")).get("type");
+  const inviteFlow=["invite","signup","recovery"].includes(emailAction);
   const showDashboard=()=>{auth.hidden=true;$("portal-dashboard").hidden=false;loadDashboard();};
   const enterAuthorPortal=async(candidate)=>{
     user=candidate;
