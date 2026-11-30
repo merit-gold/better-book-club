@@ -268,22 +268,36 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!authUserId && Deno.env.get("AUTHOR_INVITATIONS_ENABLED") !== "true") {
-      await admin.from("author_invitations").upsert({
-        author_id: authorId, email, status: "not_sent", last_error: null,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "author_id" });
+    const { data: priorInvite } = !authUserId
+      ? await admin.from("author_invitations").select("status,attempt_count").eq("author_id", authorId).maybeSingle()
+      : { data: null };
+
+    if (!authUserId && priorInvite?.status === "sent") {
       return json(req, {
-        message: "Your book has been received and is pending review. Your author account request has been recorded; BBC will email your secure invitation when invitations are enabled.",
+        message: "Your book has been received. A secure author invitation has already been sent to this email; please check your inbox before requesting another.",
+        submission_id: submission.id,
+        invitation_sent: true,
+      });
+    }
+
+    if (!authUserId && Deno.env.get("AUTHOR_INVITATIONS_ENABLED") !== "true") {
+      if (!priorInvite || priorInvite.status === "not_sent") {
+        await admin.from("author_invitations").upsert({
+          author_id: authorId, email, status: "not_sent", last_error: null,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "author_id" });
+      }
+      return json(req, {
+        message: priorInvite?.status === "failed"
+          ? "Your book has been received and is pending review. Your author invitation could not be sent yet; BBC can retry it from the admin portal."
+          : "Your book has been received and is pending review. Your author account request has been recorded; BBC will email your secure invitation when invitations are enabled.",
         submission_id: submission.id,
         invitation_sent: false,
       });
     }
 
     if (!authUserId) {
-      const { data: priorInvite } = await admin.from("author_invitations")
-        .select("status").eq("author_id", authorId).maybeSingle();
-      if (priorInvite?.status === "sent" || priorInvite?.status === "accepted" || priorInvite?.status === "pending") {
+      if (priorInvite?.status === "accepted" || priorInvite?.status === "pending") {
         return json(req, {
           message: priorInvite.status === "accepted"
             ? "Your book has been received. Your BBC author account is already active."
