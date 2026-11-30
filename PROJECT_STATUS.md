@@ -105,3 +105,16 @@ The founder has reviewed and checked the public design, author submission UI/cor
 ## Catalogue archive semantics — 2026-11-30
 
 The founder clarified that Past Features is the public archive of previously featured books. The admin **Archive** action now keeps a book published, assigns it to the `past-features` collection, removes it from `featured`, and preserves other collection assignments. **Unpublish** remains the separate action that removes public visibility and clears the Past Features assignment. **Unarchive** removes the Past Features assignment and clears the archive marker while keeping the book published. The implementation is committed on the Task 003 branch; founder browser verification is the next gate.
+
+
+## Author invitations — 2026-11-30
+
+- Submission consent is now optional: authors can submit a book without requesting an account.
+- When the author opts in, the submission workflow records the request and is prepared to send an Auth invitation after the invitation feature flag is enabled.
+- Invitation delivery outcomes are tracked privately in `author_invitations` (not sent, pending, sent, failed, accepted), with attempt count and delivery error metadata.
+- Admin fallback actions are being added for eligible author profiles. The Edge Function validates the signed-in BBC admin server-side; only owners/admins can invite.
+- Invitation acceptance is a separate claim step: the author sets a password, the claim function verifies the invitation email/account, then links `authors.auth_user_id`. This prevents a signed-in admin account from automatically receiving author-dashboard access.
+- The author portal now checks for a linked author profile before displaying any dashboard data. A valid admin session without an author profile is not sufficient.
+- SMTP settings have been saved by the founder, but delivery has not yet been tested. `AUTHOR_INVITATIONS_ENABLED` remains disabled/unset; no invitation emails have been sent by this implementation.
+- New Edge Functions: `invite-author` and `claim-author-account`. They must be deployed and tested before enabling invitation sends.
+- The invitation tracking migration is applied to the live project and committed to this branch. No real author records or submissions were modified.
