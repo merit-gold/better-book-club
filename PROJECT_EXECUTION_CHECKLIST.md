@@ -321,3 +321,14 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Review and approve migration `20261130170000_sync_author_email_after_auth_change.sql`; apply only after explicit approval.
 - [ ] Pull the branch, test account settings layout, request flow, both confirmation steps (if required), new-email sign-in, and preservation of existing submissions using only the approved test inbox.
 - [ ] Keep invitations allowlisted; no Firebase deployment, merge, or global invitation enablement without separate approval.
+
+
+### Author email synchronization — live database (2026-11-30)
+
+- [x] Founder approved the live Supabase migration.
+- [x] Applied the Auth-to-author email synchronization trigger.
+- [x] Verified the live trigger definition and protected author update guard.
+- [x] Verified trigger function execution is not granted to anon/authenticated/public.
+- [x] Rollback-only integration test passed: a temporary Auth email update synchronized the linked author profile; transaction rollback left zero test Auth users.
+- [ ] Founder tests Account Settings UI locally after pulling the latest branch.
+- [ ] Separately approve Firebase frontend deployment before real email-change testing.
