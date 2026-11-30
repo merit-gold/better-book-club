@@ -35,7 +35,7 @@
       const invite=invitations.find(x=>x.author_id===a.id);
       const consented=submissions.some(s=>s.author_id===a.id&&!!s.account_creation_consent_at);
       const state=a.auth_user_id?"Account active":label(invite?.status||(consented?"not invited":"consent not given"));
-      const inviteAction=a.auth_user_id?"":(a.email&&consented?'<button type="button" data-author-invite="'+esc(a.id)+'">'+(invite?.status==="sent"?"Resend invitation":invite?.status==="failed"?"Retry invitation":"Invite author")+'</button>':"");
+      const inviteAction=a.auth_user_id?"":(a.email&&consented?'<button type="button" data-author-invite="'+esc(a.id)+'">'+(invite?.status==="sent"?"Resend setup link":invite?.status==="pending"?"Retry setup link":invite?.status==="failed"?"Retry invitation":"Invite author")+'</button>':"");
       return '<tr><td><strong>'+esc(a.display_name)+'</strong><small>'+esc(state)+'</small></td><td>'+esc(a.email||"—")+'</td><td>'+(a.website_url?'<a href="'+esc(a.website_url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>':"—")+'</td><td><div class="row-actions">'+inviteAction+'<button type="button" data-author-edit="'+esc(a.id)+'">Edit</button></div></td></tr>';
     }).join(""):'<tr><td colspan="4" class="empty-cell">No author records yet.</td></tr>';
   };
@@ -121,7 +121,7 @@
     if(!authorId)return say(messageTarget,"This submission is not linked to an author profile yet.","error");
     const original=button.textContent;button.disabled=true;button.textContent="Sending invitation…";
     try{
-      const {data,error}=await client.functions.invoke("invite-author",{body:{author_id:authorId,resend:invitations.find(i=>i.author_id===authorId)?.status==="sent"}});
+      const {data,error}=await client.functions.invoke("invite-author",{body:{author_id:authorId,resend:["sent","pending"].includes(invitations.find(i=>i.author_id===authorId)?.status)}});
       if(error)throw error;if(data?.error)throw new Error(data.error);
       say(messageTarget,data?.message||"Invitation request completed.","success");
       await loadAll();
