@@ -23,7 +23,14 @@
     try{
       const session=window.bbcSupabase?await window.bbcSupabase.auth.getSession():null;
       const headers={};
-      if(session?.data?.session?.access_token)headers.Authorization="Bearer "+session.data.session.access_token;
+      const submittedEmail=String(payload.get("email")||"").trim().toLowerCase();
+      const signedInEmail=String(session?.data?.session?.user?.email||"").trim().toLowerCase();
+      // Only associate this submission with the active account when the verified
+      // signed-in email matches the email the author entered in the form.
+      // A different email must use the guest invitation flow, not the old session.
+      if(session?.data?.session?.access_token&&signedInEmail&&signedInEmail===submittedEmail){
+        headers.Authorization="Bearer "+session.data.session.access_token;
+      }
       const response=await fetch("https://bocofanmzeskcpodfamo.supabase.co/functions/v1/submit-book",{method:"POST",headers,body:payload});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||"Your submission could not be sent.");
