@@ -13,8 +13,8 @@ Keep the Supabase confirmation link variable exactly as written: `{{ .Confirmati
 <p>Your book submission has been received. You asked us to create a free Better Book Club author account so you can follow your submission from a private dashboard.</p>
 <p><strong>Use this email address for your account:</strong> {{ .Email }}</p>
 <p>You do not have to sign in or enter an existing password. Your account is waiting for you to finish setting it up.</p>
-<p><a href="{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}">Accept invitation and create my password</a></p>
-<p>When the page opens, your email address and author name will already be filled in. Your email address cannot be changed on this page. Create a password, enter it again to confirm, and submit the form. You will then be taken to the sign-in page, where you can sign in with this same email address and the password you just created.</p>
+<p><a href="{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}">Accept invitation and create my password</a></p>
+<p>The secure verification page opens first. Select Continue securely. After the email is verified, your email address and author name will already be filled in. Your email address cannot be changed on this page. Create a password, enter it again to confirm, and submit the form. You will then be taken to the sign-in page, where you can sign in with this same email address and the password you just created.</p>
 <p><strong>If the button does not open correctly:</strong> copy the full link behind the button (or use the full confirmation link below if your email app displays it) and paste it into your browser's address bar.</p>
 <p>If the link has expired or has already been used, contact the Better Book Club team and ask for a fresh author setup link. Please do not submit your book again.</p>
 <p>Thank you,<br>Better Book Club</p>
@@ -24,7 +24,7 @@ For a reliable copy-link fallback, add this paragraph directly after the button 
 
 ```html
 <p>If the button does not work, copy and paste this link into your browser:</p>
-<p>{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}</p>
+<p>{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}</p>
 ```
 
 ## Magic Link
@@ -37,7 +37,7 @@ The admin resend action sends a fresh, one-time setup/sign-in link to an existin
 <h2>Continue setting up your Better Book Club author account</h2>
 <p>We received a request to send you a fresh link for your Better Book Club author account.</p>
 <p><strong>Sign-in email:</strong> {{ .Email }}</p>
-<p><a href="{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}">Continue to my author account</a></p>
+<p><a href="{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}">Continue to my author account</a></p>
 <p>When the page opens, follow the instructions shown. If you have not created a password yet, enter and confirm one. If the button does not open, copy the full link and paste it into your browser's address bar. The page will show a second Continue button and a copyable verification link.</p>
 <p>This link is private and can only be used once. If you did not request it, you can ignore this email.</p>
 <p>Better Book Club</p>
@@ -47,7 +47,7 @@ Add the raw-link fallback if possible:
 
 ```html
 <p>If the button does not work, copy and paste this link into your browser:</p>
-<p>{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}</p>
+<p>{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}</p>
 ```
 
 ## Reset Password
@@ -57,10 +57,10 @@ Add the raw-link fallback if possible:
 ```html
 <h2>Reset your Better Book Club password</h2>
 <p>We received a request to reset the password for the Better Book Club account associated with {{ .Email }}.</p>
-<p><a href="{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}">Choose a new password</a></p>
-<p>The link opens a secure page where you can enter a new password and confirm it. After it is saved, you will return to the sign-in page and can sign in with your email address and new password.</p>
+<p><a href="{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}">Choose a new password</a></p>
+<p>The link opens a secure verification page first. Select Continue securely; the password reset page will then let you enter and confirm a new password. After it is saved, you will return to the sign-in page and can sign in with your email address and new password.</p>
 <p>If the button does not open, copy the full link and paste it into your browser's address bar:</p>
-<p>{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}</p>
+<p>{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}</p>
 <p>If you did not request a password reset, you can safely ignore this email.</p>
 <p>Better Book Club</p>
 ```
@@ -73,4 +73,4 @@ For hosted Supabase projects, edit these templates in the Dashboard. This reposi
 
 ## One-time link protection
 
-The email buttons intentionally open the author portal's secure link gate first (`{{ .RedirectTo }}?confirmation_url={{ .ConfirmationURL }}`) rather than opening Supabase's one-time verification URL immediately. The gate does not automatically redirect; the recipient must click Continue. This reduces the chance that email security scanners consume the one-time token before the author opens the email. Do not change these links back to a direct `{{ .ConfirmationURL }}` button.
+The email buttons intentionally open the author portal's secure link gate first (`{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}`) rather than opening Supabase's one-time verification URL immediately. The gate does not automatically redirect; the recipient must click Continue. This reduces the chance that email security scanners consume the one-time token before the author opens the email. Do not change these links back to a direct `{{ .ConfirmationURL }}` button.
