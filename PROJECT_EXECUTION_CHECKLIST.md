@@ -259,9 +259,9 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Add private invitation status tracking and attempt/error metadata.
 - [x] Add secure server-side admin invitation and author account-claim functions to the branch.
 - [x] Require an author-profile link before author dashboard data is shown.
-- [ ] Deploy updated Edge Functions to Supabase and verify versions.
+- [x] Deploy updated Edge Functions to Supabase and verify versions (`submit-book` v9, `invite-author` v5, `claim-author-account` v2).
 - [ ] Test automatic invitation with an approved personal test email.
 - [ ] Test unchecked consent and ensure no invitation is sent.
-- [ ] Test invitation failure and admin fallback.
+- [ ] Test invitation failure, admin retry and resend.
 - [ ] Test that admin-only accounts cannot access the author dashboard.
 - [ ] Enable invitations only after founder approval and successful delivery QA.
