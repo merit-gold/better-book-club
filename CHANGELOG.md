@@ -644,3 +644,15 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Deployed invitation Edge Functions to Supabase: `submit-book` v10, `invite-author` v6, and `claim-author-account` v2. Automatic invitations are opt-in only; admin fallback requires recorded consent and supports resend.
 
 - Added allowlisted test-only delivery mode so the founder can test a single personal inbox without enabling invitations for all authors. Latest deployed versions: `submit-book` v10, `invite-author` v6, `claim-author-account` v2. Global invitation sending remains disabled pending the controlled test.
+
+
+## 2026-11-30 — Author onboarding and email retry corrections
+
+- Captured Supabase Auth email action type before client URL processing so invitation and recovery links render the correct dedicated form.
+- Added read-only invited email/name fields, password confirmation, secure invitation claim, and sign-in after account creation.
+- Separated password recovery from invitation acceptance; recovery now updates and confirms a new password, then returns the user to sign in.
+- Added an author submission success card with different next steps for opt-in and no-account submissions.
+- Removed the server-side requirement that every author accept account creation consent before a book can be submitted.
+- Replaced the unsupported signup-resend approach with a one-time magic-link request for an existing invited account; updated admin labels and honest delivery messaging.
+- Added `docs/AUTHOR_EMAIL_TEMPLATES.md` for the hosted Supabase Invite, Magic Link, and Recovery email templates.
+- Browser JavaScript syntax checks passed. Edge Function changes are branch-only and not deployed; Firebase Hosting and main remain untouched.
