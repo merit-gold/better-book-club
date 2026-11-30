@@ -7,13 +7,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="../assets/css/bbc.css">
-  <script>window.bbcAuthAction=(()=>{const hash=new URLSearchParams(location.hash.replace(/^#/,""));const query=new URLSearchParams(location.search);return hash.get("type")||query.get("auth_action")||query.get("flow")||"";})();</script>
+  <script>window.bbcAuthAction=(()=>{const hash=new URLSearchParams(location.hash.replace(/^#/,""));const query=new URLSearchParams(location.search);return hash.get("type")||query.get("auth_action")||query.get("flow")||"";})();window.bbcConfirmationUrl=new URLSearchParams(location.search).get("confirmation_url")||"";</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../assets/js/supabase-client.js"></script><script defer src="../assets/js/author-portal.js"></script>
 </head>
 <body class="author-portal-page">
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header"><nav class="navbar"><div class="container"><a class="navbar-brand" href="../index.html"><span class="brand-mark">b.</span><span class="brand-name">Better Book <i>Club</i></span></a><a class="nav-link" href="../index.html">Return to BBC ↗</a></div></nav></header>
   <main id="main" class="author-portal-shell"><div class="container">
+    <section id="portal-email-link-gate" class="author-email-link-gate" hidden>
+      <p class="eyebrow">Secure email verification</p><h1>One more <em>step.</em></h1>
+      <p>Your email app may preview links automatically. To protect your one-time BBC link, choose Continue below. If it does not open, copy the secure link and paste it into your browser address bar.</p>
+      <a id="portal-confirm-link" class="book-detail-cta" href="#">Continue securely →</a>
+      <label for="portal-confirm-url">Secure link (copy if needed)</label><textarea id="portal-confirm-url" rows="3" readonly></textarea>
+      <button type="button" id="portal-copy-confirm-link" class="author-portal-text-button">Copy secure link</button>
+      <p id="portal-link-gate-message" class="author-form-message" role="status" aria-live="polite"></p>
+    </section>
     <section id="portal-auth" class="author-portal-auth">
       <p class="eyebrow">A private space for authors</p><h1 id="portal-auth-title">Your books,<br><em>in view.</em></h1>
       <p id="portal-auth-intro">Accept your invitation, create a password, or sign in to follow your books through BBC.</p>
