@@ -626,3 +626,8 @@ Use this format:
 - Added `supabase/migrations/20261130113000_grant_book_cover_publishing_privileges.sql` with least-privilege grants to the server-only `service_role`. Migration committed to Task 003 branch but not applied to live Supabase; explicit approval is required before applying.
 - Updated admin book actions so archived books show Unarchive; unarchive returns them to unpublished. Restore, unpublish, archive, unarchive and delete verify the returned database state before displaying success.
 - No live database grants, records, submissions, covers, or storage objects were changed. Browser lifecycle regression remains pending after migration approval/application.
+
+
+## 2026-11-30 — Archive means Past Features
+
+Separated the catalogue lifecycle actions. Archive now keeps books publicly published, moves them into the Past Features collection, removes them from the active Featured collection, and preserves other collection assignments. Unpublish remains the action that removes a book from all public visibility. Unarchive removes the Past Features assignment while keeping the book published. Updated admin filters and visibility labels to use the archive timestamp.
