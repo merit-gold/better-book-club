@@ -66,7 +66,12 @@
       if(event==="SIGNED_OUT"){$("portal-dashboard").hidden=true;auth.hidden=false;return;}
       if(sessionNow?.user){
         if(passwordAction){queueMicrotask(()=>showPasswordAction(sessionNow.user));return;}
-        if(["SIGNED_IN","TOKEN_REFRESHED","INITIAL_SESSION"].includes(event))queueMicrotask(()=>enterAuthorPortal(sessionNow.user));
+        if(["SIGNED_IN","TOKEN_REFRESHED","INITIAL_SESSION","USER_UPDATED"].includes(event)){
+          queueMicrotask(async()=>{
+            await enterAuthorPortal(sessionNow.user);
+            if(authAction==="email_change")say($("portal-email-change-message"),"This confirmation step was processed. If Supabase sent a second confirmation to your current email address, complete that too. Your current sign-in email above will update when the change is fully verified.","success");
+          });
+        }
       }
     });
     const {data:{session},error}=await client.auth.getSession();
@@ -108,6 +113,7 @@
     const {data:profile,error}=await client.from("authors").select("id,display_name,email,biography,website_url,social_links,profile_completed_at").eq("auth_user_id",user.id).maybeSingle();
     if(error||!profile){$("portal-author-name").textContent="your account";return say($("portal-auth-message"),error?.message||"We couldn't find an author profile for this account. Please contact BBC.","error");}
     author=profile;$("portal-author-name").textContent=profile.display_name;
+    $("portal-current-email").textContent=user.email||profile.email||"Not available";
     $("portal-bio").value=profile.biography||"";$("portal-website").value=profile.website_url||"";
     $("portal-socials").value=Array.isArray(profile.social_links)?profile.social_links.join("\n"):"";
     const [submissions,books,events]=await Promise.all([
@@ -135,6 +141,20 @@
     $("portal-books").innerHTML=cards.length?cards.join(""):"<p class='author-portal-muted'>You haven't submitted a book yet. When you do, it will appear here.</p>";
     $("portal-history").innerHTML=h.length?h.map(item=>"<article><time>"+esc(date(item.created_at))+"</time><p>"+esc(item.public_message)+"</p></article>").join(""):"<p class='author-portal-muted'>Your status updates will appear here.</p>";
   }
+  $("portal-email-change-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!user?.id)return say($("portal-email-change-message"),"Your session has expired. Please sign in again before changing your email address.","error");
+    const nextEmail=$("portal-new-email").value.trim().toLowerCase();
+    if(!nextEmail)return say($("portal-email-change-message"),"Enter the new email address you want to use.","error");
+    if(nextEmail===String(user.email||"").toLowerCase())return say($("portal-email-change-message"),"That is already your current sign-in email address.","error");
+    const button=$("portal-email-change-submit");button.disabled=true;
+    const redirect=new URL(location.pathname,location.origin);redirect.searchParams.set("auth_action","email_change");
+    const {error}=await client.auth.updateUser({email:nextEmail},{emailRedirectTo:redirect.toString()});
+    button.disabled=false;
+    if(error)return say($("portal-email-change-message"),error.message||"We couldn't request the email change. Please try again later.","error");
+    $("portal-new-email").value="";
+    say($("portal-email-change-message"),"Your request was accepted. Check both your current and new inboxes, including spam. Follow every confirmation link Supabase sends. Your current sign-in email will remain active until verification is complete.","success");
+  });
   $("portal-profile-form").addEventListener("submit",async e=>{
     e.preventDefault();if(!author)return;
     const socials=$("portal-socials").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8);
