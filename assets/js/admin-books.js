@@ -186,10 +186,23 @@
         if(!await window.bbcConfirm('Restore "'+book.title+'" to the active catalogue records as an unpublished book?', { title: "Restore book", confirmLabel: "Restore book" }))return;
         await updateBook(book,{deleted_at:null,publication_status:"unpublished"});
       }else if(type==="publish"){
-        if(book.review_status!=="approved")throw new Error("Approve this book before publishing.");
-        if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status))throw new Error("Verify cover rights before publishing. Update the book's cover rights status first.");
-        if(!String(book.cover_rights_note||"").trim())throw new Error("Add an internal note recording the permission, licence or public-domain basis.");
-        if(!book.cover_storage_path&&!book.cover_url)throw new Error("Upload an authorised cover before publishing.");
+        if(book.review_status!=="approved"){
+          await openEditor(book);say(formMessage,"Approve this book before publishing. The approval control is available in this editor.","error");return;
+        }
+        if(!["permission_granted","licensed","public_domain"].includes(book.cover_rights_status)){
+          await openEditor(book);say(formMessage,"Before publishing, confirm the cover permission status in this editor.","error");return;
+        }
+        if(!String(book.cover_rights_note||"").trim()){
+          await openEditor(book);say(formMessage,"Add a private note identifying who granted permission, the licence, or the public-domain basis.","error");return;
+        }
+        if(!book.cover_storage_path&&!book.cover_url){
+          await openEditor(book);say(formMessage,"This book has no cover attached yet. Upload a cleared cover, or import its original author-submitted cover if that option is available.","error");return;
+        }
+        const {data:assigned,error:assignmentError}=await collectionIdsFor(book.id);
+        if(assignmentError)throw assignmentError;
+        if(!assigned?.length){
+          await openEditor(book);say(formMessage,"Assign this book to at least one public collection before publishing.","error");return;
+        }
         if(!await window.bbcConfirm('Publish "'+book.title+'" to its selected public collection(s)?', { title: "Publish book", confirmLabel: "Publish book" }))return;
         if(book.cover_storage_path){
           const promoted=await client.functions.invoke("publish-book-cover",{body:{book_id:book.id}});
