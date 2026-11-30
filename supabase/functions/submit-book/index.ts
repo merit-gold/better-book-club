@@ -126,8 +126,8 @@ Deno.serve(async (req) => {
     if (honeypot) {
       return json(req, { message: "Thank you. Your submission has been received." });
     }
-    if (!authorName || !email || !title || !synopsis || !genre || !bookUrl || !accountConsent) {
-      return json(req, { error: "Please complete all required fields and accept the author account invitation." }, 400);
+    if (!authorName || !email || !title || !synopsis || !genre || !bookUrl) {
+      return json(req, { error: "Please complete all required fields before submitting your book." }, 400);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json(req, { error: "Please enter a valid email address." }, 400);
