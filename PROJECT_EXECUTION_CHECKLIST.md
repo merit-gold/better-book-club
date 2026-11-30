@@ -287,3 +287,13 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Test invitation setup, email prefill, password confirmation, claim, sign-in, forgot-password, and reset-password flows.
 - [ ] Test both admin resend entry points and verify inbox/spam delivery; inspect Auth logs if absent.
 - [ ] Keep global invitations disabled until founder approval; do not deploy Firebase or merge main without approval.
+
+
+### One-time email-link protection
+
+- [x] Inspect Auth logs for invalid/consumed one-time tokens and recovery email rate limiting.
+- [x] Add a non-redirecting confirmation gate and copyable verification link.
+- [x] Document fragment-based links for hosted Supabase email templates.
+- [ ] Update hosted Invite User, Magic Link and Reset Password templates to use `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}`.
+- [ ] Test with one fresh invite and one reset link; click Continue once and confirm the intended password form appears.
+- [ ] Wait at least 60 seconds between Auth email requests during tests.
