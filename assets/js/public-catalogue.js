@@ -51,24 +51,19 @@
   window.bbcCatalogue = {
     sortByCollectionAdded,
     async getBooks(fallbackUrl) {
-      const [fallback, live] = await Promise.all([
-        curated(fallbackUrl),
-        publishedRows().catch(error => { console.warn("BBC live catalogue:", error.message); return []; })
-      ]);
-      const map = new Map(fallback.map(book => [book.slug, book]));
-      live.forEach(book => map.set(book.slug, book));
-      return [...map.values()];
+      // When Supabase is connected, its RLS-filtered published catalogue is the source of truth.
+      // Never merge stale JSON entries back in: doing so would resurrect unpublished, archived or deleted books.
+      if (window.bbcSupabase) return await publishedRows();
+      return await curated(fallbackUrl);
     },
     async getBook(slug, fallbackUrl) {
       if (window.bbcSupabase) {
-        try {
-          const { data, error } = await window.bbcSupabase.from("books")
-            .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,created_at,published_at,book_collections(assigned_at,position,collections(slug))")
-            .eq("slug", slug).eq("review_status", "approved").eq("publication_status", "published").is("deleted_at", null).maybeSingle();
-          if (!error && data) return normalize(data);
-        } catch (error) {
-          console.warn("BBC live book profile:", error.message);
-        }
+        const { data, error } = await window.bbcSupabase.from("books")
+          .select("id,slug,title,author_name,description,genre,publication_date,series,cover_url,external_read_url,created_at,published_at,book_collections(assigned_at,position,collections(slug))")
+          .eq("slug", slug).eq("review_status", "approved").eq("publication_status", "published").is("deleted_at", null).maybeSingle();
+        if (error) throw error;
+        // A missing live row means the book is not public; do not fall back to a stale static copy.
+        return data ? normalize(data) : null;
       }
       return (await curated(fallbackUrl)).find(book => book.slug === slug) || null;
     }
