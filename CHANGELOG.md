@@ -93,7 +93,8 @@
 - Restored a photographic collection hero background.
 - Submission approval now copies an uploaded submission cover into the new book's private review bucket while retaining the original submission object.
 - Added a deliberate recovery control for existing converted books whose original submission cover was not attached.
-- Admin book updates now verify a returned row and provide clearer cover-publishing error messages.
+- Admin book updates now verify a returned row and guide Publish clicks into the editor when requirements are missing.
+- Added an Unpublished filter; replacing a published book's cover automatically takes it offline and resets cover rights to unverified until the new image is reviewed.
 
 ### Verification and boundaries
 - JavaScript syntax parsing passed for the updated public catalogue, admin book and submission scripts, and related collection/admin scripts.
