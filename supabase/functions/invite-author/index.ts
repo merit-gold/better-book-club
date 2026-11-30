@@ -38,6 +38,9 @@ Deno.serve(async req => {
     if(!/^[0-9a-f-]{36}$/i.test(authorId)) return reply(req,{error:"Choose a valid author profile."},400);
     const {data:author,error:authorError}=await admin.from("authors").select("id,email,display_name,auth_user_id").eq("id",authorId).maybeSingle();
     if(authorError||!author) return reply(req,{error:"Author profile not found."},404);
+    const {data:consentedSubmission,error:consentError}=await admin.from("book_submissions").select("id").eq("author_id",authorId).not("account_creation_consent_at","is",null).is("deleted_at",null).limit(1).maybeSingle();
+    if(consentError) return reply(req,{error:"We couldn't verify the author's account invitation consent. Please try again."},500);
+    if(!consentedSubmission) return reply(req,{error:"This author has not opted in to an author account invitation. Their book submission remains valid, but BBC must not send an account invitation without their consent."},403);
     const email=String(author.email??"").trim().toLowerCase();
     if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(req,{error:"This author needs a valid email address before an invitation can be sent."},400);
     if(author.auth_user_id) return reply(req,{status:"accepted",message:"This author already has an active linked account."},409);
