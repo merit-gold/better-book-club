@@ -9,6 +9,19 @@
   let user=null,author=null;
   let authAction=window.bbcAuthAction||"";
   let passwordAction=authAction==="recovery"?"recovery":(["invite","signup","magiclink"].includes(authAction)?"invite":"");
+  const showEmailLinkGate=()=>{
+    const gate=$("portal-email-link-gate"),raw=window.bbcConfirmationUrl;
+    try{
+      const target=new URL(raw);
+      if(target.origin!=="https://bocofanmzeskcpodfamo.supabase.co"||target.pathname!=="/auth/v1/verify")throw new Error("This does not look like a valid Better Book Club verification link.");
+      gate.hidden=false;auth.hidden=true;$("portal-dashboard").hidden=true;
+      $("portal-confirm-link").href=target.toString();$("portal-confirm-url").value=target.toString();
+      $("portal-copy-confirm-link").addEventListener("click",async()=>{
+        try{await navigator.clipboard.writeText(target.toString());say($("portal-link-gate-message"),"Secure link copied. Paste it into your browser address bar.","success");}
+        catch{$("portal-confirm-url").focus();$("portal-confirm-url").select();say($("portal-link-gate-message"),"Select and copy the highlighted secure link, then paste it into your browser address bar.","success");}
+      },{once:true});
+    }catch(error){gate.hidden=false;auth.hidden=true;$("portal-dashboard").hidden=true;say($("portal-link-gate-message"),error.message,"error");}
+  };
   const showDashboard=()=>{auth.hidden=true;$("portal-dashboard").hidden=false;loadDashboard();};
   const enterAuthorPortal=async(candidate)=>{
     user=candidate;
@@ -47,6 +60,7 @@
     });
   };
   const boot=async()=>{
+    if(window.bbcConfirmationUrl){showEmailLinkGate();return;}
     client.auth.onAuthStateChange((event,sessionNow)=>{
       if(event==="PASSWORD_RECOVERY"){passwordAction="recovery";queueMicrotask(()=>showPasswordAction(sessionNow?.user));return;}
       if(event==="SIGNED_OUT"){$("portal-dashboard").hidden=true;auth.hidden=false;return;}
