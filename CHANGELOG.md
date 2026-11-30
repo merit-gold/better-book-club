@@ -677,3 +677,14 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Fixed `assets/js/submit-book.js` so the submission form only sends the active Supabase bearer token when the signed-in account email matches the email entered for the submission (case-insensitive, trimmed).
 - When the form email differs, the request follows the unauthenticated author invitation flow instead of failing with “Please sign in with the verified email address you are submitting from.” Existing author profiles linked to an account remain protected by the Edge Function's server-side check.
 - This frontend correction is committed to `task-003/immersive-homepage-redesign`; it is not live on Firebase Hosting until the frontend is deployed. The deployed `submit-book` Edge Function remains v14; no Edge Function deployment or invitation setting change was made as part of this fix.
+
+
+## 2026-11-30 — Author account setup and recovery
+
+- Added dedicated author invitation acceptance and password-reset pages with verified-session password forms.
+- Routed new invitations and invitation retries to the account-creation page; routed password recovery to the reset page.
+- Kept author invitations restricted to the configured test recipient while test mode is enabled.
+- Made author account invitations optional during book submission; authors who opt out still receive a successful submission confirmation and can contact BBC later to request an account.
+- Added an explicit admin confirmation step before sending an account invitation for an author who did not opt in during submission.
+- Added branded invitation, magic-link, and recovery email templates with the secure URLs hidden behind clear action links. These templates still need to be copied into Supabase Dashboard → Authentication → Email Templates; see `AUTH_EMAIL_TEMPLATES.md`.
+- Deployed Supabase Edge Functions: `submit-book` v18 and `invite-author` v13. Firebase Hosting still needs the updated branch files deployed.
