@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Accept Your Invitation — Better Book Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="../assets/css/bbc.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../assets/js/supabase-client.js"></script><script defer src="../assets/js/accept-invitation.js"></script>
+</head>
+<body class="author-portal-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header"><nav class="navbar"><div class="container"><a class="navbar-brand" href="../index.html"><span class="brand-mark">b.</span><span class="brand-name">Better Book <i>Club</i></span></a><a class="nav-link" href="../index.html">Return to BBC ↗</a></div></nav></header>
+  <main id="main" class="author-portal-shell"><div class="container">
+    <section class="author-portal-auth">
+      <p class="eyebrow">Your invitation to Better Book Club</p><h1>Make yourself<br><em>at home.</em></h1>
+      <p id="invite-intro">Your secure invitation is being verified. Once verified, create a password to activate your author account.</p>
+      <form id="invite-form" class="author-profile-form" hidden>
+        <label for="invite-email">Invited email address</label><input id="invite-email" type="email" autocomplete="email" readonly required>
+        <label for="invite-name">Author name</label><input id="invite-name" type="text" autocomplete="name" readonly>
+        <label for="invite-password">Create a password</label><input id="invite-password" type="password" minlength="10" autocomplete="new-password" required>
+        <label for="invite-confirm">Confirm your password</label><input id="invite-confirm" type="password" minlength="10" autocomplete="new-password" required>
+        <p class="author-portal-muted">Use at least 10 characters. Your invited email and author name are fixed and cannot be changed here.</p>
+        <button class="book-detail-cta" id="invite-submit" type="submit">Create my author account →</button>
+      </form>
+      <p id="invite-message" class="author-form-message" role="status" aria-live="polite"></p>
+    </section>
+  </div></main>
+  <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© 2026 Better Book Club</span><span>Your author information is private to your account and BBC's authorised team.</span></div></div></footer>
+</body></html>
