@@ -43,6 +43,17 @@
       <section class="author-portal-section"><p class="eyebrow">Your profile</p><h2>A little more <em>about you.</em></h2><p class="author-portal-muted">Your biography and author links are optional. You can complete or update them whenever you like.</p>
         <form id="portal-profile-form" class="author-profile-form"><label for="portal-bio">Author biography</label><textarea id="portal-bio" rows="5" maxlength="5000" placeholder="Tell readers a little about yourself…"></textarea><label for="portal-website">Author website</label><input id="portal-website" type="url" placeholder="https://…"><label for="portal-socials">Social links <span>One link per line</span></label><textarea id="portal-socials" rows="3" placeholder="https://…"></textarea><button class="book-detail-cta" type="submit">Save profile →</button><p id="portal-profile-message" class="author-form-message" role="status"></p></form>
       </section>
+      <section class="author-portal-section" id="portal-account-settings">
+        <p class="eyebrow">Account settings</p><h2>Manage your <em>account.</em></h2>
+        <div class="author-account-current"><span>Current sign-in email</span><strong id="portal-current-email">Loading…</strong></div>
+        <p class="author-portal-muted">You can change the email address used to sign in and receive BBC account messages. Your existing books and submission history stay connected to your account.</p>
+        <form id="portal-email-change-form" class="author-profile-form">
+          <label for="portal-new-email">New email address</label><input id="portal-new-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+          <p class="author-portal-muted">For security, Supabase may send confirmation links to both your current and new email addresses. Complete every confirmation requested. Your sign-in email changes only after verification is complete.</p>
+          <button class="book-detail-cta" type="submit" id="portal-email-change-submit">Request email change →</button>
+          <p id="portal-email-change-message" class="author-form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
       <section class="author-portal-section"><p class="eyebrow">A clear record</p><h2>Status <em>history.</em></h2><div id="portal-history" class="author-portal-history"></div></section>
     </section>
   </div></main>
