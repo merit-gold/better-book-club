@@ -18,7 +18,7 @@
   </div></nav></header>
   <main id="main" class="author-form-shell"><div class="container">
     <a class="book-detail-back" href="authors.html">← For authors</a>
-    <div class="author-form-heading"><p class="eyebrow">Introduce your book</p><h1>A simple beginning<br><em>for your story.</em></h1><p>Tell us about the book. A free author account is optional. You can request one now to follow your submission, or submit your book without an account.</p></div>
+    <div class="author-form-heading"><p class="eyebrow">Introduce your book</p><h1>A simple beginning<br><em>for your story.</em></h1><p>Tell us about the book. A free author account is required to submit a book through this form. Please tick the box to confirm that you want to receive your secure author account invitation.</p></div>
     <form id="book-submission-form" class="author-submission-form">
       <div class="author-form-grid">
         <div><label for="submission-author">Author name or pen name *</label><input id="submission-author" name="author_name" required maxlength="200" autocomplete="name"></div>
@@ -31,7 +31,7 @@
         <div class="wide"><label for="submission-author-link">Author website or social link <span>Optional</span></label><input id="submission-author-link" name="author_website_url" type="url" placeholder="https://…"></div>
         <div class="wide"><label for="submission-note">A note for BBC <span>Optional · private to our team</span></label><textarea id="submission-note" name="author_note" rows="3" maxlength="2000" placeholder="Anything else you'd like us to know?"></textarea></div>
       </div>
-      <div class="author-account-consent"><label><input type="checkbox" name="account_consent" value="yes"><span>I would like a free BBC author account invitation at this email address so I can follow this submission from a private dashboard. If I leave this unchecked, my book submission will still be received, but I will need to contact BBC if I later want an author account.</span></label></div>
+      <div class="author-account-consent"><label><input type="checkbox" name="account_consent" value="yes" required><span>I understand that a free BBC author account will be created for me so I can follow this submission from my private dashboard. I agree to receive the secure account invitation at the email address provided and will use that same email address to create my password.</span></label></div>
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYc-2nVXNF8PwS-" data-callback="bbcTurnstileVerified" data-expired-callback="bbcTurnstileExpired" data-error-callback="bbcTurnstileExpired"></div>
       <input type="text" name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="author-honeypot">
       <button class="book-detail-cta" type="submit" id="submission-submit">Send book for consideration <span aria-hidden="true">→</span></button>
