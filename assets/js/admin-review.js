@@ -121,7 +121,8 @@
     if(!authorId)return say(messageTarget,"This submission is not linked to an author profile yet.","error");
     const original=button.textContent;button.disabled=true;button.textContent="Sending invitation…";
     try{
-      const {data,error}=await client.functions.invoke("invite-author",{body:{author_id:authorId,resend:["sent","pending"].includes(invitations.find(i=>i.author_id===authorId)?.status)}});
+      if(!await window.bbcConfirm("Has this author explicitly asked BBC to create an author account? Only continue if they have requested it.",{title:"Confirm author account request",confirmLabel:"Yes, send invitation"}))return;
+      const {data,error}=await client.functions.invoke("invite-author",{body:{author_id:authorId,resend:["sent","pending"].includes(invitations.find(i=>i.author_id===authorId)?.status),confirm_author_request:true}});
       if(error)throw error;if(data?.error)throw new Error(data.error);
       say(messageTarget,data?.message||"Invitation request completed.","success");
       await loadAll();
