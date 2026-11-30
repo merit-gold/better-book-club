@@ -87,3 +87,18 @@ The founder has checked the public-facing design, core author submission experie
 - In Supabase Authentication → URL Configuration, allow the exact author portal redirect for the environment being tested (local emulator: `http://127.0.0.1:5000/pages/author-portal.html`; Firebase Hosting: `https://better-book-club.web.app/pages/author-portal.html`, if that is the actual hosting hostname).
 - Submit one clearly labelled test book with the invitation checkbox checked and the allowlisted test email. Then test the email link, password setup, account claim and dashboard access. A second test with the checkbox unchecked should save without sending an email.
 - Only after successful delivery and founder approval should the global invitation flag be enabled.
+
+
+## Author onboarding bug fixes — 2026-11-30
+
+The Task 003 branch now contains a dedicated invitation setup flow, a separate password recovery flow, password confirmation, a fixed invited email field, an author-name default, and a sign-in step after either action. The submission form now has a success card with different instructions depending on whether the author requested an account. Account consent is optional in the branch's Edge Function validation.
+
+The admin resend path now uses a one-time magic link for an already invited account instead of the previous signup-resend call. The response copy is explicit that Supabase accepting the request does not prove inbox delivery. Email copy is documented in `docs/AUTHOR_EMAIL_TEMPLATES.md`.
+
+**Next steps:**
+1. Founder pulls the Task 003 branch and tests the static pages locally.
+2. Update Supabase Authentication → Email Templates (Invite User, Magic Link, Reset Password) using `docs/AUTHOR_EMAIL_TEMPLATES.md`.
+3. Approve deployment of the updated `submit-book` and `invite-author` Edge Functions before testing optional consent and resend against live Supabase. Do not enable global invitations; keep the test allowlist active.
+4. Test invitation acceptance, wrong/mismatched password confirmation, account claim, sign-in, forgot password, and reset confirmation.
+5. Test resend from both the submission review panel and author list; check inbox, spam/junk, and Supabase Auth logs. Treat the Auth API response as request acceptance, not delivery confirmation.
+6. Do not merge to main or deploy Firebase Hosting without separate explicit approval.
