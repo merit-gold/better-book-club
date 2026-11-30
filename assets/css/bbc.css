@@ -1096,3 +1096,12 @@ em { font-weight: 400; }
 .author-email-link-gate>p:not(.eyebrow){color:var(--muted);font-size:13px;line-height:1.9}
 .author-email-link-gate label{display:block;margin-top:22px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .author-email-link-gate textarea{width:100%;margin-top:8px;padding:12px;border:1px solid #d8cec1;background:#f5f0e9;color:var(--ink);font:11px/1.6 monospace;overflow-wrap:anywhere}
+
+
+/* Author account settings */
+.author-account-current{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:850px;margin:20px 0 12px;padding:18px 20px;border:1px solid #ded4c7;background:rgba(255,255,255,.52)}
+.author-account-current span{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.author-account-current strong{overflow-wrap:anywhere;color:var(--ink);font-size:13px;font-weight:600}
+#portal-email-change-form{margin-top:18px}
+#portal-email-change-form button:disabled{opacity:.55;cursor:wait}
+#portal-email-change-message{min-height:1.5em}
