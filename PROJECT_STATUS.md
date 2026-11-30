@@ -159,3 +159,12 @@ The founder has changed the submission policy: the author-account invitation che
 - Added a database migration that synchronizes `authors.email` only after the authenticated Supabase Auth email is actually changed. Historical `book_submissions.submitter_email` and `author_invitations.email` values are intentionally preserved as submission/invitation snapshots.
 - Added the fourth Supabase Auth email template, **Change Email Address**, to `docs/AUTHOR_EMAIL_TEMPLATES.md`. The hosted template still needs to be pasted into Supabase Dashboard manually.
 - Branch-only implementation. Migration has not been applied to the live database; Firebase Hosting has not been deployed. Test only with the approved allowlisted email after the migration and frontend are separately approved and deployed.
+
+
+### Live Supabase migration applied — author email synchronization (2026-11-30)
+
+- Founder explicitly approved applying `sync_author_email_after_auth_change` to the live Supabase project.
+- Migration applied successfully. The `auth.users` email-update trigger and protected `authors` self-update guard were verified in the live database.
+- A rollback-only integration test created a temporary Auth user and author profile inside a transaction, changed the Auth email, confirmed the linked author email synchronized, and rolled the transaction back. Verification found zero leftover test Auth users.
+- The sync trigger function is not executable by `anon`, `authenticated`, or `public`; it runs only through the database trigger.
+- No real author, submission, or invitation data was modified by the test. Firebase frontend is not deployed. Public invitations remain restricted to the existing test allowlist.
