@@ -78,7 +78,27 @@
         const {error:noteError}=await client.from("book_submissions").update({admin_notes:note}).eq("id",selectedSubmission.id);
         if(noteError)throw noteError;
       }
-      say($("submission-review-message"),"Approved. A private, unpublished book record has been created. Book ID: "+data,"success");
+      let coverNotice="";
+      // Preserve the author's private cover when the submission becomes a catalogue record.
+      // The original remains in submission-covers; a private admin-review copy is made for the book.
+      if(selectedSubmission.cover_storage_path){
+        try{
+          const {data:coverBlob,error:downloadError}=await client.storage.from("submission-covers").download(selectedSubmission.cover_storage_path);
+          if(downloadError||!coverBlob)throw downloadError||new Error("The submitted cover file could not be downloaded.");
+          const mime=coverBlob.type||"image/jpeg";
+          const ext=mime==="image/png"?"png":mime==="image/webp"?"webp":mime==="image/jpeg"?"jpg":null;
+          if(!ext)throw new Error("The submitted cover is not a supported image type.");
+          const privatePath=data+"/"+crypto.randomUUID()+"."+ext;
+          const {error:uploadError}=await client.storage.from("book-covers-private").upload(privatePath,coverBlob,{contentType:mime,upsert:false});
+          if(uploadError)throw uploadError;
+          const {error:saveError}=await client.from("books").update({cover_storage_path:privatePath}).eq("id",data).select("id").single();
+          if(saveError)throw saveError;
+          coverNotice=" The submitted cover has been transferred to the book's private review area.";
+        }catch(coverError){
+          coverNotice=" The submission was approved, but its cover could not be transferred automatically: "+(coverError.message||"unknown storage error")+". Open the book record and upload the cover manually.";
+        }
+      }
+      say($("submission-review-message"),"Approved. A private, unpublished book record has been created. Book ID: "+data+"."+coverNotice,"success");
       await loadAll();$("submission-review-card").hidden=true;
     }catch(e){say($("submission-review-message"),e.message,"error");}
     finally{btn.disabled=false;btn.innerHTML='Approve &amp; add book <span>→</span>';}
