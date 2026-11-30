@@ -120,3 +120,14 @@ The founder clarified that Past Features is the public archive of previously fea
 - The invitation tracking migration is applied to the live project and committed to this branch. No real author records or submissions were modified.
 
 - Latest deployed function versions: `submit-book` v10, `invite-author` v6, `claim-author-account` v2. A test-only allowlist is implemented using `AUTHOR_INVITATIONS_TEST_MODE=true` and `AUTHOR_INVITATION_TEST_EMAIL=<one personal test address>`; the global `AUTHOR_INVITATIONS_ENABLED` flag remains unset/false. No invitation email has been sent.
+
+
+## Author onboarding corrections — 2026-11-30 (branch implementation; deployment pending)
+
+- Corrected the author portal flow so invitation acceptance and password recovery are separate actions. The email action is captured before Supabase Auth consumes the URL fragment; invitation setup displays the invited email and available author name as read-only, requires password + confirmation, claims the author profile, signs out, and then asks the author to sign in.
+- Password recovery now opens the same dedicated password form in recovery mode, requires password confirmation, updates the password, and returns the user to sign in without running the author-claim function.
+- Added a consent-aware submission success card: opt-in authors are told to check inbox/spam for setup instructions; authors who decline an account are told how to request dashboard access later without resubmitting.
+- Corrected the branch's `submit-book` validation so account-creation consent is optional, as previously agreed.
+- Changed resend handling to request a fresh one-time magic link for an existing invited user with automatic account creation disabled. Admin copy now describes this as a setup-link retry and avoids claiming inbox delivery from an accepted Auth API response.
+- Added `docs/AUTHOR_EMAIL_TEMPLATES.md` with invitation, magic-link retry, and password-reset copy, including a copy/paste link fallback.
+- Browser JavaScript syntax checks passed. The Supabase Edge Function changes are committed to the Task 003 branch but have NOT been deployed; live versions remain submit-book v13, invite-author v9, claim-author-account v5 until explicit deployment approval. Firebase Hosting has not been deployed. The founder must update hosted Supabase Auth email templates from the new document and run the end-to-end invitation/recovery tests.
