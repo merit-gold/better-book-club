@@ -156,3 +156,9 @@ They are edited manually in the Supabase Dashboard under **Authentication → Em
 - [ ] Pull the latest Task 003 branch and test the Account Settings UI locally.
 - [ ] After separate explicit approval, deploy the Firebase frontend and test the real email confirmation flow using only the approved test inbox.
 - [ ] Keep public invitations disabled until the separate end-to-end invitation tests pass and founder approves opening them.
+
+
+### Author submission email/session mismatch — 2026-11-30
+- [x] Corrected the submission frontend to attach a signed-in session only when its verified email matches the email entered in the submission form.
+- [ ] Deploy the updated Firebase Hosting frontend after founder approval, then verify a different email can submit through the invitation flow and an existing linked author email still requires sign-in.
+- No test submissions or invitation emails were created during this investigation.
