@@ -246,3 +246,8 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Updated `assets/js/admin-books.js` so archived books show an explicit Unarchive action; unarchiving returns the book to unpublished state. Restore, unpublish, archive, unarchive, and delete now verify the returned database state before reporting success.
 - No live database grants, book records, submissions, covers, or storage objects were changed during this diagnosis. The migration must be explicitly approved and applied before publishing can be retested.
 - Browser regression checks remain pending after the permission fix is applied. Do not treat publishing/archive lifecycle as complete until tested end-to-end.
+
+
+## Catalogue archive clarification — 2026-11-30
+
+- Archive and Unpublish are separate actions. **Unpublish** removes a book from all public collections and its public detail page. **Archive** keeps the book published and publicly readable, automatically assigns it to **Past Features**, removes it from the active **Featured** collection, and preserves any other collection assignments. **Unarchive** removes it from Past Features while leaving the book published; an administrator can then assign it to an active collection. The admin visibility filter uses `archived_at`, not `publication_status`. Browser verification of this revised behavior is pending.
