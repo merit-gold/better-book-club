@@ -114,8 +114,11 @@
     finally{save.disabled=false;save.innerHTML='Save draft <span>→</span>';}
   });
   const updateBook = async (book,patch) => {
-    const {error}=await client.from("books").update(patch).eq("id",book.id);
+    const {data,error}=await client.from("books").update(patch).eq("id",book.id)
+      .select("id,review_status,publication_status,deleted_at,cover_url").maybeSingle();
     if(error) throw error;
+    if(!data) throw new Error("No book record was updated. Refresh the catalogue and confirm your administrator session is still active.");
+    return data;
   };
   $("approve-book-button").addEventListener("click",async()=>{
     if(!editingBook)return;
@@ -155,8 +158,17 @@
         if(!String(book.cover_rights_note||"").trim())throw new Error("Add an internal note recording the permission, licence or public-domain basis.");
         if(!book.cover_storage_path&&!book.cover_url)throw new Error("Upload an authorised cover before publishing.");
         if(!await window.bbcConfirm('Publish "'+book.title+'" to its selected public collection(s)?', { title: "Publish book", confirmLabel: "Publish book" }))return;
-        if(book.cover_storage_path){const promoted=await client.functions.invoke("publish-book-cover",{body:{book_id:book.id}});if(promoted.error)throw promoted.error;if(promoted.data?.error)throw new Error(promoted.data.error);}
-        await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id});
+        if(book.cover_storage_path){
+          const promoted=await client.functions.invoke("publish-book-cover",{body:{book_id:book.id}});
+          if(promoted.error){
+            let message=promoted.error.message || "The cover could not be published.";
+            try{const response=promoted.error.context;if(response?.clone){const body=await response.clone().json();if(body?.error)message=body.error;}}catch{}
+            throw new Error(message);
+          }
+          if(promoted.data?.error)throw new Error(promoted.data.error);
+        }
+        const updated=await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id,archived_at:null});
+        if(updated.publication_status!=="published")throw new Error("The database did not confirm that this book was published.");
       }else if(type==="unpublish"){
         if(!await window.bbcConfirm('Unpublish "'+book.title+'"? It will no longer appear publicly.', { title: "Unpublish book", confirmLabel: "Unpublish" }))return;
         await updateBook(book,{publication_status:"unpublished"});
