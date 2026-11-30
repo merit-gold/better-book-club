@@ -1045,7 +1045,7 @@ em { font-weight: 400; }
 /* Standalone collection catalogues and concise preview links */
 .explore-see-more { display:flex; justify-content:flex-end; margin:2rem 0 0; }
 .explore-see-more a { color:var(--wine); font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; text-decoration:underline; text-underline-offset:4px; }
-.collection-hero { position:relative; overflow:hidden; padding:clamp(145px,17vw,215px) 0 78px; color:var(--paper); background:linear-gradient(110deg,rgba(36,28,25,.96),rgba(75,29,41,.9)); }
+.collection-hero { position:relative; overflow:hidden; padding:clamp(145px,17vw,215px) 0 78px; color:var(--paper); background:linear-gradient(90deg,rgba(31,25,23,.9),rgba(75,29,41,.62)),url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2200&q=85") center 48%/cover no-repeat; }
 .collection-hero h1 { max-width:900px; margin:1rem 0 1.2rem; font-size:clamp(3.5rem,8vw,6.5rem); line-height:1; letter-spacing:-.06em; }
 .collection-hero h1 em { color:#e7c99f; }
 .collection-hero p:not(.eyebrow) { max-width:620px; margin-bottom:1.6rem; color:rgba(246,240,231,.8); }
