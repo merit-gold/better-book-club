@@ -34,3 +34,28 @@
 - Do not publish imported books until cover rights and internal evidence are cleared.
 - Do not send emails, publish posts, deploy Firebase Hosting, merge to `main`, or alter real production records without explicit founder approval.
 - Never expose Supabase service-role keys or other secrets in browser code or source control.
+
+
+## Founder review update — 2026-11-30
+
+The founder has checked the public-facing design, core author submission experience, reader/contact forms, admin layout, Turnstile production hostname, and privacy wording. The remaining work should focus on the unchecked lifecycle, email, newsletter, security, and final browser QA items rather than repeating those reviews.
+
+### Immediate catalogue fix
+
+- The founder reports that publishing remains unpublished after confirmation and archived books do not offer an Unarchive action.
+- Diagnosis: live `publish-book-cover` requests return HTTP 403. The founder is correctly registered as an owner, but the server-side `service_role` lacks SELECT on `public.admin_members` and SELECT/UPDATE on `public.books`.
+- A least-privilege SQL migration is committed on this branch at `supabase/migrations/20261130113000_grant_book_cover_publishing_privileges.sql`. It has not been applied to the live Supabase project. Obtain explicit approval before applying it.
+- The admin JS now renders Unarchive for archived books and verifies database status after lifecycle changes. Pull this branch to review the UI update.
+- After the migration is approved and applied, retest publish, unpublish, archive, unarchive, soft-delete and restore with a safe test book. Never use real catalogue content as disposable test data.
+- Keep the real `Wura Ati Fadaka` submission and cover intact. Its imported private cover and rights note were present in the latest read-only inspection; do not change or publish it without the founder's explicit instruction.
+
+### Work remaining after the lifecycle fix
+
+1. Verify all catalogue lifecycle actions end-to-end.
+2. Finish author/admin/anonymous session checks and author dashboard access controls.
+3. Decide and configure the transactional email sender, then implement and test author invitations.
+4. Host the site for controlled external testing after production hostname, redirects, security and deployment checks are ready.
+5. Build newsletter subscriber signup, confirmation, unsubscribe, admin campaign editor and delivery tracking.
+
+- Newsletter remains the main feature area not yet implemented. It is not a prerequisite for controlled website testing.
+- No live database grants, book records, submissions, covers, or storage objects were changed during the 2026-11-30 diagnosis.
