@@ -121,9 +121,6 @@ Deno.serve(async (req) => {
     const authorWebsite = validUrl(clean(form.get("author_website_url"), 2048));
     const note = clean(form.get("author_note"), 2000);
     const accountConsent = clean(form.get("account_consent"), 10) === "yes";
-    if (!accountConsent) {
-      return json(req, { error: "Please agree to the free BBC author account invitation before submitting your book." }, 400);
-    }
     const honeypot = clean(form.get("website_confirm"), 200);
 
     if (honeypot) {
@@ -263,7 +260,7 @@ Deno.serve(async (req) => {
       cover_storage_path: coverPath,
       consent_to_contact: false,
       author_note: note || null,
-      account_creation_consent_at: new Date().toISOString(),
+      account_creation_consent_at: accountConsent ? new Date().toISOString() : null,
     }).select("id").single();
 
     if (submissionError || !submission) {
@@ -271,6 +268,14 @@ Deno.serve(async (req) => {
     }
     submissionSaved = true;
 
+    if (!accountConsent && !authUserId) {
+      return json(req, {
+        message: "Your book has been submitted successfully. No author account was created, as requested. If you would like to track your submission later, contact the BBC team and ask us to help create an author account.",
+        submission_id: submission.id,
+        account_requested: false,
+        invitation_sent: false,
+      });
+    }
 
     const invitationTestEmail = (Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL") ?? "").trim().toLowerCase();
     const invitationTestMode =
@@ -284,6 +289,7 @@ Deno.serve(async (req) => {
       return json(req, {
         message: "Your book has been received and is pending review. Author account invitations are currently restricted to the approved test email; no invitation was sent for this address.",
         submission_id: submission.id,
+        account_requested: true,
         invitation_sent: false,
       });
     }
@@ -366,6 +372,7 @@ Deno.serve(async (req) => {
       return json(req, {
         message: "A fresh secure author email request was accepted for the approved test address. Please check inbox and spam; acceptance does not guarantee final delivery.",
         submission_id: submission.id,
+        account_requested: true,
         invitation_sent: true,
       });
     }
@@ -422,6 +429,8 @@ Deno.serve(async (req) => {
     return json(req, {
       message: "Your book has been submitted and is pending review. Your author account is already active; sign in to follow its progress.",
       submission_id: submission.id,
+      account_active: !!authUserId,
+      account_requested: true,
       invitation_sent: false,
     });
   } catch (error) {
