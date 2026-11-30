@@ -50,8 +50,15 @@
     const fields=["title","author_name","slug","genre","publication_date","series","description","cover_rights_status","cover_rights_note","external_read_url"];
     fields.forEach(name=>{ if(editor.elements[name]) editor.elements[name].value=book?.[name] ?? (name==="cover_rights_status"?"unverified":"");});
     editor.elements.cover_file.value="";
-    $("book-cover-preview").textContent=book?.cover_url?"A cover is currently attached.":book?.cover_storage_path?"A private cover is awaiting clearance.":"No cover uploaded yet.";
+    $("book-cover-preview").textContent=book?.cover_url?"A public cover is attached.":book?.cover_storage_path?"A private cover is awaiting clearance.":"No book cover is attached yet.";
+    const recoverButton=$("recover-submission-cover");
+    recoverButton.hidden=true;recoverButton.dataset.path="";
     if(book?.cover_storage_path){const preview=await client.storage.from("book-covers-private").createSignedUrl(book.cover_storage_path,1800);if(preview.data?.signedUrl){const img=document.createElement("img");img.src=preview.data.signedUrl;img.alt="Private cover preview";img.style.cssText="display:block;max-height:180px;max-width:130px;object-fit:contain;margin-top:8px";$("book-cover-preview").appendChild(img);}}
+    else if(book && !book.cover_url){
+      const {data:linkedSubmission,error:submissionError}=await client.from("book_submissions").select("cover_storage_path").eq("converted_book_id",book.id).not("cover_storage_path","is",null).maybeSingle();
+      if(submissionError)say(formMessage,"The original submission cover could not be checked: "+submissionError.message,"error");
+      else if(linkedSubmission?.cover_storage_path){recoverButton.hidden=false;recoverButton.dataset.path=linkedSubmission.cover_storage_path;}
+    }
     $("approve-book-button").hidden=!book || book.review_status==="approved";
     $("reject-book-button").hidden=!book || book.review_status==="rejected";
     $("book-collection-options").querySelectorAll("input").forEach(input=>input.checked=false);
@@ -120,6 +127,30 @@
     if(!data) throw new Error("No book record was updated. Refresh the catalogue and confirm your administrator session is still active.");
     return data;
   };
+  $("recover-submission-cover").addEventListener("click",async()=>{
+    if(!editingBook)return;
+    const button=$("recover-submission-cover"),sourcePath=button.dataset.path;
+    if(!sourcePath)return;
+    button.disabled=true;button.textContent="Importing cover…";
+    let uploadedPath=null;
+    try{
+      const {data:blob,error:downloadError}=await client.storage.from("submission-covers").download(sourcePath);
+      if(downloadError||!blob)throw downloadError||new Error("The original submitted cover could not be downloaded.");
+      const mime=blob.type||"image/jpeg";
+      const ext=mime==="image/png"?"png":mime==="image/webp"?"webp":mime==="image/jpeg"?"jpg":null;
+      if(!ext)throw new Error("The submitted cover is not a supported image type.");
+      uploadedPath=editingBook.id+"/"+crypto.randomUUID()+"."+ext;
+      const {error:uploadError}=await client.storage.from("book-covers-private").upload(uploadedPath,blob,{contentType:mime,upsert:false});
+      if(uploadError)throw uploadError;
+      const {error:saveError}=await client.from("books").update({cover_storage_path:uploadedPath}).eq("id",editingBook.id).select("id").single();
+      if(saveError)throw saveError;
+      say(formMessage,"The original submitted cover is now attached to this book's private review record. It is not public yet; record the rights evidence before publishing.","success");
+      await load();await openEditor(books.find(item=>item.id===editingBook.id));
+    }catch(error){
+      if(uploadedPath)await client.storage.from("book-covers-private").remove([uploadedPath]);
+      say(formMessage,error.message||"The submitted cover could not be imported.","error");
+    }finally{button.disabled=false;button.textContent="Import original author-submitted cover";}
+  });
   $("approve-book-button").addEventListener("click",async()=>{
     if(!editingBook)return;
     const selected=[...$("book-collection-options").querySelectorAll("input:checked")].map(x=>x.value);
