@@ -102,3 +102,11 @@ The admin resend path now uses a one-time magic link for an already invited acco
 4. Test invitation acceptance, wrong/mismatched password confirmation, account claim, sign-in, forgot password, and reset confirmation.
 5. Test resend from both the submission review panel and author list; check inbox, spam/junk, and Supabase Auth logs. Treat the Auth API response as request acceptance, not delivery confirmation.
 6. Do not merge to main or deploy Firebase Hosting without separate explicit approval.
+
+
+### Email-link safety and rate-limit note
+
+- Supabase Auth logs show repeated one-time-token-not-found errors for verification links and a password-recovery request rate-limited with HTTP 429 (a new email was requested before the 60-second interval elapsed).
+- The branch now includes a non-redirecting email verification gate with a Continue button and copyable raw verification URL. This is intended to prevent email preview/scanning from consuming the one-time token before the author clicks it.
+- Update the hosted Invite User, Magic Link, and Reset Password templates using `docs/AUTHOR_EMAIL_TEMPLATES.md`. The links must use `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}` and must not link directly to `{{ .ConfirmationURL }}`.
+- For repeated reset tests, wait at least 60 seconds between requests; do not keep clicking/requesting links because one-time links expire or can be consumed once.
