@@ -663,3 +663,11 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Reviewed Supabase Auth logs after invitation/recovery tests. Repeated `One-time token not found` responses indicate one-time verification links are being consumed before the intended page flow completes; a password recovery request also hit the 60-second email rate limit (HTTP 429).
 - Added a non-redirecting secure link gate on the author portal. It displays a Continue button and copyable verification URL, so email scanners can preview the page without automatically consuming the token.
 - Updated the email-template guide to use fragment-based `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}` links. Hosted Supabase templates still require a manual dashboard update.
+
+
+## 2026-11-30 — Deploy author onboarding Edge Function fixes
+
+- Deployed `submit-book` v14 to Supabase: account creation consent is optional while invitation sending remains restricted by the configured test allowlist until global enablement is approved.
+- Deployed `invite-author` v10 to Supabase: existing invitation retries request a fresh one-time magic link; stuck pending invitations can be retried; response messaging distinguishes Auth request acceptance from inbox delivery.
+- Verified both functions are ACTIVE with their existing JWT verification settings. No other Edge Functions, Firebase Hosting, or main branch were changed.
+- Frontend branch changes and hosted Supabase email-template updates are still pending before end-to-end testing.
