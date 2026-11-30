@@ -252,7 +252,7 @@ Deno.serve(async (req) => {
       cover_storage_path: coverPath,
       consent_to_contact: false,
       author_note: note || null,
-      account_creation_consent_at: new Date().toISOString(),
+      account_creation_consent_at: accountConsent ? new Date().toISOString() : null,
     }).select("id").single();
 
     if (submissionError || !submission) {
@@ -260,44 +260,68 @@ Deno.serve(async (req) => {
     }
     submissionSaved = true;
 
-    if (!authUserId && Deno.env.get("AUTHOR_INVITATIONS_ENABLED") !== "true") {
+    if (!accountConsent) {
       return json(req, {
-        message: "Your book has been received and is pending review. Your submission is safely saved. Author account invitations are temporarily paused; BBC will provide the next steps when invitations are available.",
+        message: "Your book has been received and is pending review. You did not request an author account, so no invitation email will be sent.",
+        submission_id: submission.id,
+        invitation_sent: false,
+      });
+    }
+
+    if (!authUserId && Deno.env.get("AUTHOR_INVITATIONS_ENABLED") !== "true") {
+      await admin.from("author_invitations").upsert({
+        author_id: authorId, email, status: "not_sent", last_error: null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "author_id" });
+      return json(req, {
+        message: "Your book has been received and is pending review. Your author account request has been recorded; BBC will email your secure invitation when invitations are enabled.",
         submission_id: submission.id,
         invitation_sent: false,
       });
     }
 
     if (!authUserId) {
+      const { data: priorInvite } = await admin.from("author_invitations")
+        .select("status").eq("author_id", authorId).maybeSingle();
+      if (priorInvite?.status === "sent" || priorInvite?.status === "accepted" || priorInvite?.status === "pending") {
+        return json(req, {
+          message: priorInvite.status === "accepted"
+            ? "Your book has been received. Your BBC author account is already active."
+            : "Your book has been received. An author invitation is already recorded for this email; please check your inbox before requesting another.",
+          submission_id: submission.id,
+          invitation_sent: priorInvite.status === "sent",
+        });
+      }
+
+      await admin.from("author_invitations").upsert({
+        author_id: authorId, email, status: "pending",
+        attempt_count: 1, last_error: null, updated_at: new Date().toISOString(),
+      }, { onConflict: "author_id" });
       const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
         redirectTo: siteUrl + "/pages/author-portal.html",
-        data: { author_name: authorName, account_type: "bbc_author" },
+        data: { author_name: authorName, account_type: "bbc_author", bbc_author_id: authorId },
       });
 
       if (inviteError || !invite.user) {
         console.error("submit-book invitation:", inviteError);
+        await admin.from("author_invitations").update({
+          status: "failed", last_error: inviteError?.message ?? "No invitation user returned.",
+          updated_at: new Date().toISOString(),
+        }).eq("author_id", authorId);
         return json(req, {
-          message: "Your book has been received and is pending review. We couldn't send your author account invitation just now, but your submission is safely saved. Please contact BBC to request the invitation.",
+          message: "Your book has been received and is pending review. We couldn't send your author invitation just now, but your submission is safe. BBC can retry from the admin portal.",
           submission_id: submission.id,
           invitation_sent: false,
         });
       }
 
-      const { error: linkError } = await admin.from("authors")
-        .update({ auth_user_id: invite.user.id })
-        .eq("id", authorId);
-      if (linkError) {
-        console.error("submit-book author link:", linkError);
-        return json(req, {
-          message: "Your book has been received and is pending review. Your account invitation was created, but we need to finish linking your author profile. Please contact BBC if you cannot access your dashboard.",
-          submission_id: submission.id,
-          invitation_sent: true,
-        });
-      }
-
+      const sentAt = new Date().toISOString();
+      await admin.from("author_invitations").update({
+        status: "sent", auth_user_id: invite.user.id, invited_at: sentAt,
+        invited_by: null, last_error: null, updated_at: sentAt,
+      }).eq("author_id", authorId);
       const { error: timestampError } = await admin.from("book_submissions")
-        .update({ account_invite_sent_at: new Date().toISOString() })
-        .eq("id", submission.id);
+        .update({ account_invite_sent_at: sentAt }).eq("id", submission.id);
       if (timestampError) console.error("submit-book invite timestamp:", timestampError);
 
       return json(req, {
@@ -308,7 +332,7 @@ Deno.serve(async (req) => {
     }
 
     return json(req, {
-      message: "Your book has been submitted and is pending review. You can follow its progress in your author dashboard.",
+      message: "Your book has been submitted and is pending review. Your author account is already active; sign in to follow its progress.",
       submission_id: submission.id,
       invitation_sent: false,
     });
