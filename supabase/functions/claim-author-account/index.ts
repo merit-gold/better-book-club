@@ -14,7 +14,7 @@ Deno.serve(async req => {
   const email=user.email.toLowerCase();
   const {data:invitation,error:inviteError}=await admin.from("author_invitations").select("author_id,status,email").ilike("email",email).eq("status","sent").maybeSingle();
   if(inviteError||!invitation) return new Response(JSON.stringify({error:"We couldn't match this invitation to an eligible author profile. Please contact BBC."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
-  const {data:author,error:authorError}=await admin.from("authors").select("id,auth_user_id,email").eq("id",invitation.author_id).maybeSingle();
+  if(invitation.auth_user_id && invitation.auth_user_id!==user.id) return new Response(JSON.stringify({error:"This invitation belongs to a different account. Open the invitation using the email address it was sent to."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});\n  const {data:author,error:authorError}=await admin.from("authors").select("id,auth_user_id,email").eq("id",invitation.author_id).maybeSingle();
   if(authorError||!author||author.email?.toLowerCase()!==email) return new Response(JSON.stringify({error:"The author profile could not be verified."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
   if(author.auth_user_id && author.auth_user_id!==user.id) return new Response(JSON.stringify({error:"This author profile is already linked to another account. Contact BBC for help."}),{status:409,headers:{...headers,"Content-Type":"application/json"}});
   const {error:linkError}=await admin.from("authors").update({auth_user_id:user.id}).eq("id",author.id);
