@@ -36,9 +36,16 @@
     if(!shown.length){tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No books match this view yet.</td></tr>';return;}
     tbody.innerHTML=shown.map(b=>{
       const pub=b.publication_status==="published";
+      const archived=b.publication_status==="archived";
+      const publicationAction=pub
+        ? '<button type="button" data-action="unpublish" data-id="'+esc(b.id)+'">Unpublish</button>'
+        : archived
+          ? '<button type="button" data-action="unarchive" data-id="'+esc(b.id)+'">Unarchive</button>'
+          : '<button type="button" data-action="publish" data-id="'+esc(b.id)+'">Publish</button>';
+      const archiveAction=archived ? "" : '<button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button>';
       const actions=b.deleted_at
         ? '<button type="button" data-action="restore" data-id="'+esc(b.id)+'">Restore</button>'
-        : '<button type="button" data-edit="'+esc(b.id)+'">Edit</button><button type="button" data-action="'+(pub?"unpublish":"publish")+'" data-id="'+esc(b.id)+'">'+(pub?"Unpublish":"Publish")+'</button><button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button><button type="button" class="danger-action" data-action="delete" data-id="'+esc(b.id)+'">Delete</button>';
+        : '<button type="button" data-edit="'+esc(b.id)+'">Edit</button>'+publicationAction+archiveAction+'<button type="button" class="danger-action" data-action="delete" data-id="'+esc(b.id)+'">Delete</button>';
       return '<tr><td><strong>'+esc(b.title)+'</strong><small>'+esc(b.author_name)+'</small></td><td><span class="status-pill status-'+esc(b.review_status)+'">'+esc(label(b.review_status))+'</span></td><td><span class="status-pill status-'+esc(b.publication_status)+'">'+esc(label(b.publication_status))+'</span></td><td><div class="row-actions">'+actions+'</div></td></tr>';
     }).join("");
   };
@@ -124,7 +131,7 @@
   });
   const updateBook = async (book,patch) => {
     const {data,error}=await client.from("books").update(patch).eq("id",book.id)
-      .select("id,review_status,publication_status,deleted_at,cover_url").maybeSingle();
+      .select("id,review_status,publication_status,deleted_at,archived_at,cover_url").maybeSingle();
     if(error) throw error;
     if(!data) throw new Error("No book record was updated. Refresh the catalogue and confirm your administrator session is still active.");
     return data;
@@ -184,7 +191,8 @@
     try{
       if(type==="restore"){
         if(!await window.bbcConfirm('Restore "'+book.title+'" to the active catalogue records as an unpublished book?', { title: "Restore book", confirmLabel: "Restore book" }))return;
-        await updateBook(book,{deleted_at:null,publication_status:"unpublished"});
+        const restored=await updateBook(book,{deleted_at:null,publication_status:"unpublished",archived_at:null});
+        if(restored.deleted_at!==null || restored.publication_status!=="unpublished")throw new Error("The database did not confirm that the book was restored.");
       }else if(type==="publish"){
         if(book.review_status!=="approved"){
           await openEditor(book);say(formMessage,"Approve this book before publishing. The approval control is available in this editor.","error");return;
@@ -217,13 +225,20 @@
         if(updated.publication_status!=="published")throw new Error("The database did not confirm that this book was published.");
       }else if(type==="unpublish"){
         if(!await window.bbcConfirm('Unpublish "'+book.title+'"? It will no longer appear publicly.', { title: "Unpublish book", confirmLabel: "Unpublish" }))return;
-        await updateBook(book,{publication_status:"unpublished"});
+        const updated=await updateBook(book,{publication_status:"unpublished",archived_at:null});
+        if(updated.publication_status!=="unpublished")throw new Error("The database did not confirm that the book was unpublished.");
       }else if(type==="archive"){
         if(!await window.bbcConfirm('Archive "'+book.title+'"? It will no longer appear in public collections.', { title: "Archive book", confirmLabel: "Archive" }))return;
-        await updateBook(book,{publication_status:"archived",archived_at:new Date().toISOString()});
+        const updated=await updateBook(book,{publication_status:"archived",archived_at:new Date().toISOString()});
+        if(updated.publication_status!=="archived")throw new Error("The database did not confirm that the book was archived.");
+      }else if(type==="unarchive"){
+        if(!await window.bbcConfirm('Unarchive "'+book.title+'" and return it to the unpublished catalogue?', { title: "Unarchive book", confirmLabel: "Unarchive book" }))return;
+        const updated=await updateBook(book,{publication_status:"unpublished",archived_at:null});
+        if(updated.publication_status!=="unpublished" || updated.archived_at!==null)throw new Error("The database did not confirm that the book was unarchived.");
       }else if(type==="delete"){
         if(!await window.bbcConfirm('Move "'+book.title+'" to deleted records? This is a soft delete and can be recovered by an administrator.', { title: "Move book to deleted", confirmLabel: "Move to deleted", danger: true }))return;
-        await updateBook(book,{deleted_at:new Date().toISOString(),publication_status:"unpublished"});
+        const updated=await updateBook(book,{deleted_at:new Date().toISOString(),publication_status:"unpublished",archived_at:null});
+        if(!updated.deleted_at)throw new Error("The database did not confirm that the book was moved to deleted records.");
       }
       say(listMessage,"Book updated.","success"); await load();
     }catch(error){say(listMessage,error.message,"error");}
