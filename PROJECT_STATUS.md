@@ -136,3 +136,12 @@ The founder clarified that Past Features is the public archive of previously fea
 ## One-time email link diagnosis — 2026-11-30
 
 The founder confirmed that the initial author invitation email arrived. Read-only Supabase Auth logs for the later link tests show successful verification redirects followed by repeated `One-time token not found / Email link is invalid or has expired` responses, consistent with a one-time link being opened/consumed more than once. The logs also show a recovery request rejected with HTTP 429 because another email was requested within the 60-second security interval. The author portal now has a non-redirecting verification gate: the email link opens a page with an explicit Continue action and a copyable verification URL, reducing the chance that an email preview scanner consumes the token. The Supabase templates must be updated to use the documented fragment-based gate links.
+
+
+## Author onboarding function deployment — 2026-11-30
+
+Founder approved deployment for testing. Deployed and verified in Supabase project `bocofanmzeskcpodfamo`:
+- `submit-book` v14, ACTIVE, `verify_jwt=false`: optional account-creation consent is accepted; the invitation test-email allowlist logic remains in place.
+- `invite-author` v10, ACTIVE, `verify_jwt=true`: admin invitation retry uses a fresh one-time magic-link request, permits retrying a stuck pending state, and returns accurate request-accepted (not inbox-delivered) messaging.
+
+The live Edge Function list confirms both versions and JWT settings. The other functions were not changed. Global invitations remain disabled; the test-mode/test-email secrets are expected to remain configured as previously set, but their values were not read or changed. Frontend author-portal and submission-page changes remain on the Task 003 branch and require Firebase Hosting deployment before the full experience can be tested. Hosted Supabase Auth email templates still need to be updated from `docs/AUTHOR_EMAIL_TEMPLATES.md`.
