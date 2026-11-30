@@ -1,7 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 Deno.serve(async req => {
-  const headers={"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+  const origin=req.headers.get("origin");
+  const allowed=[Deno.env.get("SITE_URL")??"",Deno.env.get("ALLOWED_ORIGINS")??""].flatMap(v=>v.split(",")).map(v=>v.trim().replace(/\/$/,"")).filter(Boolean);
+  const headers:Record<string,string>={"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
+  if(origin && allowed.includes(origin)) headers["Access-Control-Allow-Origin"]=origin;
   if(req.method==="OPTIONS") return new Response("ok",{headers});
   if(req.method!=="POST") return new Response(JSON.stringify({error:"Method not allowed."}),{status:405,headers:{...headers,"Content-Type":"application/json"}});
   const url=Deno.env.get("SUPABASE_URL")??"", service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"", anon=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
