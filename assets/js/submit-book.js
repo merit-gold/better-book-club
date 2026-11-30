@@ -43,11 +43,7 @@
         successTitle.textContent="Your book has been submitted.";
         successCopy.textContent="Thank you. We have received your book for editorial consideration. A secure author account invitation has been requested for "+recipient+".";
         successNext.textContent="Check your inbox and spam or junk folder. Open “Accept your invitation”, create and confirm a password, then sign in with this same email address. You do not need an existing password.";
-      }else if(!requestedAccount && !result.account_active){
-        successTitle.textContent="Your book has been submitted.";
-        successCopy.textContent="Thank you. Your book is safely with the BBC editorial team. You chose not to create an author account at this time.";
-        successNext.textContent="If you would like to track your submission or receive author-dashboard updates later, contact the BBC team and ask us to create an author account for you. You do not need to submit your book again.";
-      }else if(result.account_active){
+      }else if(result.account_active){      }else if(result.account_active){
         successTitle.textContent="Your book has been submitted.";
         successCopy.textContent="Your submission has been received and is linked to your existing author account.";
         successNext.textContent="Sign in to your Better Book Club author dashboard to follow its progress.";
