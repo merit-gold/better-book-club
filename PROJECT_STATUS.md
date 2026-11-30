@@ -150,3 +150,12 @@ The live Edge Function list confirms both versions and JWT settings. The other f
 ## Author account consent requirement — 2026-11-30 (latest decision)
 
 The founder has changed the submission policy: the author-account invitation checkbox is **mandatory**. The public form now marks it required and explains that the free account is needed to follow a submission. The browser handler and Edge Function source both enforce the consent; the server records the consent timestamp for every accepted submission. The no-account submission path and its success message have been removed. If invitation delivery fails, the submission remains saved and the admin can retry the invitation. These frontend and Edge Function source changes are committed to Task 003; the updated Edge Function has not been deployed, and Firebase Hosting has not been deployed. The currently deployed submit-book function remains v14 until separately approved.
+
+
+## Author account settings — email change (2026-11-30)
+
+- Added an Account Settings section to the author dashboard with the current sign-in email and a request-new-email form.
+- Email changes use Supabase Auth `updateUser` with an explicit author-portal redirect. Supabase's secure email-change confirmation remains responsible for verifying the requested address (and, when Secure email change is enabled, both current and new inboxes).
+- Added a database migration that synchronizes `authors.email` only after the authenticated Supabase Auth email is actually changed. Historical `book_submissions.submitter_email` and `author_invitations.email` values are intentionally preserved as submission/invitation snapshots.
+- Added the fourth Supabase Auth email template, **Change Email Address**, to `docs/AUTHOR_EMAIL_TEMPLATES.md`. The hosted template still needs to be pasted into Supabase Dashboard manually.
+- Branch-only implementation. Migration has not been applied to the live database; Firebase Hosting has not been deployed. Test only with the approved allowlisted email after the migration and frontend are separately approved and deployed.
