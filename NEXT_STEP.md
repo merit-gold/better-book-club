@@ -17,13 +17,15 @@
 ## Immediate next actions
 
 1. Pull the latest Task 003 branch and run the Firebase Hosting Emulator locally.
-2. Browser-test the homepage and all five collection routes: verify the exact 5 Featured / 4 Worth Discovering homepage counts, five-card Explore previews, newest collection additions appearing first, and Load more behaviour.
-3. Test the shared admin confirmation dialog for keyboard focus, Escape cancellation, cancel/confirm outcomes, and destructive book/submission/post actions.
-4. Test the Discord profile link and confirm whether Discord privacy settings allow incoming DMs.
-5. Complete local browser tests for reader-interest and general-contact forms; verify records appear in the admin inboxes without creating unnecessary test data.
-6. Finish Part A anonymous/admin/author session and validation/failure-path checks when safe test identities are available. Keep invitations disabled.
-7. Complete desktop/mobile visual review of all public pages and admin, including responsive navigation, images, forms, focus states, and layout overflow.
-8. Reconcile any new audit findings in `PROJECT_EXECUTION_CHECKLIST.md`, then request founder review before any production deployment or merge.
+2. Review the restored collection hero images and verify that archived/deleted/unpublished books no longer appear in the homepage, Explore previews, standalone collections, or direct book-detail URLs.
+3. In the admin book editor, inspect any previously approved submission with a missing book cover. The new **Import original author-submitted cover** control is optional and performs a deliberate copy into the book's private review bucket; it does not publish the cover. For `Wura Ati Fadaka`, do not use it unless the founder wants that original submitted cover attached to the existing converted book. Cover rights status and a private evidence note must still be recorded before publication.
+4. Test the admin book lifecycle using a safe, founder-approved test record: approve, publish, unpublish, archive, soft-delete, restore, and verify public visibility after each action. Do not alter real catalogue records or submissions as test data.
+5. Test a future author submission approval and confirm its uploaded cover is copied into the book's private review bucket. Do not create a new live submission without the founder's approval.
+6. Test the shared admin confirmation dialog for keyboard focus, Escape cancellation, cancel/confirm outcomes, and destructive book/submission/post actions.
+7. Complete local browser tests for reader-interest and general-contact forms; verify records appear in the admin inboxes without creating unnecessary test data.
+8. Finish Part A anonymous/admin/author session and validation/failure-path checks when safe test identities are available. Keep invitations disabled.
+9. Complete desktop/mobile visual review of all public pages and admin, including responsive navigation, images, forms, focus states, and layout overflow.
+10. Reconcile any new audit findings in `PROJECT_EXECUTION_CHECKLIST.md`, then request founder review before any production deployment or merge.
 
 ## Deferred work and safety
 
