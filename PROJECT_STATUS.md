@@ -131,3 +131,8 @@ The founder clarified that Past Features is the public archive of previously fea
 - Changed resend handling to request a fresh one-time magic link for an existing invited user with automatic account creation disabled. Admin copy now describes this as a setup-link retry and avoids claiming inbox delivery from an accepted Auth API response.
 - Added `docs/AUTHOR_EMAIL_TEMPLATES.md` with invitation, magic-link retry, and password-reset copy, including a copy/paste link fallback.
 - Browser JavaScript syntax checks passed. The Supabase Edge Function changes are committed to the Task 003 branch but have NOT been deployed; live versions remain submit-book v13, invite-author v9, claim-author-account v5 until explicit deployment approval. Firebase Hosting has not been deployed. The founder must update hosted Supabase Auth email templates from the new document and run the end-to-end invitation/recovery tests.
+
+
+## One-time email link diagnosis — 2026-11-30
+
+The founder confirmed that the initial author invitation email arrived. Read-only Supabase Auth logs for the later link tests show successful verification redirects followed by repeated `One-time token not found / Email link is invalid or has expired` responses, consistent with a one-time link being opened/consumed more than once. The logs also show a recovery request rejected with HTTP 429 because another email was requested within the 60-second security interval. The author portal now has a non-redirecting verification gate: the email link opens a page with an explicit Continue action and a copyable verification URL, reducing the chance that an email preview scanner consumes the token. The Supabase templates must be updated to use the documented fragment-based gate links.
