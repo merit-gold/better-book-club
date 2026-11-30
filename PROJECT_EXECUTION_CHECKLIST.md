@@ -234,3 +234,15 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Added responsive styling and URL host/path validation in `assets/js/community-links.js`.
 - Discord invite should be created with **Expire After: Never** and **Max Uses: No limit**. Such a link does not have a scheduled expiry, but a server admin can still revoke it; if revoked, replace the configured URL.
 - Founder still needs to provide the actual Discord invite URL. No invite was invented or hard-coded.
+
+
+## Founder review and catalogue lifecycle diagnosis — 2026-11-30
+
+- Founder completed the consolidated visual review for public pages, author submission, reader/contact intake, admin layout, and privacy/Turnstile items. Treat those checked items as founder-reviewed, while preserving remaining session/privacy regression checks where explicitly listed.
+- Founder reports the admin catalogue lifecycle is not passing: publishing leaves a book unpublished after confirmation, and Archive does not change to an Unarchive action.
+- Live Supabase logs show repeated HTTP 403 responses from `publish-book-cover` for the founder's authenticated account.
+- Read-only database inspection confirms the founder's user ID is present in `public.admin_members` with role `owner`, but `service_role` currently lacks SELECT on `public.admin_members` and lacks SELECT/UPDATE on `public.books`. This explains why the Edge Function's service-role membership lookup returns 403 before cover promotion.
+- Added migration `20261130113000_grant_book_cover_publishing_privileges.sql` to grant only `SELECT` on `admin_members` and `SELECT, UPDATE` on `books` to the server-only `service_role`. It has been committed to the Task 003 branch but has NOT been applied to the live project.
+- Updated `assets/js/admin-books.js` so archived books show an explicit Unarchive action; unarchiving returns the book to unpublished state. Restore, unpublish, archive, unarchive, and delete now verify the returned database state before reporting success.
+- No live database grants, book records, submissions, covers, or storage objects were changed during this diagnosis. The migration must be explicitly approved and applied before publishing can be retested.
+- Browser regression checks remain pending after the permission fix is applied. Do not treat publishing/archive lifecycle as complete until tested end-to-end.
