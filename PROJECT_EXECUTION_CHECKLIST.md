@@ -308,3 +308,16 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Deploy Firebase Hosting frontend after explicit founder approval.
 - [ ] Run one allowlisted author invitation setup test, password reset test, and admin resend tests.
 - [ ] Keep global invitation enablement disabled until founder approves wider rollout.
+
+
+### Author account email-change settings — 2026-11-30
+
+- [x] Add current sign-in email and change-email request UI to the author dashboard.
+- [x] Use Supabase Auth `updateUser` and redirect back to the author portal for confirmation.
+- [x] Preserve secure email-change verification; do not let the browser directly edit `authors.email`.
+- [x] Add a protected Auth trigger migration to synchronize `authors.email` after the Auth email actually changes.
+- [x] Document the fourth **Change Email Address** Auth email template and fragment-based confirmation gate.
+- [ ] Founder adds the fourth hosted Supabase Auth email template.
+- [ ] Review and approve migration `20261130170000_sync_author_email_after_auth_change.sql`; apply only after explicit approval.
+- [ ] Pull the branch, test account settings layout, request flow, both confirmation steps (if required), new-email sign-in, and preservation of existing submissions using only the approved test inbox.
+- [ ] Keep invitations allowlisted; no Firebase deployment, merge, or global invitation enablement without separate approval.
