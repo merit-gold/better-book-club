@@ -80,6 +80,28 @@
 
 # Better Book Club — Changelog
 
+
+## 2026-11-30 — Admin-to-public catalogue and publishing fixes
+
+### Confirmed findings
+- Static catalogue JSON was being merged back into the public catalogue after its matching Supabase book was unpublished, archived, or soft-deleted. This resurrected records on public pages even though the database status and RLS rules were correct.
+- The standalone collection hero was styled with a gradient only and had no photographic background.
+- The submission approval RPC did not attach the author's private uploaded cover to the converted book. As a result, the admin publish flow had no cover path to send to `publish-book-cover`; the database publication guard also correctly required verified rights evidence and a public cover URL.
+
+### Changed on Task 003
+- Connected public pages now use the RLS-filtered live Supabase catalogue as their source of truth; static JSON is only a fallback when no Supabase client is available. Direct book-detail pages also fail closed for books that are not currently public.
+- Restored a photographic collection hero background.
+- Submission approval now copies an uploaded submission cover into the new book's private review bucket while retaining the original submission object.
+- Added a deliberate recovery control for existing converted books whose original submission cover was not attached.
+- Admin book updates now verify a returned row and provide clearer cover-publishing error messages.
+
+### Verification and boundaries
+- JavaScript syntax parsing passed for the updated public catalogue, admin book and submission scripts, and related collection/admin scripts.
+- Static checks confirmed the collection hero image URL, submission-cover transfer, recovery control, and live-catalogue authoritative behaviour.
+- Live database records, submissions, covers and storage objects were not modified. No Edge Function was redeployed, no Firebase Hosting deployment occurred, and no merge to `main` was performed.
+- Founder browser regression testing remains required, especially for the full book lifecycle and public visibility after each action.
+
+
 ## 2026-11-28 — Backend and Admin Workflow Requirements Approved
 
 ### Approved by founder
