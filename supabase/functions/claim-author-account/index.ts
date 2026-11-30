@@ -1,0 +1,25 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+Deno.serve(async req => {
+  const headers={"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+  if(req.method==="OPTIONS") return new Response("ok",{headers});
+  if(req.method!=="POST") return new Response(JSON.stringify({error:"Method not allowed."}),{status:405,headers:{...headers,"Content-Type":"application/json"}});
+  const url=Deno.env.get("SUPABASE_URL")??"", service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"", anon=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
+  const authHeader=req.headers.get("Authorization")??"";
+  if(!url||!service||!anon||!authHeader.startsWith("Bearer ")) return new Response(JSON.stringify({error:"Your invitation session is invalid. Open the latest invitation link again."}),{status:401,headers:{...headers,"Content-Type":"application/json"}});
+  const userClient=createClient(url,anon,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false}});
+  const {data:{user},error}=await userClient.auth.getUser();
+  if(error||!user?.email) return new Response(JSON.stringify({error:"Your invitation session has expired. Request a new invitation."}),{status:401,headers:{...headers,"Content-Type":"application/json"}});
+  const admin=createClient(url,service,{auth:{persistSession:false}});
+  const email=user.email.toLowerCase();
+  const {data:invitation,error:inviteError}=await admin.from("author_invitations").select("author_id,status,email").ilike("email",email).eq("status","sent").maybeSingle();
+  if(inviteError||!invitation) return new Response(JSON.stringify({error:"We couldn't match this invitation to an eligible author profile. Please contact BBC."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
+  const {data:author,error:authorError}=await admin.from("authors").select("id,auth_user_id,email").eq("id",invitation.author_id).maybeSingle();
+  if(authorError||!author||author.email?.toLowerCase()!==email) return new Response(JSON.stringify({error:"The author profile could not be verified."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
+  if(author.auth_user_id && author.auth_user_id!==user.id) return new Response(JSON.stringify({error:"This author profile is already linked to another account. Contact BBC for help."}),{status:409,headers:{...headers,"Content-Type":"application/json"}});
+  const {error:linkError}=await admin.from("authors").update({auth_user_id:user.id}).eq("id",author.id);
+  if(linkError) return new Response(JSON.stringify({error:"Your password was saved, but we couldn't finish activating your author profile. Contact BBC for help."}),{status:500,headers:{...headers,"Content-Type":"application/json"}});
+  const now=new Date().toISOString();
+  await admin.from("author_invitations").update({status:"accepted",auth_user_id:user.id,accepted_at:now,updated_at:now,last_error:null}).eq("author_id",author.id);
+  return new Response(JSON.stringify({success:true,message:"Your author account is active."}),{headers:{...headers,"Content-Type":"application/json"}});
+});
