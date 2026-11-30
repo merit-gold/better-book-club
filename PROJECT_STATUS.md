@@ -145,3 +145,8 @@ Founder approved deployment for testing. Deployed and verified in Supabase proje
 - `invite-author` v10, ACTIVE, `verify_jwt=true`: admin invitation retry uses a fresh one-time magic-link request, permits retrying a stuck pending state, and returns accurate request-accepted (not inbox-delivered) messaging.
 
 The live Edge Function list confirms both versions and JWT settings. The other functions were not changed. Global invitations remain disabled; the test-mode/test-email secrets are expected to remain configured as previously set, but their values were not read or changed. Frontend author-portal and submission-page changes remain on the Task 003 branch and require Firebase Hosting deployment before the full experience can be tested. Hosted Supabase Auth email templates still need to be updated from `docs/AUTHOR_EMAIL_TEMPLATES.md`.
+
+
+## Author account consent requirement — 2026-11-30 (latest decision)
+
+The founder has changed the submission policy: the author-account invitation checkbox is **mandatory**. The public form now marks it required and explains that the free account is needed to follow a submission. The browser handler and Edge Function source both enforce the consent; the server records the consent timestamp for every accepted submission. The no-account submission path and its success message have been removed. If invitation delivery fails, the submission remains saved and the admin can retry the invitation. These frontend and Edge Function source changes are committed to Task 003; the updated Edge Function has not been deployed, and Firebase Hosting has not been deployed. The currently deployed submit-book function remains v14 until separately approved.
