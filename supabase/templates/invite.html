@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><body style="margin:0;padding:32px 16px;background:#f7f4ef;color:#28231f;font-family:Arial,sans-serif;line-height:1.6">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #e8e0d6">
+    <tr><td style="padding:36px 32px">
+      <p style="margin:0 0 18px;color:#8b6b4d;font-size:12px;letter-spacing:2px;text-transform:uppercase">Better Book Club · Author invitation</p>
+      <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:30px;font-weight:normal;line-height:1.2">Your story has a place here.</h1>
+      <p>Hello {{ .Data.author_name }},</p>
+      <p>Better Book Club has received your book submission. You can create a free author account to follow its progress and receive updates from our editorial team.</p>
+      <p>To activate your account:</p>
+      <ol><li>Open the secure link below.</li><li>Your invited email address will already be filled in and cannot be changed.</li><li>Create a password and enter it again to confirm.</li><li>After your account is created, return to the sign-in page and sign in with this email and your new password.</li></ol>
+      <p style="margin:30px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 22px;background:#3d3028;color:#fff;text-decoration:none;font-weight:bold">Accept your invitation</a></p>
+      <p><strong>Having trouble opening the link?</strong> Right-click “Accept your invitation”, choose “Copy link address”, paste it into your browser's address bar, and press Enter. Please use the same email address this invitation was sent to.</p>
+      <p>If you did not submit a book or request an author account, you can ignore this email. Your submission will not be affected.</p>
+      <p style="margin-top:28px">Warm regards,<br><strong>The Better Book Club Team</strong></p>
+      <hr style="border:0;border-top:1px solid #eee;margin:28px 0">
+      <p style="font-size:12px;color:#777">This secure invitation was sent to {{ .Email }}. For help, contact the BBC team.</p>
+    </td></tr>
+  </table>
+</body></html>
