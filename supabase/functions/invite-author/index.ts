@@ -52,7 +52,7 @@ Deno.serve(async req => {
     const redirectTo=new URL("/pages/author-portal.html",redirectBase).toString();
     if(existing?.status==="accepted") return reply(req,{status:"accepted",message:"This author account is already active."},409);
     if(existing?.status==="pending" && body.resend!==true) return reply(req,{status:"pending",message:"An invitation request is already being processed. Use retry setup link if it has been stuck for several minutes."},409);
-    if(existing?.status==="sent") {
+    if(existing?.status==="sent" || (existing?.status==="pending" && body.resend===true)) {
       if(body.resend!==true) return reply(req,{status:"sent",message:"An invitation has already been sent. Use the resend action only if the author cannot find the original email."},409);
       const mailer=createClient(url,anon,{auth:{persistSession:false}});
       const {error:resendError}=await mailer.auth.signInWithOtp({
