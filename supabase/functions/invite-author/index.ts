@@ -43,6 +43,9 @@ Deno.serve(async req => {
     if(!consentedSubmission) return reply(req,{error:"This author has not opted in to an author account invitation. Their book submission remains valid, but BBC must not send an account invitation without their consent."},403);
     const email=String(author.email??"").trim().toLowerCase();
     if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(req,{error:"This author needs a valid email address before an invitation can be sent."},400);
+    const testEmail=(Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL")??"").trim().toLowerCase();
+    const testMode=Deno.env.get("AUTHOR_INVITATIONS_TEST_MODE")==="true" && !!testEmail && email===testEmail;
+    if(Deno.env.get("AUTHOR_INVITATIONS_ENABLED")!=="true" && !testMode) return reply(req,{error:"Author invitations are paused. Only the approved test email can receive invitations until delivery testing is complete."},503);
     if(author.auth_user_id) return reply(req,{status:"accepted",message:"This author already has an active linked account."},409);
     const {data:existing}=await admin.from("author_invitations").select("status,attempt_count").eq("author_id",authorId).maybeSingle();
     const redirectBase=origin && allowed.includes(origin) ? origin : site;
