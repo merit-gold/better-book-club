@@ -135,3 +135,13 @@ The three email templates are the actual messages Supabase Auth sends for:
 3. **Reset Password** — the password-recovery email.
 
 They are edited manually in the Supabase Dashboard under **Authentication → Email Templates**. For each template, open it, replace its subject and message body with the matching subject and HTML from `docs/AUTHOR_EMAIL_TEMPLATES.md`, then save. This is separate from updating website code: committing the document to GitHub does not change the live email messages. Keep the `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}` link format exactly as documented.
+
+
+## Next: test author Account Settings email change (2026-11-30)
+
+1. Review the new Account Settings section in `pages/author-portal.html` and `assets/js/author-portal.js`.
+2. Add the fourth **Change Email Address** template from `docs/AUTHOR_EMAIL_TEMPLATES.md` in Supabase Dashboard → Authentication → Email Templates. Preserve `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}`.
+3. Review and approve migration `20261130170000_sync_author_email_after_auth_change.sql` before applying it to Supabase. It syncs the linked author profile email only after Auth confirms the change.
+4. Pull the Task 003 branch and test the UI locally. Do not test the live email-change flow until the migration is applied and the Firebase frontend is explicitly approved and deployed.
+5. Use only the approved test inbox. Confirm both old/new inbox steps if Supabase Secure email change requires them, then verify sign-in with the new email and that all prior submissions remain visible.
+6. Keep global author invitations disabled. No merge to `main`, production deployment, or general invitation enablement without explicit founder approval.
