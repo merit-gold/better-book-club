@@ -2,19 +2,20 @@
   const client=window.bbcSupabase, root=document.getElementById("review-module");
   if(!root || !client)return;
   const $=id=>document.getElementById(id);
-  let submissions=[],authors=[],collections=[],activeUser=null,selectedSubmission=null,editingAuthor=null;
+  let submissions=[],authors=[],collections=[],invitations=[],activeUser=null,selectedSubmission=null,editingAuthor=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const say=(el,msg,kind="")=>{el.textContent=msg;el.className="status-message"+(kind?" "+kind:"");};
   const date=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—";
   const label=v=>String(v||"—").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
   const loadAll=async()=>{
-    const [s,a,c]=await Promise.all([
+    const [s,a,c,i]=await Promise.all([
       client.from("book_submissions").select("*").is("deleted_at",null).order("created_at",{ascending:false}),
       client.from("authors").select("*").order("display_name"),
-      client.from("collections").select("id,name,sort_order").eq("is_active",true).order("sort_order")
+      client.from("collections").select("id,name,sort_order").eq("is_active",true).order("sort_order"),
+      client.from("author_invitations").select("author_id,status,invited_at,last_error,attempt_count")
     ]);
-    if(s.error||a.error||c.error){say($("submissions-message"),(s.error||a.error||c.error).message,"error");return;}
-    submissions=s.data||[];authors=a.data||[];collections=c.data||[];
+    if(s.error||a.error||c.error||i.error){say($("submissions-message"),(s.error||a.error||c.error||i.error).message,"error");return;}
+    submissions=s.data||[];authors=a.data||[];collections=c.data||[];invitations=i.data||[];
     renderSubmissions();renderAuthors();
     $("submission-collections").innerHTML=collections.map(c=>'<label class="collection-option"><input type="checkbox" value="'+esc(c.id)+'"><span>'+esc(c.name)+'</span></label>').join("");
   };
@@ -30,7 +31,12 @@
   const renderAuthors=()=>{
     const q=$("author-search").value.trim().toLowerCase();
     const rows=authors.filter(a=>(a.display_name+" "+(a.email||"")).toLowerCase().includes(q));
-    $("authors-table-body").innerHTML=rows.length?rows.map(a=>'<tr><td><strong>'+esc(a.display_name)+'</strong></td><td>'+esc(a.email||"—")+'</td><td>'+(a.website_url?'<a href="'+esc(a.website_url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>':"—")+'</td><td><div class="row-actions"><button type="button" data-author-edit="'+esc(a.id)+'">Edit</button></div></td></tr>').join(""):'<tr><td colspan="4" class="empty-cell">No author records yet.</td></tr>';
+    $("authors-table-body").innerHTML=rows.length?rows.map(a=>{
+      const invite=invitations.find(x=>x.author_id===a.id);
+      const state=a.auth_user_id?"Account active":label(invite?.status||"not invited");
+      const inviteAction=a.auth_user_id?"":(a.email?'<button type="button" data-author-invite="'+esc(a.id)+'">'+(invite?.status==="sent"?"Invitation sent":invite?.status==="failed"?"Retry invitation":"Invite author")+'</button>':"");
+      return '<tr><td><strong>'+esc(a.display_name)+'</strong><small>'+esc(state)+'</small></td><td>'+esc(a.email||"—")+'</td><td>'+(a.website_url?'<a href="'+esc(a.website_url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>':"—")+'</td><td><div class="row-actions">'+inviteAction+'<button type="button" data-author-edit="'+esc(a.id)+'">Edit</button></div></td></tr>';
+    }).join(""):'<tr><td colspan="4" class="empty-cell">No author records yet.</td></tr>';
   };
   const openSubmission=s=>{
     selectedSubmission=s;
