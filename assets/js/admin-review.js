@@ -33,15 +33,17 @@
     const rows=authors.filter(a=>(a.display_name+" "+(a.email||"")).toLowerCase().includes(q));
     $("authors-table-body").innerHTML=rows.length?rows.map(a=>{
       const invite=invitations.find(x=>x.author_id===a.id);
-      const state=a.auth_user_id?"Account active":label(invite?.status||"not invited");
-      const inviteAction=a.auth_user_id?"":(a.email?'<button type="button" data-author-invite="'+esc(a.id)+'">'+(invite?.status==="sent"?"Invitation sent":invite?.status==="failed"?"Retry invitation":"Invite author")+'</button>':"");
+      const consented=submissions.some(s=>s.author_id===a.id&&!!s.account_creation_consent_at);
+      const state=a.auth_user_id?"Account active":label(invite?.status||(consented?"not invited":"consent not given"));
+      const inviteAction=a.auth_user_id?"":(a.email&&consented?'<button type="button" data-author-invite="'+esc(a.id)+'">'+(invite?.status==="sent"?"Invitation sent":invite?.status==="failed"?"Retry invitation":"Invite author")+'</button>':"");
       return '<tr><td><strong>'+esc(a.display_name)+'</strong><small>'+esc(state)+'</small></td><td>'+esc(a.email||"—")+'</td><td>'+(a.website_url?'<a href="'+esc(a.website_url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>':"—")+'</td><td><div class="row-actions">'+inviteAction+'<button type="button" data-author-edit="'+esc(a.id)+'">Edit</button></div></td></tr>';
     }).join(""):'<tr><td colspan="4" class="empty-cell">No author records yet.</td></tr>';
   };
   const openSubmission=s=>{
     selectedSubmission=s;
     $("submission-review-title").textContent=s.book_title+" — "+s.author_name;
-    $("invite-submission-author-button").hidden=!s.author_id||!!authors.find(a=>a.id===s.author_id)?.auth_user_id;
+    const authorOptedIn=submissions.some(item=>item.author_id===s.author_id&&!!item.account_creation_consent_at);
+    $("invite-submission-author-button").hidden=!s.author_id||!authorOptedIn||!!authors.find(a=>a.id===s.author_id)?.auth_user_id;
     $("invite-submission-author-button").textContent=(invitations.find(i=>i.author_id===s.author_id)?.status==="failed")?"Retry author invitation":"Invite author to dashboard";
     $("submission-summary").innerHTML='<p><strong>Submitted by:</strong> '+esc(s.submitter_name)+' · '+esc(s.submitter_email)+'</p><p><strong>Genre:</strong> '+esc(s.genre||"Not supplied")+'</p><p>'+esc(s.book_description||"No description supplied.")+'</p>'+(s.author_note?'<p><strong>Author note (private):</strong> '+esc(s.author_note)+'</p>':"")+(s.book_url?'<p><a href="'+esc(s.book_url)+'" target="_blank" rel="noopener noreferrer">Where readers find the book ↗</a></p>':"")+(s.author_website_url?'<p><a href="'+esc(s.author_website_url)+'" target="_blank" rel="noopener noreferrer">Author website / social ↗</a></p>':"")+(s.cover_storage_path?'<p id="submission-cover-preview">Preparing private cover preview…</p>':"")+'<p class="submission-consent">Author account: '+(s.author_id?"Linked":"Not linked")+'</p><p class="submission-consent">Account invitation: '+(s.account_invite_sent_at?"Sent":"Not recorded")+'</p>';
     if(s.cover_storage_path){client.storage.from("submission-covers").createSignedUrl(s.cover_storage_path,3600).then(({data,error})=>{const target=$("submission-cover-preview");if(!target)return;target.innerHTML=error?"Private cover preview unavailable.":'<a href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View submitted cover ↗</a>';});}
