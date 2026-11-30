@@ -1089,3 +1089,10 @@ em { font-weight: 400; }
 .submission-success-card h2{font:500 clamp(2rem,5vw,3.5rem)/1.1 var(--serif);margin:8px 0 18px;color:var(--ink)}
 .submission-success-card p:not(.eyebrow){max-width:640px;color:var(--muted);font-size:13px;line-height:1.9}
 .submission-success-card .book-detail-cta{margin-top:14px}
+
+.author-email-link-gate{max-width:650px;margin:50px auto;padding:clamp(24px,5vw,48px);border:1px solid #ded4c7;background:rgba(255,255,255,.58)}
+.author-email-link-gate h1{font-size:clamp(2.8rem,6vw,4.6rem);line-height:1.02;letter-spacing:-.06em}
+.author-email-link-gate h1 em{color:var(--wine)}
+.author-email-link-gate>p:not(.eyebrow){color:var(--muted);font-size:13px;line-height:1.9}
+.author-email-link-gate label{display:block;margin-top:22px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.author-email-link-gate textarea{width:100%;margin-top:8px;padding:12px;border:1px solid #d8cec1;background:#f5f0e9;color:var(--ink);font:11px/1.6 monospace;overflow-wrap:anywhere}
