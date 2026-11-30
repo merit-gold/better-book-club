@@ -49,7 +49,7 @@ Deno.serve(async req => {
     if(author.auth_user_id) return reply(req,{status:"accepted",message:"This author already has an active linked account."},409);
     const {data:existing}=await admin.from("author_invitations").select("status,attempt_count").eq("author_id",authorId).maybeSingle();
     const redirectBase=origin && allowed.includes(origin) ? origin : site;
-    const redirectTo=new URL("/pages/author-portal.html",redirectBase).toString();
+    const redirectTo=new URL("/pages/accept-invitation.html?auth_action=invite",redirectBase).toString();
     if(existing?.status==="accepted") return reply(req,{status:"accepted",message:"This author account is already active."},409);
     if(existing?.status==="pending" && body.resend!==true) return reply(req,{status:"pending",message:"An invitation request is already being processed. Use retry setup link if it has been stuck for several minutes."},409);
     if(existing?.status==="sent" || (existing?.status==="pending" && body.resend===true)) {
