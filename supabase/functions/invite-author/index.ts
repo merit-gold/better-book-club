@@ -45,8 +45,24 @@ Deno.serve(async req => {
     if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(req,{error:"This author needs a valid email address before an invitation can be sent."},400);
     if(author.auth_user_id) return reply(req,{status:"accepted",message:"This author already has an active linked account."},409);
     const {data:existing}=await admin.from("author_invitations").select("status,attempt_count").eq("author_id",authorId).maybeSingle();
-    if(existing?.status==="sent"||existing?.status==="accepted"||existing?.status==="pending") {
-      return reply(req,{status:existing.status,message:"An invitation is already recorded for this author. Avoid sending duplicates; check with the author first."},409);
+    if(existing?.status==="accepted") return reply(req,{status:"accepted",message:"This author account is already active."},409);
+    if(existing?.status==="pending") return reply(req,{status:"pending",message:"An invitation request is already being processed. Please wait before trying again."},409);
+    if(existing?.status==="sent") {
+      if(body.resend!==true) return reply(req,{status:"sent",message:"An invitation has already been sent. Use the resend action only if the author cannot find the original email."},409);
+      const mailer=createClient(url,anon,{auth:{persistSession:false}});
+      const redirectTo=new URL("/pages/author-portal.html",site).toString();
+      let {error:resendError}=await mailer.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});
+      if(resendError && /already confirmed|already verified/i.test(resendError.message)) {
+        const recovery=await mailer.auth.resetPasswordForEmail(email,{redirectTo});
+        resendError=recovery.error;
+      }
+      if(resendError) {
+        await admin.from("author_invitations").update({last_error:resendError.message,updated_at:new Date().toISOString(),attempt_count:(existing.attempt_count??0)+1}).eq("author_id",authorId);
+        return reply(req,{error:"We couldn't resend the account email. The author profile and original invitation remain recorded; check the email provider and try again later."},502);
+      }
+      const resentAt=new Date().toISOString();
+      await admin.from("author_invitations").update({last_error:null,updated_at:resentAt,invited_at:resentAt,attempt_count:(existing.attempt_count??0)+1}).eq("author_id",authorId);
+      return reply(req,{status:"sent",message:"A fresh account setup email has been sent to "+email+"."});
     }
     await admin.from("author_invitations").upsert({
       author_id:authorId,email,status:"pending",invited_by:user.id,
