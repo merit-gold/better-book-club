@@ -100,3 +100,8 @@ The founder has reviewed and checked the public design, author submission UI/cor
 - A least-privilege migration has been committed to the Task 003 branch: `20261130113000_grant_book_cover_publishing_privileges.sql`. It grants `SELECT` on `public.admin_members` and `SELECT, UPDATE` on `public.books` to `service_role` only. It has not yet been applied to the live Supabase project.
 - The admin UI now has explicit Archive/Unarchive state handling and verifies returned status values for lifecycle actions. Browser verification is still pending.
 - Do not mark publish, unpublish, archive, restore or delete lifecycle checks complete until the live migration is approved/applied and the browser regression test passes.
+
+
+## Catalogue archive semantics — 2026-11-30
+
+The founder clarified that Past Features is the public archive of previously featured books. The admin **Archive** action now keeps a book published, assigns it to the `past-features` collection, removes it from `featured`, and preserves other collection assignments. **Unpublish** remains the separate action that removes public visibility and clears the Past Features assignment. **Unarchive** removes the Past Features assignment and clears the archive marker while keeping the book published. The implementation is committed on the Task 003 branch; founder browser verification is the next gate.
