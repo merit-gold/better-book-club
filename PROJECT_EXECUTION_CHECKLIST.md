@@ -18,7 +18,8 @@ This checklist records the founder-approved remaining work. It is a living execu
 - [x] Restore a photographic collection hero background.
 - [x] Transfer an author-submitted cover from the private submission bucket into the book's private review bucket after a successful submission approval. The original submission file is retained.
 - [x] Add an admin recovery action for already-approved converted submissions whose original cover was not attached to the book record.
-- [x] Make book updates verify that a row was actually returned and improve surfaced cover-publishing errors.
+- [x] Make book updates verify that a row was actually returned; guide Publish clicks into the editor when approval, cover rights evidence, a cover, or a collection assignment is missing.
+- [x] Add an explicit Unpublished filter to the admin catalogue and automatically return a published book to unpublished / rights-unverified state when its cover is replaced.
 - [ ] Verify the public pages hide the currently archived and deleted catalogue records and retain only published/approved/non-deleted records.
 - [ ] Use the admin recovery action only when the founder chooses to attach the original submission cover to an existing converted book; do not alter the real submission automatically.
 - [ ] Complete browser tests for approval, cover transfer, rights evidence, publication, unpublication, archiving, deletion, restoration, and collection visibility.
