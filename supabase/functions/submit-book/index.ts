@@ -168,10 +168,17 @@ Deno.serve(async (req) => {
         auth: { persistSession: false },
       });
       const { data: { user }, error } = await userClient.auth.getUser();
-      if (error || !user?.email || user.email.toLowerCase() !== email || !user.email_confirmed_at) {
-        return json(req, { error: "Please sign in with the verified email address you are submitting from." }, 401);
+
+      // The public submission form can be opened while another author account is
+      // still signed in in this browser. A session for a different email must not
+      // block a new author submission: ignore it and use the guest invitation flow.
+      // Only attach an account when the verified session email matches the form.
+      if (!error && user?.email && user.email.toLowerCase() === email) {
+        if (!user.email_confirmed_at) {
+          return json(req, { error: "Please verify this email address before submitting from your author account." }, 401);
+        }
+        authUserId = user.id;
       }
-      authUserId = user.id;
     }
 
     const { data: matches, error: lookupError } = await admin
