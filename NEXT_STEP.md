@@ -80,3 +80,10 @@ The founder has checked the public-facing design, core author submission experie
 5. Test failure handling and admin retry using a failed test invitation; do not use a real author's email without explicit approval.
 6. Verify an admin-only account can sign in on the author portal but is denied the author dashboard unless explicitly linked to an author profile.
 7. After the controlled test passes, obtain founder approval before enabling invitations for public submissions.
+
+### Controlled invitation test setup
+
+- In Supabase Edge Function Secrets, set `AUTHOR_INVITATIONS_TEST_MODE=true` and `AUTHOR_INVITATION_TEST_EMAIL` to one personal test inbox. Do not set `AUTHOR_INVITATIONS_ENABLED=true` yet.
+- In Supabase Authentication → URL Configuration, allow the exact author portal redirect for the environment being tested (local emulator: `http://127.0.0.1:5000/pages/author-portal.html`; Firebase Hosting: `https://better-book-club.web.app/pages/author-portal.html`, if that is the actual hosting hostname).
+- Submit one clearly labelled test book with the invitation checkbox checked and the allowlisted test email. Then test the email link, password setup, account claim and dashboard access. A second test with the checkbox unchecked should save without sending an email.
+- Only after successful delivery and founder approval should the global invitation flag be enabled.
