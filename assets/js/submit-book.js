@@ -32,14 +32,10 @@
       form.reset();captchaToken="";
       if(window.turnstile)window.turnstile.reset();
       form.hidden=true;successCard.hidden=false;
-      if(requestedAccount && result.invitation_sent){
+      if(result.invitation_sent){
         successTitle.textContent="Your book has been submitted.";
         successCopy.textContent="Thank you. We have received your book for editorial consideration. A secure author account setup email has been requested for "+recipient+".";
         successNext.textContent="Please check your inbox and spam or junk folder. Open the invitation and create a password using this same email address. You do not need an existing password or account.";
-      }else if(!requestedAccount){
-        successTitle.textContent="Your book has been submitted.";
-        successCopy.textContent="Thank you. Your book submission has been received and will be reviewed by the Better Book Club team. You did not request an author account, so no setup email will be sent.";
-        successNext.textContent="If you later want to track your submission from a private author dashboard, contact the BBC team and ask us to help create an author account. Please do not submit the same book again.";
       }else{
         successTitle.textContent="Your book is safe with us.";
         successCopy.textContent="Your submission has been received, but the author setup email could not be confirmed as sent.";
