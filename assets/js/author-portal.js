@@ -7,17 +7,34 @@
   const date=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";
   const statusLabel=v=>({pending_review:"Submitted",in_review:"Under review",approved:"Approved",rejected:"Not accepted",withdrawn:"Withdrawn",published:"Published",unpublished:"Unpublished",archived:"Archived"}[v]||String(v||"").replace(/_/g," "));
   let user=null,author=null;
+  const inviteFlow= new URLSearchParams(location.search).get("type")==="invite" || location.hash.includes("type=invite");
   const showDashboard=()=>{auth.hidden=true;$("portal-dashboard").hidden=false;loadDashboard();};
+  const enterAuthorPortal=async(candidate)=>{
+    user=candidate;
+    const {data:profile,error}=await client.from("authors").select("id").eq("auth_user_id",candidate.id).maybeSingle();
+    if(error||!profile){
+      $("portal-dashboard").hidden=true;auth.hidden=false;
+      $("portal-login-form").hidden=false;$("portal-password-form").hidden=true;
+      say($("portal-auth-message"),"This signed-in account is not linked to an eligible BBC author profile. Admin access alone does not grant author-dashboard access. If you are an author, ask BBC to send an invitation to the email on your submission.", "error");
+      return false;
+    }
+    showDashboard();return true;
+  };
   const boot=async()=>{
-    const {data:{session}}=await client.auth.getSession();
-    if(session?.user){user=session.user;showDashboard();}
-    else{$("portal-login-form").hidden=false;}
+    if(inviteFlow){
+      $("portal-login-form").hidden=true;$("portal-password-form").hidden=false;
+      $("portal-auth-message").textContent="Create a password to activate your BBC author account.";
+    }
+    const {data:{session},error}=await client.auth.getSession();
+    if(error)say($("portal-auth-message"),"We couldn't verify your invitation session. Open the latest email link again.","error");
+    if(session?.user){user=session.user;if(!inviteFlow)await enterAuthorPortal(session.user);}
+    else if(!inviteFlow){$("portal-login-form").hidden=false;}
     client.auth.onAuthStateChange((event,sessionNow)=>{
-      if(sessionNow?.user){user=sessionNow.user;showDashboard();}
-      else if(event==="SIGNED_OUT"){$("portal-dashboard").hidden=true;auth.hidden=false;}
+      if(event==="SIGNED_OUT"){$("portal-dashboard").hidden=true;auth.hidden=false;}
+      else if(sessionNow?.user && !inviteFlow && ["SIGNED_IN","TOKEN_REFRESHED"].includes(event)){
+        queueMicrotask(()=>enterAuthorPortal(sessionNow.user));
+      }
     });
-    const type=new URLSearchParams(location.search).get("type");
-    if(type==="invite"||location.hash.includes("access_token")){$("portal-login-form").hidden=true;$("portal-password-form").hidden=false;}
   };
   $("portal-login-form").addEventListener("submit",async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;
@@ -30,7 +47,11 @@
     if(password.length<10)return say($("portal-auth-message"),"Use at least 10 characters for your password.","error");
     const {data,error}=await client.auth.updateUser({password});
     if(error)return say($("portal-auth-message"),error.message,"error");
-    user=data.user;say($("portal-auth-message"),"Your author account is active. Welcome to BBC.","success");showDashboard();
+    user=data.user;
+    const {error:claimError}=await client.functions.invoke("claim-author-account",{body:{}});
+    if(claimError)return say($("portal-auth-message"),claimError.message||"Your password was saved, but we couldn't activate your author profile. Please contact BBC.","error");
+    say($("portal-auth-message"),"Your author account is active. Welcome to BBC.","success");
+    await enterAuthorPortal(data.user);
   });
   $("portal-reset").addEventListener("click",async()=>{
     const email=$("portal-email").value.trim();if(!email)return say($("portal-auth-message"),"Enter your email address first.","error");
