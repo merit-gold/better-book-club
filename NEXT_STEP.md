@@ -145,3 +145,14 @@ They are edited manually in the Supabase Dashboard under **Authentication → Em
 4. Pull the Task 003 branch and test the UI locally. Do not test the live email-change flow until the migration is applied and the Firebase frontend is explicitly approved and deployed.
 5. Use only the approved test inbox. Confirm both old/new inbox steps if Supabase Secure email change requires them, then verify sign-in with the new email and that all prior submissions remain visible.
 6. Keep global author invitations disabled. No merge to `main`, production deployment, or general invitation enablement without explicit founder approval.
+
+
+### Account Settings migration — live database complete (2026-11-30)
+
+- [x] Founder approved the migration.
+- [x] Applied `sync_author_email_after_auth_change` to the live Supabase project.
+- [x] Verified the Auth email-update trigger and author self-update guard.
+- [x] Ran a rollback-only integration test confirming Auth email changes synchronize to the linked author profile; confirmed no test Auth user remained.
+- [ ] Pull the latest Task 003 branch and test the Account Settings UI locally.
+- [ ] After separate explicit approval, deploy the Firebase frontend and test the real email confirmation flow using only the approved test inbox.
+- [ ] Keep public invitations disabled until the separate end-to-end invitation tests pass and founder approves opening them.
