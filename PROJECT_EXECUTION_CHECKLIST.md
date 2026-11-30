@@ -297,3 +297,14 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Update hosted Invite User, Magic Link and Reset Password templates to use `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}`.
 - [ ] Test with one fresh invite and one reset link; click Continue once and confirm the intended password form appears.
 - [ ] Wait at least 60 seconds between Auth email requests during tests.
+
+
+### Author onboarding Edge Function deployment — 2026-11-30
+
+- [x] Deploy `submit-book` v14 with optional account consent and test-email gate.
+- [x] Deploy `invite-author` v10 with fresh magic-link retry and pending-state retry.
+- [x] Verify both functions are ACTIVE and retain existing JWT verification settings.
+- [ ] Update hosted Supabase Auth Invite User, Magic Link, and Reset Password templates.
+- [ ] Deploy Firebase Hosting frontend after explicit founder approval.
+- [ ] Run one allowlisted author invitation setup test, password reset test, and admin resend tests.
+- [ ] Keep global invitation enablement disabled until founder approves wider rollout.
