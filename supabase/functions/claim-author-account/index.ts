@@ -12,7 +12,7 @@ Deno.serve(async req => {
   if(error||!user?.email) return new Response(JSON.stringify({error:"Your invitation session has expired. Request a new invitation."}),{status:401,headers:{...headers,"Content-Type":"application/json"}});
   const admin=createClient(url,service,{auth:{persistSession:false}});
   const email=user.email.toLowerCase();
-  const {data:invitation,error:inviteError}=await admin.from("author_invitations").select("author_id,status,email").ilike("email",email).eq("status","sent").maybeSingle();
+  const {data:invitation,error:inviteError}=await admin.from("author_invitations").select("author_id,status,email,auth_user_id").ilike("email",email).eq("status","sent").maybeSingle();
   if(inviteError||!invitation) return new Response(JSON.stringify({error:"We couldn't match this invitation to an eligible author profile. Please contact BBC."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
   if(invitation.auth_user_id && invitation.auth_user_id!==user.id) return new Response(JSON.stringify({error:"This invitation belongs to a different account. Open the invitation using the email address it was sent to."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});\n  const {data:author,error:authorError}=await admin.from("authors").select("id,auth_user_id,email").eq("id",invitation.author_id).maybeSingle();
   if(authorError||!author||author.email?.toLowerCase()!==email) return new Response(JSON.stringify({error:"The author profile could not be verified."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
