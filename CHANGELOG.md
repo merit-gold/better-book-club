@@ -656,3 +656,10 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Replaced the unsupported signup-resend approach with a one-time magic-link request for an existing invited account; updated admin labels and honest delivery messaging.
 - Added `docs/AUTHOR_EMAIL_TEMPLATES.md` for the hosted Supabase Invite, Magic Link, and Recovery email templates.
 - Browser JavaScript syntax checks passed. Edge Function changes are branch-only and not deployed; Firebase Hosting and main remain untouched.
+
+
+## 2026-11-30 — Protect one-time auth links
+
+- Reviewed Supabase Auth logs after invitation/recovery tests. Repeated `One-time token not found` responses indicate one-time verification links are being consumed before the intended page flow completes; a password recovery request also hit the 60-second email rate limit (HTTP 429).
+- Added a non-redirecting secure link gate on the author portal. It displays a Continue button and copyable verification URL, so email scanners can preview the page without automatically consuming the token.
+- Updated the email-template guide to use fragment-based `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}` links. Hosted Supabase templates still require a manual dashboard update.
