@@ -18,7 +18,7 @@
   </div></nav></header>
   <main id="main" class="author-form-shell"><div class="container">
     <a class="book-detail-back" href="authors.html">← For authors</a>
-    <div class="author-form-heading"><p class="eyebrow">Introduce your book</p><h1>A simple beginning<br><em>for your story.</em></h1><p>Tell us about the book. If you choose to create an author account, you can follow its progress from your private dashboard.</p></div>
+    <div class="author-form-heading"><p class="eyebrow">Introduce your book</p><h1>A simple beginning<br><em>for your story.</em></h1><p>Tell us about the book. A free author account is required so you can follow your submission from your private dashboard.</p></div>
     <form id="book-submission-form" class="author-submission-form">
       <div class="author-form-grid">
         <div><label for="submission-author">Author name or pen name *</label><input id="submission-author" name="author_name" required maxlength="200" autocomplete="name"></div>
@@ -31,12 +31,12 @@
         <div class="wide"><label for="submission-author-link">Author website or social link <span>Optional</span></label><input id="submission-author-link" name="author_website_url" type="url" placeholder="https://…"></div>
         <div class="wide"><label for="submission-note">A note for BBC <span>Optional · private to our team</span></label><textarea id="submission-note" name="author_note" rows="3" maxlength="2000" placeholder="Anything else you'd like us to know?"></textarea></div>
       </div>
-      <div class="author-account-consent"><label><input type="checkbox" name="account_consent" value="yes"><span>I would like a free BBC author account so I can follow this submission from a private dashboard. If I leave this unchecked, my book submission will still be received normally. If I change my mind later, I can contact the BBC team to request an author account.</span></label></div>
+      <div class="author-account-consent"><label><input type="checkbox" name="account_consent" value="yes" required><span>I agree to receive a free BBC author account invitation at the email address provided, so I can follow this submission from a private dashboard. I understand that BBC will use this email to send my secure account setup link.</span></label></div>
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYc-2nVXNF8PwS-" data-callback="bbcTurnstileVerified" data-expired-callback="bbcTurnstileExpired" data-error-callback="bbcTurnstileExpired"></div>
       <input type="text" name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="author-honeypot">
       <button class="book-detail-cta" type="submit" id="submission-submit">Send book for consideration <span aria-hidden="true">→</span></button>
       <p id="submission-message" class="author-form-message" role="status" aria-live="polite"></p>
-      <p class="author-form-footnote">Submitting a book is free and does not guarantee acceptance or publication. If you request an author account, BBC will email you a secure setup invitation. Use the same email address on the invitation to create your password. This is optional and does not affect editorial review. We do not accept full manuscripts through this form. Your cover will remain private during review; please only submit artwork you own or are authorised to share.</p>
+      <p class="author-form-footnote">Submitting a book is free and does not guarantee acceptance or publication. A free author account is required for book submissions. BBC will email you a secure setup invitation; use the same email address to create your password. If the invitation email does not arrive, contact BBC so an administrator can retry it. We do not accept full manuscripts through this form. Your cover will remain private during review; please only submit artwork you own or are authorised to share.</p>
     </form>
     <section id="submission-success-card" class="submission-success-card" role="status" aria-live="polite" hidden>
       <p class="eyebrow">Submission received</p><h2 id="submission-success-title">Your book is with us.</h2>
