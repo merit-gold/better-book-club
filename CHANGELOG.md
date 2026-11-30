@@ -631,3 +631,12 @@ Use this format:
 ## 2026-11-30 — Archive means Past Features
 
 Separated the catalogue lifecycle actions. Archive now keeps books publicly published, moves them into the Past Features collection, removes them from the active Featured collection, and preserves other collection assignments. Unpublish remains the action that removes a book from all public visibility. Unarchive removes the Past Features assignment while keeping the book published. Updated admin filters and visibility labels to use the archive timestamp.
+
+
+## 2026-11-30 — Author invitation workflow
+
+- Changed the author-account checkbox from mandatory to optional; book submissions no longer depend on account creation consent.
+- Added private invitation tracking with status, timestamps, attempts, and failure reason.
+- Added server-side admin invitation and invitation-claim Edge Functions.
+- Author portal now verifies a linked author profile before showing dashboard content; an admin session alone is insufficient.
+- Automatic and manual invitations remain disabled pending controlled email-delivery testing.
