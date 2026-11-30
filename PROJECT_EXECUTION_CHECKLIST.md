@@ -268,3 +268,22 @@ Goal: accept free book submissions securely, store them privately for editorial 
 
 - [x] Add allowlisted test-only invitation mode; keep global invitations disabled.
 - [ ] Configure one personal test inbox in Edge Function Secrets and verify the Auth redirect allowlist.
+
+
+## Author onboarding and recovery corrections — 2026-11-30
+
+- [x] Separate invite acceptance from password recovery in the author portal.
+- [x] Capture Auth action type before Supabase client URL-fragment handling.
+- [x] Prefill and lock invited email; prefill author name when supplied by invitation metadata.
+- [x] Require password confirmation for invitation setup and password reset.
+- [x] After account creation, claim author profile and return to sign-in.
+- [x] After password reset, return to sign-in without running invitation claim.
+- [x] Show consent-aware submission success card with no-resubmission guidance.
+- [x] Make account-creation consent optional in the branch's submission Edge Function.
+- [x] Replace existing-invite resend implementation with a one-time magic-link setup request and honest admin status copy.
+- [x] Document hosted Supabase email templates and copy-link fallback in `docs/AUTHOR_EMAIL_TEMPLATES.md`.
+- [ ] Update hosted Supabase Auth Invite, Magic Link, and Recovery email templates.
+- [ ] Approve and deploy updated `submit-book` and `invite-author` Edge Functions.
+- [ ] Test invitation setup, email prefill, password confirmation, claim, sign-in, forgot-password, and reset-password flows.
+- [ ] Test both admin resend entry points and verify inbox/spam delivery; inspect Auth logs if absent.
+- [ ] Keep global invitations disabled until founder approval; do not deploy Firebase or merge main without approval.
