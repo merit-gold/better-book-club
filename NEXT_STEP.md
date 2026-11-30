@@ -119,3 +119,19 @@ The admin resend path now uses a one-time magic link for an already invited acco
 - The frontend flow (secure email-link gate, invite password creation, recovery form, and submission success card) is branch-only. To test it end to end, pull the Task 003 branch and deploy Firebase Hosting only after separate founder approval.
 - Update hosted Supabase Auth Invite User, Magic Link, and Reset Password templates using `docs/AUTHOR_EMAIL_TEMPLATES.md` before sending fresh test links.
 - Then perform one controlled test submission to the allowlisted test email, verify invite acceptance and password confirmation, test reset-password, and retry from both admin entry points. Do not create repeated submissions or send repeated Auth emails; wait at least 60 seconds between requests.
+
+
+## Latest founder decision — mandatory author account consent (2026-11-30)
+
+The author-account checkbox is now compulsory. The submission form, browser handler, and Edge Function source require explicit consent. Every accepted submission records the consent timestamp and enters the invitation workflow; if the email request fails, the book submission remains saved and an administrator can retry or reinvite the author. The old unchecked/no-account path is removed.
+
+**Current deployment boundary:** the changes are committed on `task-003/immersive-homepage-redesign` only. The updated `submit-book` Edge Function is not deployed yet (hosted version remains v14), and the Firebase frontend is not deployed. Do not test the new mandatory-consent flow against the hosted site until both deployment steps are separately approved and completed.
+
+### What the Supabase email-template step means
+
+The three email templates are the actual messages Supabase Auth sends for:
+1. **Invite User** — the first author-account invitation.
+2. **Magic Link** — the fresh one-time link sent when an admin retries an invitation.
+3. **Reset Password** — the password-recovery email.
+
+They are edited manually in the Supabase Dashboard under **Authentication → Email Templates**. For each template, open it, replace its subject and message body with the matching subject and HTML from `docs/AUTHOR_EMAIL_TEMPLATES.md`, then save. This is separate from updating website code: committing the document to GitHub does not change the live email messages. Keep the `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}` link format exactly as documented.
