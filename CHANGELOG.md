@@ -616,3 +616,13 @@ Use this format:
 
 
 - Redesigned the admin sign-in and workspace layout: replaced the fixed two-column left-content/right-image split with a compact full-width photographic masthead, centered sign-in panel, and wide responsive admin workspace. The image remains as a restrained secondary visual rather than occupying half the page. Existing admin sections and scripts are preserved; browser visual review remains pending.
+
+
+## 2026-11-30 — Founder review and catalogue lifecycle fix
+
+- Founder completed the consolidated review of public design, author submission UI/core flow, reader/contact forms, admin layout, production Turnstile hostname and privacy wording.
+- Investigated the reported publish failure using live Supabase logs and read-only database inspection. `publish-book-cover` returned HTTP 403 even though the founder's authenticated user was present in `admin_members` as owner.
+- Root cause: the live `service_role` lacked SELECT on `public.admin_members` and SELECT/UPDATE on `public.books`, preventing the Edge Function from verifying admin membership and promoting the cover.
+- Added `supabase/migrations/20261130113000_grant_book_cover_publishing_privileges.sql` with least-privilege grants to the server-only `service_role`. Migration committed to Task 003 branch but not applied to live Supabase; explicit approval is required before applying.
+- Updated admin book actions so archived books show Unarchive; unarchive returns them to unpublished. Restore, unpublish, archive, unarchive and delete verify the returned database state before displaying success.
+- No live database grants, records, submissions, covers, or storage objects were changed. Browser lifecycle regression remains pending after migration approval/application.
