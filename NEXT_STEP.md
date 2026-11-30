@@ -69,3 +69,14 @@ The founder has checked the public-facing design, core author submission experie
 - Unarchive removes the `past-features` assignment and clears `archived_at`, leaving the book published. Admin can assign it to an active collection afterward.
 - The admin status/filter now uses `archived_at` and labels archived books `Archived · Public`.
 - Next: founder tests Archive → confirms the book appears in Past Features and no longer in Featured; then Unarchive and Unpublish separately. Once confirmed, proceed to author invitation + author dashboard implementation, starting with a verified email sender and keeping invitation sends disabled until explicitly approved.
+
+
+## Author invitation workflow — 2026-11-30
+
+1. Finish static review and deploy the new `invite-author` and `claim-author-account` Edge Functions; update `submit-book` to the optional-consent / tracked-invitation implementation.
+2. Keep `AUTHOR_INVITATIONS_ENABLED` disabled until a controlled test is approved and delivered successfully.
+3. Run a founder-controlled test using a personal test email: submit with the invitation checkbox checked, verify the email link, set a password, confirm account claim, and verify only the linked author can see the dashboard.
+4. Repeat submission with the checkbox unchecked and verify the submission saves without creating/sending an invitation.
+5. Test failure handling and admin retry using a failed test invitation; do not use a real author's email without explicit approval.
+6. Verify an admin-only account can sign in on the author portal but is denied the author dashboard unless explicitly linked to an author profile.
+7. After the controlled test passes, obtain founder approval before enabling invitations for public submissions.
