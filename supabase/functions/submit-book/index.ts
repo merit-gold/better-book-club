@@ -126,6 +126,9 @@ Deno.serve(async (req) => {
     if (honeypot) {
       return json(req, { message: "Thank you. Your submission has been received." });
     }
+    if (!accountConsent) {
+      return json(req, { error: "Please confirm that you agree to receive a free BBC author account invitation before submitting your book." }, 400);
+    }
     if (!authorName || !email || !title || !synopsis || !genre || !bookUrl) {
       return json(req, { error: "Please complete all required fields before submitting your book." }, 400);
     }
@@ -260,22 +263,13 @@ Deno.serve(async (req) => {
       cover_storage_path: coverPath,
       consent_to_contact: false,
       author_note: note || null,
-      account_creation_consent_at: accountConsent ? new Date().toISOString() : null,
+      account_creation_consent_at: new Date().toISOString(),
     }).select("id").single();
 
     if (submissionError || !submission) {
       throw new Error("We couldn't save your submission. Please try again.");
     }
     submissionSaved = true;
-
-    if (!accountConsent && !authUserId) {
-      return json(req, {
-        message: "Your book has been submitted successfully. No author account was created, as requested. If you would like to track your submission later, contact the BBC team and ask us to help create an author account.",
-        submission_id: submission.id,
-        account_requested: false,
-        invitation_sent: false,
-      });
-    }
 
     const invitationTestEmail = (Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL") ?? "").trim().toLowerCase();
     const invitationTestMode =
