@@ -272,35 +272,101 @@ Deno.serve(async (req) => {
     submissionSaved = true;
 
 
-    const { data: priorInvite } = !authUserId
-      ? await admin.from("author_invitations").select("status,attempt_count").eq("author_id", authorId).maybeSingle()
-      : { data: null };
+    const invitationTestEmail = (Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL") ?? "").trim().toLowerCase();
+    const invitationTestMode =
+      Deno.env.get("AUTHOR_INVITATIONS_TEST_MODE") === "true" &&
+      !!invitationTestEmail &&
+      email === invitationTestEmail;
 
-    if (!authUserId && priorInvite?.status === "sent") {
+    // Invitations remain locked to the single configured test recipient.
+    // AUTHOR_INVITATIONS_ENABLED is intentionally not allowed to bypass this gate.
+    if (!authUserId && !invitationTestMode) {
       return json(req, {
-        message: "Your book has been received. A secure author invitation has already been sent to this email; please check your inbox before requesting another.",
+        message: "Your book has been received and is pending review. Author account invitations are currently restricted to the approved test email; no invitation was sent for this address.",
         submission_id: submission.id,
-        invitation_sent: true,
+        invitation_sent: false,
       });
     }
 
-    const invitationTestEmail=(Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL")??"").trim().toLowerCase();
-    const invitationTestMode=Deno.env.get("AUTHOR_INVITATIONS_TEST_MODE")==="true" && !!invitationTestEmail && email===invitationTestEmail;
-    const invitationsEnabled=Deno.env.get("AUTHOR_INVITATIONS_ENABLED")==="true" || invitationTestMode;
+    const { data: priorInvite } = !authUserId
+      ? await admin.from("author_invitations").select("status,attempt_count,updated_at").eq("author_id", authorId).maybeSingle()
+      : { data: null };
 
-    if (!authUserId && !invitationsEnabled) {
-      if (!priorInvite || priorInvite.status === "not_sent") {
-        await admin.from("author_invitations").upsert({
-          author_id: authorId, email, status: "not_sent", last_error: null,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "author_id" });
+    // A previous "sent" state means Supabase accepted a request, not that the
+    // message reached the inbox. For a later test submission, issue a fresh
+    // sign-in email for the already-created invited user, with a short cooldown.
+    if (!authUserId && priorInvite?.status === "sent") {
+      const lastRequestAt = priorInvite.updated_at ? Date.parse(priorInvite.updated_at) : 0;
+      if (lastRequestAt && Date.now() - lastRequestAt < 5 * 60 * 1000) {
+        return json(req, {
+          message: "A secure author email request was already accepted recently. Please allow a few minutes before requesting another; this does not confirm inbox delivery.",
+          submission_id: submission.id,
+          invitation_sent: false,
+        });
       }
+
+      const publishableKeys = (() => {
+        try {
+          return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+        } catch {
+          return {};
+        }
+      })();
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ??
+        Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
+        publishableKeys.default ??
+        "";
+      if (!anonKey) {
+        const detail = "Missing Supabase publishable/anon key for author email retry.";
+        await admin.from("author_invitations").update({
+          last_error: detail,
+          attempt_count: (priorInvite.attempt_count ?? 0) + 1,
+          updated_at: new Date().toISOString(),
+        }).eq("author_id", authorId);
+        return json(req, {
+          message: "Your book is safe, but BBC could not request a fresh author email because the email service is not fully configured.",
+          submission_id: submission.id,
+          invitation_sent: false,
+        }, 503);
+      }
+
+      const mailer = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } });
+      const { error: resendError } = await mailer.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: siteUrl + "/pages/author-portal.html",
+          shouldCreateUser: false,
+        },
+      });
+      if (resendError) {
+        await admin.from("author_invitations").update({
+          last_error: resendError.message,
+          attempt_count: (priorInvite.attempt_count ?? 0) + 1,
+          updated_at: new Date().toISOString(),
+        }).eq("author_id", authorId);
+        console.error("submit-book author email retry:", resendError);
+        return json(req, {
+          message: "Your book is safe, but Supabase could not issue a fresh author email. BBC can retry from the admin portal after checking Auth email settings.",
+          submission_id: submission.id,
+          invitation_sent: false,
+        }, 502);
+      }
+
+      const resentAt = new Date().toISOString();
+      await admin.from("author_invitations").update({
+        status: "sent",
+        last_error: null,
+        attempt_count: (priorInvite.attempt_count ?? 0) + 1,
+        invited_at: resentAt,
+        updated_at: resentAt,
+      }).eq("author_id", authorId);
+      await admin.from("book_submissions").update({
+        account_invite_sent_at: resentAt,
+      }).eq("id", submission.id);
       return json(req, {
-        message: priorInvite?.status === "failed"
-          ? "Your book has been received and is pending review. Your author invitation could not be sent yet; BBC can retry it from the admin portal."
-          : "Your book has been received and is pending review. Your author account request has been recorded; BBC will email your secure invitation when invitations are enabled.",
+        message: "A fresh secure author email request was accepted for the approved test address. Please check inbox and spam; acceptance does not guarantee final delivery.",
         submission_id: submission.id,
-        invitation_sent: false,
+        invitation_sent: true,
       });
     }
 
