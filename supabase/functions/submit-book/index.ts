@@ -334,7 +334,7 @@ Deno.serve(async (req) => {
       const { error: resendError } = await mailer.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: siteUrl + "/pages/author-portal.html",
+          emailRedirectTo: siteUrl + "/pages/accept-invitation.html?auth_action=invite",
           shouldCreateUser: false,
         },
       });
@@ -386,7 +386,7 @@ Deno.serve(async (req) => {
         attempt_count: 1, last_error: null, updated_at: new Date().toISOString(),
       }, { onConflict: "author_id" });
       const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-        redirectTo: siteUrl + "/pages/author-portal.html",
+        redirectTo: siteUrl + "/pages/accept-invitation.html?auth_action=invite",
         data: { author_name: authorName, account_type: "bbc_author", bbc_author_id: authorId },
       });
 
