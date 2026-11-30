@@ -41,6 +41,8 @@
   const openSubmission=s=>{
     selectedSubmission=s;
     $("submission-review-title").textContent=s.book_title+" — "+s.author_name;
+    $("invite-submission-author-button").hidden=!s.author_id||!!authors.find(a=>a.id===s.author_id)?.auth_user_id;
+    $("invite-submission-author-button").textContent=(invitations.find(i=>i.author_id===s.author_id)?.status==="failed")?"Retry author invitation":"Invite author to dashboard";
     $("submission-summary").innerHTML='<p><strong>Submitted by:</strong> '+esc(s.submitter_name)+' · '+esc(s.submitter_email)+'</p><p><strong>Genre:</strong> '+esc(s.genre||"Not supplied")+'</p><p>'+esc(s.book_description||"No description supplied.")+'</p>'+(s.author_note?'<p><strong>Author note (private):</strong> '+esc(s.author_note)+'</p>':"")+(s.book_url?'<p><a href="'+esc(s.book_url)+'" target="_blank" rel="noopener noreferrer">Where readers find the book ↗</a></p>':"")+(s.author_website_url?'<p><a href="'+esc(s.author_website_url)+'" target="_blank" rel="noopener noreferrer">Author website / social ↗</a></p>':"")+(s.cover_storage_path?'<p id="submission-cover-preview">Preparing private cover preview…</p>':"")+'<p class="submission-consent">Author account: '+(s.author_id?"Linked":"Not linked")+'</p><p class="submission-consent">Account invitation: '+(s.account_invite_sent_at?"Sent":"Not recorded")+'</p>';
     if(s.cover_storage_path){client.storage.from("submission-covers").createSignedUrl(s.cover_storage_path,3600).then(({data,error})=>{const target=$("submission-cover-preview");if(!target)return;target.innerHTML=error?"Private cover preview unavailable.":'<a href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View submitted cover ↗</a>';});}
     $("submission-admin-notes").value=s.admin_notes||"";
@@ -110,6 +112,23 @@
     finally{btn.disabled=false;btn.innerHTML='Approve &amp; add book <span>→</span>';}
   });
   $("close-submission-review").addEventListener("click",()=>$("submission-review-card").hidden=true);
+  const inviteAuthor=async(authorId,messageTarget,button)=>{
+    if(!authorId)return say(messageTarget,"This submission is not linked to an author profile yet.","error");
+    const original=button.textContent;button.disabled=true;button.textContent="Sending invitation…";
+    try{
+      const {data,error}=await client.functions.invoke("invite-author",{body:{author_id:authorId}});
+      if(error)throw error;if(data?.error)throw new Error(data.error);
+      say(messageTarget,data?.message||"Invitation request completed.","success");
+      await loadAll();
+      if(selectedSubmission){selectedSubmission=submissions.find(s=>s.id===selectedSubmission.id)||selectedSubmission;openSubmission(selectedSubmission);}
+    }catch(err){say(messageTarget,err.message,"error");}
+    finally{button.disabled=false;button.textContent=original;}
+  };
+  $("invite-submission-author-button").addEventListener("click",()=>inviteAuthor(selectedSubmission?.author_id,$("submission-review-message"),$("invite-submission-author-button")));
+  $("authors-table-body").addEventListener("click",e=>{
+    const button=e.target.closest("[data-author-invite]");if(!button)return;
+    inviteAuthor(button.dataset.authorInvite,$("authors-message"),button);
+  });
   const openAuthor=a=>{
     editingAuthor=a||null;$("author-editor").hidden=false;$("author-editor").reset();
     $("author-editor-title").textContent=a?"Edit author":"Add author";
