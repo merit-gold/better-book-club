@@ -50,7 +50,8 @@ Deno.serve(async req => {
     if(existing?.status==="sent") {
       if(body.resend!==true) return reply(req,{status:"sent",message:"An invitation has already been sent. Use the resend action only if the author cannot find the original email."},409);
       const mailer=createClient(url,anon,{auth:{persistSession:false}});
-      const redirectTo=new URL("/pages/author-portal.html",site).toString();
+      const redirectBase=origin && allowed.includes(origin) ? origin : site;
+      const redirectTo=new URL("/pages/author-portal.html",redirectBase).toString();
       let {error:resendError}=await mailer.auth.resend({type:"signup",email,options:{emailRedirectTo:redirectTo}});
       if(resendError && /already confirmed|already verified/i.test(resendError.message)) {
         const recovery=await mailer.auth.resetPasswordForEmail(email,{redirectTo});
@@ -69,7 +70,7 @@ Deno.serve(async req => {
       attempt_count:(existing?.attempt_count??0)+1,last_error:null,updated_at:new Date().toISOString()
     },{onConflict:"author_id"});
     const {data:invite,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{
-      redirectTo:new URL("/pages/author-portal.html",site).toString(),
+      redirectTo:new URL("/pages/author-portal.html",redirectBase).toString(),
       data:{author_name:author.display_name,account_type:"bbc_author",bbc_author_id:authorId}
     });
     if(inviteError||!invite?.user) {
