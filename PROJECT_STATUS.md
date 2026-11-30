@@ -87,3 +87,16 @@ Follow `NEXT_STEP.md` and `PROJECT_EXECUTION_CHECKLIST.md`. Keep all changes on 
 ## Historical record
 
 Older planning and implementation notes are preserved in `CHANGELOG.md`, `DECISIONS.md`, and the repository history. If an older document conflicts with this current status, the latest founder-approved decisions and actual repository/service state take precedence.
+
+
+## Founder review update — 2026-11-30
+
+The founder has reviewed and checked the public design, author submission UI/core flow, reader/contact forms, admin layout, Turnstile hostname, and privacy wording. These are founder-reviewed, not a substitute for remaining author-session and full regression checks.
+
+### Catalogue lifecycle blocker
+
+- Publishing is currently blocked. Live logs show `publish-book-cover` returning HTTP 403 for the founder's authenticated account.
+- The founder's account is present as an owner in `public.admin_members`; however, the Supabase `service_role` lacks the table privileges the Edge Function needs to verify membership and promote a cover.
+- A least-privilege migration has been committed to the Task 003 branch: `20261130113000_grant_book_cover_publishing_privileges.sql`. It grants `SELECT` on `public.admin_members` and `SELECT, UPDATE` on `public.books` to `service_role` only. It has not yet been applied to the live Supabase project.
+- The admin UI now has explicit Archive/Unarchive state handling and verifies returned status values for lifecycle actions. Browser verification is still pending.
+- Do not mark publish, unpublish, archive, restore or delete lifecycle checks complete until the live migration is approved/applied and the browser regression test passes.
