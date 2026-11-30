@@ -281,7 +281,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!authUserId && Deno.env.get("AUTHOR_INVITATIONS_ENABLED") !== "true") {
+    const invitationTestEmail=(Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL")??"").trim().toLowerCase();
+    const invitationTestMode=Deno.env.get("AUTHOR_INVITATIONS_TEST_MODE")==="true" && !!invitationTestEmail && email===invitationTestEmail;
+    const invitationsEnabled=Deno.env.get("AUTHOR_INVITATIONS_ENABLED")==="true" || invitationTestMode;
+
+    if (!authUserId && !invitationsEnabled) {
       if (!priorInvite || priorInvite.status === "not_sent") {
         await admin.from("author_invitations").upsert({
           author_id: authorId, email, status: "not_sent", last_error: null,
