@@ -251,3 +251,17 @@ Goal: accept free book submissions securely, store them privately for editorial 
 ## Catalogue archive clarification — 2026-11-30
 
 - Archive and Unpublish are separate actions. **Unpublish** removes a book from all public collections and its public detail page. **Archive** keeps the book published and publicly readable, automatically assigns it to **Past Features**, removes it from the active **Featured** collection, and preserves any other collection assignments. **Unarchive** removes it from Past Features while leaving the book published; an administrator can then assign it to an active collection. The admin visibility filter uses `archived_at`, not `publication_status`. Browser verification of this revised behavior is pending.
+
+
+## Secure author invitations
+
+- [x] Make author account invitation consent optional; book submission remains available when unchecked.
+- [x] Add private invitation status tracking and attempt/error metadata.
+- [x] Add secure server-side admin invitation and author account-claim functions to the branch.
+- [x] Require an author-profile link before author dashboard data is shown.
+- [ ] Deploy updated Edge Functions to Supabase and verify versions.
+- [ ] Test automatic invitation with an approved personal test email.
+- [ ] Test unchecked consent and ensure no invitation is sent.
+- [ ] Test invitation failure and admin fallback.
+- [ ] Test that admin-only accounts cannot access the author dashboard.
+- [ ] Enable invitations only after founder approval and successful delivery QA.
