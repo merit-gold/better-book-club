@@ -30,23 +30,27 @@
     const q=$("book-search").value.trim().toLowerCase(), filter=$("book-filter").value;
     const shown=books.filter(b=>{
       const matches=(b.title+" "+b.author_name+" "+(b.slug||"")).toLowerCase().includes(q);
-      const statusMatch=filter==="all" ? !b.deleted_at : filter==="deleted" ? !!b.deleted_at : filter==="published" ? !b.deleted_at && b.publication_status==="published" : filter==="unpublished" ? !b.deleted_at && b.publication_status==="unpublished" : filter==="archived" ? !b.deleted_at && b.publication_status==="archived" : !b.deleted_at && b.review_status===filter;
+      const statusMatch=filter==="all" ? !b.deleted_at : filter==="deleted" ? !!b.deleted_at : filter==="published" ? !b.deleted_at && b.publication_status==="published" && !b.archived_at : filter==="unpublished" ? !b.deleted_at && b.publication_status==="unpublished" : filter==="archived" ? !b.deleted_at && !!b.archived_at : !b.deleted_at && b.review_status===filter;
       return matches && statusMatch;
     });
     if(!shown.length){tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No books match this view yet.</td></tr>';return;}
     tbody.innerHTML=shown.map(b=>{
       const pub=b.publication_status==="published";
-      const archived=b.publication_status==="archived";
+      const archived=!!b.archived_at;
       const publicationAction=pub
         ? '<button type="button" data-action="unpublish" data-id="'+esc(b.id)+'">Unpublish</button>'
-        : archived
-          ? '<button type="button" data-action="unarchive" data-id="'+esc(b.id)+'">Unarchive</button>'
-          : '<button type="button" data-action="publish" data-id="'+esc(b.id)+'">Publish</button>';
-      const archiveAction=archived ? "" : '<button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button>';
+        : '<button type="button" data-action="publish" data-id="'+esc(b.id)+'">Publish</button>';
+      const archiveAction=archived
+        ? '<button type="button" data-action="unarchive" data-id="'+esc(b.id)+'">Unarchive</button>'
+        : pub
+          ? '<button type="button" data-action="archive" data-id="'+esc(b.id)+'">Archive</button>'
+          : "";
       const actions=b.deleted_at
         ? '<button type="button" data-action="restore" data-id="'+esc(b.id)+'">Restore</button>'
         : '<button type="button" data-edit="'+esc(b.id)+'">Edit</button>'+publicationAction+archiveAction+'<button type="button" class="danger-action" data-action="delete" data-id="'+esc(b.id)+'">Delete</button>';
-      return '<tr><td><strong>'+esc(b.title)+'</strong><small>'+esc(b.author_name)+'</small></td><td><span class="status-pill status-'+esc(b.review_status)+'">'+esc(label(b.review_status))+'</span></td><td><span class="status-pill status-'+esc(b.publication_status)+'">'+esc(label(b.publication_status))+'</span></td><td><div class="row-actions">'+actions+'</div></td></tr>';
+      const visibilityLabel=archived ? "Archived · Public" : label(b.publication_status);
+      const visibilityClass=archived ? "status-archived" : "status-"+esc(b.publication_status);
+      return '<tr><td><strong>'+esc(b.title)+'</strong><small>'+esc(b.author_name)+'</small></td><td><span class="status-pill status-'+esc(b.review_status)+'">'+esc(label(b.review_status))+'</span></td><td><span class="status-pill '+visibilityClass+'">'+esc(visibilityLabel)+'</span></td><td><div class="row-actions">'+actions+'</div></td></tr>';
     }).join("");
   };
   const openEditor = async book => {
@@ -224,17 +228,37 @@
         const updated=await updateBook(book,{publication_status:"published",published_at:new Date().toISOString(),published_by:activeUser.id,archived_at:null});
         if(updated.publication_status!=="published")throw new Error("The database did not confirm that this book was published.");
       }else if(type==="unpublish"){
-        if(!await window.bbcConfirm('Unpublish "'+book.title+'"? It will no longer appear publicly.', { title: "Unpublish book", confirmLabel: "Unpublish" }))return;
+        if(!await window.bbcConfirm('Unpublish "'+book.title+'" completely? It will disappear from every public collection and its public book page.', { title: "Unpublish book", confirmLabel: "Unpublish" }))return;
+        const past=collections.find(item=>item.slug==="past-features");
+        const {data:assigned,error:assignmentError}=await collectionIdsFor(book.id);
+        if(assignmentError)throw assignmentError;
+        const remaining=(assigned||[]).map(item=>item.collection_id).filter(id=>id!==past?.id);
+        await syncCollections(book.id,remaining);
         const updated=await updateBook(book,{publication_status:"unpublished",archived_at:null});
-        if(updated.publication_status!=="unpublished")throw new Error("The database did not confirm that the book was unpublished.");
+        if(updated.publication_status!=="unpublished" || updated.archived_at!==null)throw new Error("The database did not confirm that the book was unpublished.");
       }else if(type==="archive"){
-        if(!await window.bbcConfirm('Archive "'+book.title+'"? It will no longer appear in public collections.', { title: "Archive book", confirmLabel: "Archive" }))return;
-        const updated=await updateBook(book,{publication_status:"archived",archived_at:new Date().toISOString()});
-        if(updated.publication_status!=="archived")throw new Error("The database did not confirm that the book was archived.");
+        if(book.publication_status!=="published")throw new Error("Publish this book before moving it to Past Features.");
+        if(!await window.bbcConfirm('Move "'+book.title+'" to Past Features? It will remain publicly visible there, leave the active Featured shelf, and keep any other collection assignments.', { title: "Move to Past Features", confirmLabel: "Move to Past Features" }))return;
+        const past=collections.find(item=>item.slug==="past-features");
+        const featured=collections.find(item=>item.slug==="featured");
+        if(!past)throw new Error('The "Past Features" collection is missing. Create or restore that collection before archiving books.');
+        const {data:assigned,error:assignmentError}=await collectionIdsFor(book.id);
+        if(assignmentError)throw assignmentError;
+        const ids=new Set((assigned||[]).map(item=>item.collection_id));
+        if(featured)ids.delete(featured.id);
+        ids.add(past.id);
+        await syncCollections(book.id,[...ids]);
+        const updated=await updateBook(book,{publication_status:"published",archived_at:new Date().toISOString()});
+        if(updated.publication_status!=="published" || !updated.archived_at)throw new Error("The database did not confirm that the book was moved to Past Features.");
       }else if(type==="unarchive"){
-        if(!await window.bbcConfirm('Unarchive "'+book.title+'" and return it to the unpublished catalogue?', { title: "Unarchive book", confirmLabel: "Unarchive book" }))return;
-        const updated=await updateBook(book,{publication_status:"unpublished",archived_at:null});
-        if(updated.publication_status!=="unpublished" || updated.archived_at!==null)throw new Error("The database did not confirm that the book was unarchived.");
+        if(!await window.bbcConfirm('Remove "'+book.title+'" from Past Features? It will remain published; you can assign it to an active collection in Edit.', { title: "Remove from Past Features", confirmLabel: "Unarchive book" }))return;
+        const past=collections.find(item=>item.slug==="past-features");
+        const {data:assigned,error:assignmentError}=await collectionIdsFor(book.id);
+        if(assignmentError)throw assignmentError;
+        const remaining=(assigned||[]).map(item=>item.collection_id).filter(id=>id!==past?.id);
+        await syncCollections(book.id,remaining);
+        const updated=await updateBook(book,{publication_status:"published",archived_at:null});
+        if(updated.publication_status!=="published" || updated.archived_at!==null)throw new Error("The database did not confirm that the book was removed from Past Features.");
       }else if(type==="delete"){
         if(!await window.bbcConfirm('Move "'+book.title+'" to deleted records? This is a soft delete and can be recovered by an administrator.', { title: "Move book to deleted", confirmLabel: "Move to deleted", danger: true }))return;
         const updated=await updateBook(book,{deleted_at:new Date().toISOString(),publication_status:"unpublished",archived_at:null});
