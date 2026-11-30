@@ -1080,3 +1080,12 @@ em { font-weight: 400; }
 .journal-photo-credit { display:inline-block; margin-top:1.2rem; color:rgba(246,240,231,.75); font-size:9px; text-decoration:underline; text-underline-offset:3px; }
 .journal-photo-credit:hover { color:#e7c99f; }
 @media(max-width:700px) { .journal-hero { min-height:540px; padding:130px 0 70px; } .journal-hero-image { background-position:58% center; } .journal-hero h1 { font-size:clamp(3.4rem,12vw,5rem); } }
+
+/* Author onboarding and submission success states */
+.author-portal-auth input[readonly]{background:#eee8df;color:#665d54;cursor:not-allowed}
+#portal-password-form{display:flex;flex-direction:column;gap:9px;margin-top:22px}
+#portal-password-form[hidden]{display:none}
+.submission-success-card{max-width:760px;margin:42px auto;padding:clamp(26px,5vw,52px);border:1px solid #d8cbbb;background:rgba(255,255,255,.78);box-shadow:0 18px 55px rgba(44,31,22,.07)}
+.submission-success-card h2{font:500 clamp(2rem,5vw,3.5rem)/1.1 var(--serif);margin:8px 0 18px;color:var(--ink)}
+.submission-success-card p:not(.eyebrow){max-width:640px;color:var(--muted);font-size:13px;line-height:1.9}
+.submission-success-card .book-detail-cta{margin-top:14px}
