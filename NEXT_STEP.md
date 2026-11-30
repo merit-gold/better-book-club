@@ -73,7 +73,7 @@ The founder has checked the public-facing design, core author submission experie
 
 ## Author invitation workflow — 2026-11-30
 
-1. Review the deployed invitation workflow in the local Hosting Emulator. Current Supabase function versions: `submit-book` v9, `invite-author` v5, `claim-author-account` v2.
+1. Review the deployed invitation workflow in the local Hosting Emulator. Current Supabase function versions: `submit-book` v10, `invite-author` v6, `claim-author-account` v2.
 2. Keep `AUTHOR_INVITATIONS_ENABLED` disabled until a controlled test is approved and delivered successfully.
 3. Run a founder-controlled test using a personal test email: submit with the invitation checkbox checked, verify the email link, set a password, confirm account claim, and verify only the linked author can see the dashboard.
 4. Repeat submission with the checkbox unchecked and verify the submission saves without creating/sending an invitation.
