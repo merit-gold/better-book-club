@@ -112,9 +112,9 @@ The founder clarified that Past Features is the public archive of previously fea
 - Submission consent is now optional: authors can submit a book without requesting an account.
 - When the author opts in, the submission workflow records the request and is prepared to send an Auth invitation after the invitation feature flag is enabled.
 - Invitation delivery outcomes are tracked privately in `author_invitations` (not sent, pending, sent, failed, accepted), with attempt count and delivery error metadata.
-- Admin fallback actions are being added for eligible author profiles. The Edge Function validates the signed-in BBC admin server-side; only owners/admins can invite.
+- Admin fallback actions are available for opted-in author profiles, including a resend path for authors who missed the original email. The Edge Function validates the signed-in BBC admin server-side; only owners/admins can invite.
 - Invitation acceptance is a separate claim step: the author sets a password, the claim function verifies the invitation email/account, then links `authors.auth_user_id`. This prevents a signed-in admin account from automatically receiving author-dashboard access.
 - The author portal now checks for a linked author profile before displaying any dashboard data. A valid admin session without an author profile is not sufficient.
 - SMTP settings have been saved by the founder, but delivery has not yet been tested. `AUTHOR_INVITATIONS_ENABLED` remains disabled/unset; no invitation emails have been sent by this implementation.
-- New Edge Functions: `invite-author` and `claim-author-account`. They must be deployed and tested before enabling invitation sends.
+- New Edge Functions are deployed: `invite-author` v5 and `claim-author-account` v2; `submit-book` is v9. All invitation sends remain disabled until the controlled founder test is approved and passes.
 - The invitation tracking migration is applied to the live project and committed to this branch. No real author records or submissions were modified.
