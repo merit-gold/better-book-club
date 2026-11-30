@@ -121,6 +121,9 @@ Deno.serve(async (req) => {
     const authorWebsite = validUrl(clean(form.get("author_website_url"), 2048));
     const note = clean(form.get("author_note"), 2000);
     const accountConsent = clean(form.get("account_consent"), 10) === "yes";
+    if (!accountConsent) {
+      return json(req, { error: "Please agree to the free BBC author account invitation before submitting your book." }, 400);
+    }
     const honeypot = clean(form.get("website_confirm"), 200);
 
     if (honeypot) {
@@ -253,7 +256,7 @@ Deno.serve(async (req) => {
       cover_storage_path: coverPath,
       consent_to_contact: false,
       author_note: note || null,
-      account_creation_consent_at: accountConsent ? new Date().toISOString() : null,
+      account_creation_consent_at: new Date().toISOString(),
     }).select("id").single();
 
     if (submissionError || !submission) {
@@ -261,13 +264,6 @@ Deno.serve(async (req) => {
     }
     submissionSaved = true;
 
-    if (!accountConsent) {
-      return json(req, {
-        message: "Your book has been received and is pending review. You did not request an author account, so no invitation email will be sent.",
-        submission_id: submission.id,
-        invitation_sent: false,
-      });
-    }
 
     const { data: priorInvite } = !authUserId
       ? await admin.from("author_invitations").select("status,attempt_count").eq("author_id", authorId).maybeSingle()
