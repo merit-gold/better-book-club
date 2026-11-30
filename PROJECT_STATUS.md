@@ -116,7 +116,7 @@ The founder clarified that Past Features is the public archive of previously fea
 - Invitation acceptance is a separate claim step: the author sets a password, the claim function verifies the invitation email/account, then links `authors.auth_user_id`. This prevents a signed-in admin account from automatically receiving author-dashboard access.
 - The author portal now checks for a linked author profile before displaying any dashboard data. A valid admin session without an author profile is not sufficient.
 - SMTP settings have been saved by the founder, but delivery has not yet been tested. `AUTHOR_INVITATIONS_ENABLED` remains disabled/unset; no invitation emails have been sent by this implementation.
-- New Edge Functions are deployed: `invite-author` v5 and `claim-author-account` v2; `submit-book` is v9. All invitation sends remain disabled until the controlled founder test is approved and passes.
+- New Edge Functions are deployed: `invite-author` v6 and `claim-author-account` v2; `submit-book` is v9. All invitation sends remain disabled until the controlled founder test is approved and passes.
 - The invitation tracking migration is applied to the live project and committed to this branch. No real author records or submissions were modified.
 
 - Latest deployed function versions: `submit-book` v10, `invite-author` v6, `claim-author-account` v2. A test-only allowlist is implemented using `AUTHOR_INVITATIONS_TEST_MODE=true` and `AUTHOR_INVITATION_TEST_EMAIL=<one personal test address>`; the global `AUTHOR_INVITATIONS_ENABLED` flag remains unset/false. No invitation email has been sent.
