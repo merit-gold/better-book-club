@@ -5,6 +5,26 @@
 
 This checklist records the founder-approved remaining work. It is a living execution record, not a claim that no other issues will be found; the full-site audit may add smaller fixes.
 
+## 2026-11-30 — Admin-to-public catalogue audit
+
+### Confirmed root causes
+- The public catalogue merged static `data/books.json` entries with currently published Supabase rows. When a matching live row became unpublished, archived, or soft-deleted, it disappeared from the live query but the stale JSON entry remained and was displayed again. All 13 curated JSON slugs currently have matching database records, so connected public pages can safely treat the RLS-filtered live catalogue as authoritative.
+- The collection hero CSS contained only a dark gradient and no background image URL.
+- The submission approval RPC created the book record but did not transfer the submitted cover object path from `book_submissions` into the new book's private cover storage. The approved `Wura Ati Fadaka` book record has neither a private book-cover path nor a public cover URL, although its original private cover remains attached to the original submission. The publication guard also requires a recorded rights note and a ready public cover; upload alone is not proof of rights.
+- The admin publish handler therefore stops before invoking the cover-publishing Edge Function when the converted book has no cover attached. The database publication guard correctly prevents publishing without rights evidence and a public cover.
+
+### Implemented on Task 003 branch — browser verification still required
+- [x] Make the live RLS-filtered Supabase catalogue authoritative whenever the public Supabase client is available; static JSON is now used only when no Supabase client exists. A missing/unpublished live book no longer falls back to a stale static copy, including on book detail pages.
+- [x] Restore a photographic collection hero background.
+- [x] Transfer an author-submitted cover from the private submission bucket into the book's private review bucket after a successful submission approval. The original submission file is retained.
+- [x] Add an admin recovery action for already-approved converted submissions whose original cover was not attached to the book record.
+- [x] Make book updates verify that a row was actually returned and improve surfaced cover-publishing errors.
+- [ ] Verify the public pages hide the currently archived and deleted catalogue records and retain only published/approved/non-deleted records.
+- [ ] Use the admin recovery action only when the founder chooses to attach the original submission cover to an existing converted book; do not alter the real submission automatically.
+- [ ] Complete browser tests for approval, cover transfer, rights evidence, publication, unpublication, archiving, deletion, restoration, and collection visibility.
+
+**Data safety:** no database records, submissions, covers, storage objects, or deployed Edge Functions were modified during this audit. The existing real `Wura Ati Fadaka` submission and its private cover were left untouched.
+
 ## A. Author submissions — CORE FLOW CONFIRMED; REMAINING QA
 
 Goal: accept free book submissions securely, store them privately for editorial review, and provide the promised author-account journey without implying acceptance or publication.
