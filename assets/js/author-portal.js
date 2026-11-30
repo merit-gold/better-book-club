@@ -79,7 +79,13 @@
     if(passwordAction){
       if(session?.user)showPasswordAction(session.user);
       else{$("portal-login-form").hidden=true;$("portal-password-form").hidden=true;say($("portal-auth-message"),"This secure link is missing or has expired. Please request a fresh invitation or password reset.","error");}
-    }else if(session?.user){await enterAuthorPortal(session.user);}else{$("portal-login-form").hidden=false;}
+    }else if(session?.user){await enterAuthorPortal(session.user);}else{
+      $("portal-login-form").hidden=false;
+      const params=new URLSearchParams(location.search);
+      if(params.get("account_created")==="1")say($("portal-auth-message"),"Your author account has been created. Sign in below with your invited email and new password.","success");
+      else if(params.get("password_reset")==="1")say($("portal-auth-message"),"Your password has been reset successfully. Sign in below with your new password.","success");
+      if(params.has("email"))$("portal-email").value=params.get("email");
+    }
   };
   $("portal-login-form").addEventListener("submit",async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;
@@ -103,7 +109,7 @@
   });
   $("portal-reset").addEventListener("click",async()=>{
     const email=$("portal-email").value.trim();if(!email)return say($("portal-auth-message"),"Enter your email address first.","error");
-    const redirect=new URL(location.pathname,location.origin);redirect.searchParams.set("auth_action","recovery");
+    const redirect=new URL("/pages/reset-password.html",location.origin);redirect.searchParams.set("auth_action","recovery");
     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.toString()});
     say($("portal-auth-message"),error?error.message:"If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.",error?"error":"success");
   });
