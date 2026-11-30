@@ -265,3 +265,6 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [ ] Test invitation failure, admin retry and resend.
 - [ ] Test that admin-only accounts cannot access the author dashboard.
 - [ ] Enable invitations only after founder approval and successful delivery QA.
+
+- [x] Add allowlisted test-only invitation mode; keep global invitations disabled.
+- [ ] Configure one personal test inbox in Edge Function Secrets and verify the Auth redirect allowlist.
