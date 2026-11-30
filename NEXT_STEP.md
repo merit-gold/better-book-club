@@ -110,3 +110,12 @@ The admin resend path now uses a one-time magic link for an already invited acco
 - The branch now includes a non-redirecting email verification gate with a Continue button and copyable raw verification URL. This is intended to prevent email preview/scanning from consuming the one-time token before the author clicks it.
 - Update the hosted Invite User, Magic Link, and Reset Password templates using `docs/AUTHOR_EMAIL_TEMPLATES.md`. The links must use `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}` and must not link directly to `{{ .ConfirmationURL }}`.
 - For repeated reset tests, wait at least 60 seconds between requests; do not keep clicking/requesting links because one-time links expire or can be consumed once.
+
+
+## Author onboarding deployment complete — 2026-11-30
+
+- Deployed `submit-book` v14 (JWT verification off, as before) and `invite-author` v10 (JWT verification on, as before) to the active Supabase project. Supabase function listing verified both versions are ACTIVE.
+- Global invitations remain disabled; only the configured test email should be eligible while test mode is enabled.
+- The frontend flow (secure email-link gate, invite password creation, recovery form, and submission success card) is branch-only. To test it end to end, pull the Task 003 branch and deploy Firebase Hosting only after separate founder approval.
+- Update hosted Supabase Auth Invite User, Magic Link, and Reset Password templates using `docs/AUTHOR_EMAIL_TEMPLATES.md` before sending fresh test links.
+- Then perform one controlled test submission to the allowlisted test email, verify invite acceptance and password confirmation, test reset-password, and retry from both admin entry points. Do not create repeated submissions or send repeated Auth emails; wait at least 60 seconds between requests.
