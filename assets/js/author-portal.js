@@ -85,7 +85,7 @@
         if(["SIGNED_IN","TOKEN_REFRESHED","INITIAL_SESSION","USER_UPDATED"].includes(event)){
           queueMicrotask(async()=>{
             await enterAuthorPortal(sessionNow.user);
-            if(authAction==="email_change")say($("portal-email-change-message"),"This confirmation step was processed. If Supabase sent a second confirmation to your current email address, complete that too. Your current sign-in email above will update when the change is fully verified.","success");
+            if(authAction==="email_change")say($("portal-email-change-message"),"Your new email address has been verified. Sign in with your new email address and your existing password. A security notice may also be sent to your previous email address.","success");
           });
         }
       }
@@ -175,7 +175,7 @@
     button.disabled=false;
     if(error)return say($("portal-email-change-message"),error.message||"We couldn't request the email change. Please try again later.","error");
     $("portal-new-email").value="";
-    say($("portal-email-change-message"),"Your request was accepted. Check both your current and new inboxes, including spam. Follow every confirmation link Supabase sends. Your current sign-in email will remain active until verification is complete.","success");
+    say($("portal-email-change-message"),"Your request was accepted. Check your new email inbox (including spam) for one confirmation link. Your sign-in email changes after you confirm it. BBC will send a separate security notice to your previous email address.","success");
   });
   $("portal-profile-form").addEventListener("submit",async e=>{
     e.preventDefault();if(!author)return;
