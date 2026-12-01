@@ -203,3 +203,13 @@ The founder's report is the evidence for the working website flow. The connected
 ## Account Settings email-change repair — 2026-12-01
 
 The founder provided the current hosted Change Email Address template. The old template appended the raw `{{ .ConfirmationURL }}` to a fragment; the portal's link parsing was not robust enough to handle the nested URL. Task 003 now includes an encoded confirmation URL, strict validation before enabling the Continue/copy actions, a dedicated `supabase/templates/email_change.html`, and a fixed author-portal callback path. JavaScript syntax checks passed. The hosted Supabase template must still be manually updated and the frontend deployed before a fresh two-email confirmation test. This feature remains **not yet end-to-end verified**.
+
+
+## Author email-change workflow — revised 2026-12-01
+
+- Founder switched **Secure email change OFF** in Supabase Auth and enabled the current-password/security requirement for account changes.
+- The intended workflow is one confirmation link to the new email, followed by an informational email-changed security notification to the previous address.
+- Task 003 now contains updated confirmation and old-address notification templates, and the author portal copy describes the one-confirmation flow.
+- Still required manually in Supabase Dashboard: enable **Email address changed notification** and paste/save both repository templates in their matching template slots.
+- Still required: fresh end-to-end test of new-inbox confirmation, old-inbox notification, new-email sign-in, author-profile synchronization and historical book/submission linkage.
+- No hosted Auth setting, production data, Firebase deployment, or branch merge was changed by these repository commits.
