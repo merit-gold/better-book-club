@@ -199,3 +199,7 @@ Supabase project warnings to review:
 - Several tables have multiple permissive RLS policies for the same role/action. These are performance/lint warnings; review policies carefully before consolidating them, and do not weaken access rules.
 
 The founder's report is the evidence for the working website flow. The connected Supabase tools verify backend function versions and migrations, but do not independently verify the Firebase Hosting deployment history.
+
+## Account Settings email-change repair — 2026-12-01
+
+The founder provided the current hosted Change Email Address template. The old template appended the raw `{{ .ConfirmationURL }}` to a fragment; the portal's link parsing was not robust enough to handle the nested URL. Task 003 now includes an encoded confirmation URL, strict validation before enabling the Continue/copy actions, a dedicated `supabase/templates/email_change.html`, and a fixed author-portal callback path. JavaScript syntax checks passed. The hosted Supabase template must still be manually updated and the frontend deployed before a fresh two-email confirmation test. This feature remains **not yet end-to-end verified**.
