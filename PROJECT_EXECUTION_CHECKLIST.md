@@ -26,29 +26,25 @@ This checklist records the founder-approved remaining work. It is a living execu
 
 **Data safety:** no database records, submissions, covers, storage objects, or deployed Edge Functions were modified during this audit. The existing real `Wura Ati Fadaka` submission and its private cover were left untouched.
 
-## A. Author submissions — CORE FLOW CONFIRMED; REMAINING QA
+## A. Author submissions and author accounts — CORE FLOW WORKING; REGRESSION QA OPEN
 
-Goal: accept free book submissions securely, store them privately for editorial review, and provide the promised author-account journey without implying acceptance or publication.
+Goal: securely receive book submissions, require consent to create a free author account, and let authors follow their submissions without implying acceptance or publication.
 
-- [x] Inspect the existing submission page, browser code, Edge Function source, Supabase schema, storage setup, and deployed functions.
-- [x] Confirm the Supabase project is healthy and the `book_submissions` table has RLS enabled.
-- [x] Refactor the submission Edge Function source so the submission and cover are saved before the invitation is sent; clean up failed pre-save uploads/new author records and report invitation failures without pretending the submission failed. (Source change committed; deployment and live verification remain pending.)
-- [x] Add server-side checks for required fields, email/URL format, account consent, honeypot, 5 MB limit, allowed MIME types, image file signatures, Turnstile success, and Turnstile hostname. (Source change committed; runtime tests remain pending.)
-- [x] Create a real Cloudflare Turnstile widget for local testing; the founder confirms the widget completes successfully. The real public sitekey is committed in the form and the founder confirms the matching private secret is configured in Supabase. Local hostnames are configured. Never use Cloudflare's always-pass test secret on the connected live Supabase project.
-- [ ] Confirm the exact live Firebase Hosting URL before production deployment, then configure it as the production CORS origin and Auth redirect URL.
-- [ ] **DEFERRED — does not block submission capture testing:** Configure transactional author-invitation email. Gmail SMTP was the proposed no-cost route, but Google account verification/2-Step Verification is currently blocked. Revisit later; do not send invitations until a verified sender is configured. No SMTP credentials are configured.
-- [x] Add Cloudflare's published always-pass Turnstile test sitekey to the local-development form and allow its documented `example.com` response hostname only when `TURNSTILE_TEST_MODE=true` and the configured site host is localhost/127.0.0.1. The test secret must be configured for local testing; replace both keys and disable test mode before public launch.
-- [x] Deploy the reviewed `submit-book` Edge Function to the connected Supabase project with gateway JWT verification disabled because the function performs Turnstile validation and optional user-session verification itself. Deployed version 2; the function deliberately fails closed until required secrets/origin settings are configured.
-- [x] Verify a successful live submission through the local form to the deployed Supabase function. The 2026-11-29 request returned HTTP 200; a `pending_review` row was persisted with author linkage and consent timestamp. The matching cover object exists in the private `submission-covers` bucket. Invitations remain disabled and are excluded from this completion gate.
-- [ ] Runtime-test duplicate/existing-author conflict branches. Source path reviewed; live audit found no duplicate author-email groups. Added a unique case-insensitive author-email index to prevent concurrent duplicate profiles and updated `submit-book` to handle the unique-conflict race safely. No test author records were inserted.
-- [ ] Test signed-in author handling and author portal access. No author records are linked to Auth users yet; this remains blocked until a safe author account can be provisioned (invitations remain deferred).
-- [ ] Test invalid/expired/missing CAPTCHA, honeypot, invalid/oversized file, malformed fields, duplicate email, and failed storage/database paths.
-- [x] Verify the admin review implementation, approval/rejection path, private signed-cover handling, RLS policies, and admin-only approval RPC protections by source/schema inspection. Founder visually confirmed that the live `Wura Ati Fadaka` submission appears in the admin review queue.
-- [ ] Complete browser/session privacy checks with real anonymous, author, and admin sessions. Database role simulation confirms anonymous SELECT is denied, a non-admin authenticated identity sees zero submissions, and the admin identity sees the pending submission. A real author session cannot yet be tested because no author account is linked.
-- [ ] Confirm the form's success/error messages accurately reflect whether the submission and invitation succeeded.
-- [x] Record the successful live submission and private cover persistence test evidence in this checklist.
+- [x] Public submission form includes required author/book fields, cover validation, Turnstile, honeypot and server-side validation.
+- [x] The author-account invitation checkbox is compulsory in the HTML form.
+- [x] Deployed `submit-book` v19 rejects requests without account consent and records the consent timestamp.
+- [x] Submission and cover are saved before an invitation request; a failed email request does not discard the submission.
+- [x] Live Supabase function inventory confirms `submit-book` v19, `invite-author` v13 and `claim-author-account` v5 are ACTIVE.
+- [x] Founder confirms invitation acceptance, password creation, password reset and sign-in work.
+- [x] New invitations remain restricted to the configured test recipient; the global invitation flag cannot bypass the server-side allowlist.
+- [ ] Browser-test the required checkbox by attempting an unchecked submission and confirming it is blocked; test a valid submission with the approved test inbox.
+- [ ] Test admin resend from both the submission review panel and author list; verify inbox receipt and rate-limit handling.
+- [ ] Test author dashboard row isolation, admin-only account denial, sign-out and expired-session handling.
+- [ ] Test existing linked author, different signed-in email, duplicate author profile and submission failure scenarios.
+- [ ] Test Account Settings email change separately; its fourth Auth email template has not yet been verified.
+- [ ] Finish catalogue lifecycle, public intake inbox, desktop/mobile and accessibility regression tests.
 
-**Current status:** the live submission flow, private cover persistence, and admin review-queue visibility have been confirmed. Remaining Part A QA includes duplicate/existing-author and signed-in-author scenarios, author portal access, validation/failure-path tests, and session-based privacy checks. Author invitations are the only intentionally deferred feature; production hostname/CORS/redirect configuration remains a pre-launch task.
+**Current status:** the core invitation/password/sign-in journey is working. Do not treat the wider invitation rollout, all session-security cases, or Account Settings email change as complete.
 
 ## B. Reader interest — IMPLEMENTED; BROWSER TEST PENDING
 
@@ -253,75 +249,52 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - Archive and Unpublish are separate actions. **Unpublish** removes a book from all public collections and its public detail page. **Archive** keeps the book published and publicly readable, automatically assigns it to **Past Features**, removes it from the active **Featured** collection, and preserves any other collection assignments. **Unarchive** removes it from Past Features while leaving the book published; an administrator can then assign it to an active collection. The admin visibility filter uses `archived_at`, not `publication_status`. Browser verification of this revised behavior is pending.
 
 
-## Secure author invitations
+## Secure author invitations — current release gate
 
-- [x] Require author account invitation consent; submission is blocked unless the checkbox is checked.
-- [x] Add private invitation status tracking and attempt/error metadata.
-- [x] Add secure server-side admin invitation and author account-claim functions to the branch.
-- [x] Require an author-profile link before author dashboard data is shown.
-- [x] Deploy updated Edge Functions to Supabase and verify versions (`submit-book` v10, `invite-author` v6, `claim-author-account` v2).
-- [ ] Test automatic invitation with an approved personal test email.
-- [ ] Test unchecked consent and ensure no invitation is sent.
-- [ ] Test invitation failure, admin retry and resend.
-- [ ] Test that admin-only accounts cannot access the author dashboard.
-- [ ] Enable invitations only after founder approval and successful delivery QA.
-
-- [x] Add allowlisted test-only invitation mode; keep global invitations disabled.
-- [ ] Configure one personal test inbox in Edge Function Secrets and verify the Auth redirect allowlist.
-
+- [x] Keep strict test-only invitation mode in the deployed submission and admin invitation functions.
+- [x] Require explicit account-creation consent on every book submission.
+- [x] Require a recorded author request or an admin's explicit confirmation before using the admin invitation action.
+- [x] Founder confirms invitation acceptance, password setup, password reset and sign-in work.
+- [ ] Verify the exact test recipient and test-mode secrets in Supabase Dashboard; do not expose secret values.
+- [ ] Test the admin resend/retry flow from both admin entry points.
+- [ ] Keep general invitation delivery restricted until the founder explicitly approves public rollout.
 
 ## Author onboarding and recovery corrections — 2026-11-30
 
-- [x] Separate invite acceptance from password recovery in the author portal.
-- [x] Capture Auth action type before Supabase client URL-fragment handling.
-- [x] Prefill and lock invited email; prefill author name when supplied by invitation metadata.
-- [x] Require password confirmation for invitation setup and password reset.
-- [x] After account creation, claim author profile and return to sign-in.
-- [x] After password reset, return to sign-in without running invitation claim.
-- [x] Show consent-aware submission success card with no-resubmission guidance.
-- [x] Require account-creation consent in the submission form, browser handler, and Edge Function.
-- [x] Replace existing-invite resend implementation with a one-time magic-link setup request and honest admin status copy.
-- [x] Document hosted Supabase email templates and copy-link fallback in `docs/AUTHOR_EMAIL_TEMPLATES.md`.
-- [ ] Update hosted Supabase Auth Invite, Magic Link, and Recovery email templates.
-- [ ] Approve and deploy updated `submit-book` and `invite-author` Edge Functions.
-- [ ] Test invitation setup, email prefill, password confirmation, claim, sign-in, forgot-password, and reset-password flows.
-- [ ] Test both admin resend entry points and verify inbox/spam delivery; inspect Auth logs if absent.
-- [ ] Keep global invitations disabled until founder approval; do not deploy Firebase or merge main without approval.
+- [x] Separate invitation acceptance and password recovery pages.
+- [x] Invitation page verifies the invited session, fixes the invited email/name fields, requires password confirmation, claims the author profile and returns to sign-in.
+- [x] Password reset page verifies the recovery session, requires password confirmation and returns to sign-in.
+- [x] The submission form and Edge Function enforce mandatory author-account consent.
+- [x] Existing-invite retry uses a fresh one-time magic-link request and honest request-accepted messaging.
+- [x] Branded Invite User, Magic Link and Reset Password templates are in `supabase/templates/`; the founder confirms the invitation and recovery routes work.
+- [ ] Test the Magic Link resend template and both admin resend entry points.
 
+### One-time email-link handling
 
-### One-time email-link protection
+- [x] Investigated one-time-token errors and Auth email rate limiting from earlier test attempts.
+- [x] The current tested Invite User, Magic Link and Reset Password templates use direct `{{ .ConfirmationURL }}` links to the dedicated invitation/reset pages.
+- [x] Founder confirms the invitation and reset flows now work with the current templates.
+- [ ] Keep the separate Change Email Address callback/template under test; it uses the author portal's fragment-based confirmation gate.
 
-- [x] Inspect Auth logs for invalid/consumed one-time tokens and recovery email rate limiting.
-- [x] Add a non-redirecting confirmation gate and copyable verification link.
-- [x] Document fragment-based links for hosted Supabase email templates.
-- [ ] Update hosted Invite User, Magic Link and Reset Password templates to use `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}`.
-- [ ] Test with one fresh invite and one reset link; click Continue once and confirm the intended password form appears.
-- [ ] Wait at least 60 seconds between Auth email requests during tests.
+### Author onboarding Edge Function deployment — current live versions
 
-
-### Author onboarding Edge Function deployment — 2026-11-30
-
-- [x] Deploy `submit-book` v14 with mandatory account consent and test-email gate.
-- [x] Deploy `invite-author` v10 with fresh magic-link retry and pending-state retry.
-- [x] Verify both functions are ACTIVE and retain existing JWT verification settings.
-- [ ] Update hosted Supabase Auth Invite User, Magic Link, and Reset Password templates.
-- [ ] Deploy Firebase Hosting frontend after explicit founder approval.
-- [ ] Run one allowlisted author invitation setup test, password reset test, and admin resend tests.
-- [ ] Keep global invitation enablement disabled until founder approves wider rollout.
-
+- [x] `submit-book` v19 deployed and ACTIVE with mandatory consent enforcement and test-recipient gate.
+- [x] `invite-author` v13 deployed and ACTIVE with admin authentication, consent confirmation and strict test-recipient gate.
+- [x] `claim-author-account` v5 deployed and ACTIVE.
+- [x] Founder-tested invitation acceptance, password creation, password reset and sign-in.
+- [ ] Test admin resend/retry and verify actual inbox receipt.
+- [ ] Keep general invitation enablement disabled until the founder approves wider rollout.
 
 ### Author account email-change settings — 2026-11-30
 
 - [x] Add current sign-in email and change-email request UI to the author dashboard.
 - [x] Use Supabase Auth `updateUser` and redirect back to the author portal for confirmation.
 - [x] Preserve secure email-change verification; do not let the browser directly edit `authors.email`.
-- [x] Add a protected Auth trigger migration to synchronize `authors.email` after the Auth email actually changes.
-- [x] Document the fourth **Change Email Address** Auth email template and fragment-based confirmation gate.
-- [ ] Founder adds the fourth hosted Supabase Auth email template.
-- [ ] Review and approve migration `20261130170000_sync_author_email_after_auth_change.sql`; apply only after explicit approval.
-- [ ] Pull the branch, test account settings layout, request flow, both confirmation steps (if required), new-email sign-in, and preservation of existing submissions using only the approved test inbox.
-- [ ] Keep invitations allowlisted; no Firebase deployment, merge, or global invitation enablement without separate approval.
-
+- [x] Add a protected Auth trigger migration to synchronize `authors.email` after Auth confirms the change.
+- [x] Apply and verify the migration in the live database.
+- [ ] Add/confirm the fourth **Change Email Address** hosted Auth template.
+- [ ] Test Account Settings layout, email-change request, confirmation step(s), new-email sign-in, and preservation of existing submissions.
+- [ ] Keep invitations allowlisted; no general invitation enablement without separate founder approval.
 
 ### Author email synchronization — live database (2026-11-30)
 
@@ -330,8 +303,7 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Verified the live trigger definition and protected author update guard.
 - [x] Verified trigger function execution is not granted to anon/authenticated/public.
 - [x] Rollback-only integration test passed: a temporary Auth email update synchronized the linked author profile; transaction rollback left zero test Auth users.
-- [ ] Founder tests Account Settings UI locally after pulling the latest branch.
-- [ ] Separately approve Firebase frontend deployment before real email-change testing.
+- [ ] Founder tests Account Settings UI and real email-change confirmation flow using only the approved test inbox.
 
 
 ## Founder verification update — author onboarding (2026-11-30)
