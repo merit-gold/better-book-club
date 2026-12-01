@@ -213,3 +213,16 @@ The founder provided the current hosted Change Email Address template. The old t
 - Still required manually in Supabase Dashboard: enable **Email address changed notification** and paste/save both repository templates in their matching template slots.
 - Still required: fresh end-to-end test of new-inbox confirmation, old-inbox notification, new-email sign-in, author-profile synchronization and historical book/submission linkage.
 - No hosted Auth setting, production data, Firebase deployment, or branch merge was changed by these repository commits.
+
+
+## Founder-approved newsletter and Google Search milestones — 2026-12-01
+
+- Newsletter provider selected by founder: **GetResponse**.
+- Management model: **Hybrid** — BBC/Supabase owns subscriber records and provides admin CSV exports; GetResponse manages campaign creation, sending and reporting.
+- Newsletter is approved/planned but **not implemented**. Requirements are documented in `docs/NEWSLETTER_AND_GOOGLE_SEARCH_MILESTONES.md`. Build separate newsletter consent, double opt-in, secure unsubscribe/suppression reconciliation, admin-only subscriber management and active-confirmed CSV export. Do not build a BBC campaign editor/sender in the first release.
+- Keep existing Gmail SMTP for Supabase Auth/account messages. Resend is not required for this newsletter architecture.
+- Founder has asked to begin Google Search visibility work for `https://better-book-club.web.app/`.
+- Task 003 SEO source changes now add canonical URLs and social metadata to the public static pages, dynamic metadata/canonical URLs and Book structured data to book detail pages, and dynamic collection metadata/canonicals. The homepage now includes Organization and WebSite JSON-LD.
+- Added root `robots.txt` and `sitemap.xml`. Sitemap currently lists stable public pages and selected collection routes only; dynamic book URL sitemap coverage/pre-rendering remains a follow-up because public book records are loaded from Supabase at runtime.
+- Journal and author submission pages are marked `noindex,follow` while the journal has no substantive published articles and the submission form is utility content. Admin and author portal already carry noindex directives.
+- These are **repository/branch changes only**. Firebase Hosting has not been deployed, Google Search Console has not been verified, and the sitemap has not been submitted. Do not claim the live website is indexed or searchable until the founder approves deployment and Search Console checks are completed.
