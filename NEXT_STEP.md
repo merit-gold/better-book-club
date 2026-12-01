@@ -11,7 +11,7 @@
 - The earlier `permission denied for table book_submissions` symptom has stopped. The founder suspects an admin session in the same browser profile was being reused during author testing. Treat this as resolved unless it returns; use separate browser profiles for simultaneous admin and author QA.
 - The author account checkbox is **compulsory**. The public form and deployed `submit-book` v19 both enforce it; no unchecked/no-account submission route is supported.
 - Live Supabase Edge Functions: `submit-book` v19, `invite-author` v13, and `claim-author-account` v5 — all ACTIVE.
-- Invitations remain in strict test-recipient mode. Do not enable general author invitations until the founder explicitly approves the wider rollout.
+- Founder has explicitly approved opening author invitations to all eligible authors. Task 003 source changes remove the single-test-recipient gate; deploy and verify the updated Edge Functions before public launch.
 - The author email synchronization migration is applied and verified in the live database. The Account Settings email-change UI/template still needs an end-to-end test.
 - The book-cover publishing privilege migration is applied; the live grants were verified. Catalogue lifecycle browser regression remains open.
 - Reader-interest and contact forms, Turnstile-backed validation, private storage and admin inboxes are implemented; end-to-end browser tests remain open.
