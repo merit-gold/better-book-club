@@ -72,3 +72,34 @@ Repository changes are committed to `task-003/immersive-homepage-redesign`: the 
 Before testing, complete the manual Supabase Dashboard steps: enable **Email address changed notification**, copy/save `supabase/templates/email_change.html` into **Change Email Address**, and copy/save `supabase/templates/email_changed_notification.html` into **Email address changed notification**. Secure email change is already OFF per founder confirmation.
 
 Then request a fresh email change and verify one link arrives at the new address, the old address receives only a notification, the new address can sign in with the existing password, and all existing author books/submissions remain linked. No Firebase deployment or merge to main without explicit founder approval.
+
+
+## New founder-approved milestones — 2026-12-01
+
+Read `docs/NEWSLETTER_AND_GOOGLE_SEARCH_MILESTONES.md` for the full implementation specification.
+
+### Newsletter — approved, not implemented
+
+- Provider: **GetResponse**.
+- Management: **Hybrid** — BBC/Supabase manages subscriber data and CSV exports; GetResponse manages campaign creation, sending and reporting.
+- Keep newsletter signup consent separate from author account/submission consent.
+- Build double opt-in, secure unsubscribe, suppression reconciliation, admin-only subscriber management and active-confirmed CSV export.
+- Keep Gmail SMTP for Supabase Auth/account emails. Resend is not required.
+- Do not build a BBC campaign editor or campaign sender in the first newsletter release.
+- Do not send campaigns or purchase a provider plan without explicit founder approval.
+
+### Google Search visibility — current active priority
+
+The founder wants Better Book Club to become discoverable through Google Search.
+
+- Known hosted URL: `https://better-book-club.web.app/` (Firebase Hosting; no custom domain is currently confirmed).
+- Begin technical SEO work on the Task 003 branch: audit and improve unique page titles/descriptions, canonical and social metadata; add root `robots.txt`; add a valid sitemap containing only public index-worthy URLs; review structured data and internal crawlable links.
+- Audit the dynamic collection and book-detail pages. They currently depend on client-side JavaScript/Supabase data; assess whether pre-rendering or server-side metadata is needed for reliable book-level indexing.
+- Preserve the public catalogue filter: only approved, published, non-deleted books may be exposed. Never put admin, author portal, account, submission, private or unpublished URLs/data in the sitemap.
+- Prepare Google Search Console URL-prefix verification for `https://better-book-club.web.app/` and sitemap submission after the SEO files are deployed.
+- Repository edits do not make the live website searchable until the founder approves and deploys them. Do not claim Search Console verification, sitemap submission, indexing or ranking before it is actually completed.
+- No Firebase Hosting deployment or merge to `main` without explicit founder approval.
+
+### Immediate next task
+
+Proceed with the SEO source audit and safe technical SEO improvements on the approved Task 003 branch. Report code changes and static checks separately from founder-only Search Console and deployment actions. Newsletter implementation follows as a separate milestone.
