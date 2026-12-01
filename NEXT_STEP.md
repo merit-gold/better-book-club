@@ -63,3 +63,12 @@ The frontend repair and repository email template are committed to Task 003. Bef
 5. Verify the new email appears in Account Settings, the author can sign in with it, and all existing books/submissions remain linked.
 
 The prior confirmation links should not be reused. This item remains open until the founder confirms the full hosted flow passes.
+
+
+## Revised immediate next action — single-confirm email change
+
+Repository changes are committed to `task-003/immersive-homepage-redesign`: the new-address confirmation template now describes one confirmation only, the old-address notification template has been added, and author-portal messaging has been updated.
+
+Before testing, complete the manual Supabase Dashboard steps: enable **Email address changed notification**, copy/save `supabase/templates/email_change.html` into **Change Email Address**, and copy/save `supabase/templates/email_changed_notification.html` into **Email address changed notification**. Secure email change is already OFF per founder confirmation.
+
+Then request a fresh email change and verify one link arrives at the new address, the old address receives only a notification, the new address can sign in with the existing password, and all existing author books/submissions remain linked. No Firebase deployment or merge to main without explicit founder approval.
