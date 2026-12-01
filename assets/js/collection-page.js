@@ -22,7 +22,7 @@
   title.textContent = config.title;
   description.textContent = config.description;
   document.title = config.title + " — Better Book Club";
-  const pageUrl = new URL(window.location.href); pageUrl.searchParams.set("collection", key); pageUrl.hash = "";
+  const pageUrl = new URL(window.location.pathname, window.location.origin); pageUrl.searchParams.set("collection", key);
   let canonical = document.head.querySelector('link[rel="canonical"]');
   if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
   canonical.href = pageUrl.href;
