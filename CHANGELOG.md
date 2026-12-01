@@ -716,3 +716,13 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Standardized the email-change callback path and added the dedicated repository template `supabase/templates/email_change.html`.
 - JavaScript syntax checks passed for the updated author portal and its inline URL parser.
 - Hosted Supabase Change Email Address template still needs to be manually replaced, and the updated Firebase frontend still needs deployment and a fresh end-to-end test. No production deployment, Supabase dashboard setting change, or account email change was performed.
+
+
+## 2026-12-01 — Simplified author email change
+
+- Updated the author portal's email-change request and callback messaging for one confirmation link sent to the new address.
+- Reworked the Change Email Address template to explain that the previous address receives an informational security notice, not a second confirmation request.
+- Added `supabase/templates/email_changed_notification.html` for the old-address security notification.
+- Recorded the required Supabase Dashboard configuration: Secure email change OFF and Email address changed notification ON.
+- Hosted Supabase notification toggle and template changes remain a manual Dashboard task; this commit does not change hosted Auth settings or deploy the site.
+- Fresh end-to-end testing remains required before release.
