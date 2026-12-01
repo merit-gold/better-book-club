@@ -62,3 +62,15 @@ Be honest about limitations. Do not mark work complete merely because code has b
 ## 6. Current continuity rule
 
 The GitHub repository and `PROJECT_EXECUTION_CHECKLIST.md` are the primary continuity records. Keep work on the founder-approved task branch. Do not merge or deploy without explicit approval.
+
+
+## 7. Newly approved milestones — 2026-12-01
+
+Read `docs/NEWSLETTER_AND_GOOGLE_SEARCH_MILESTONES.md` before starting newsletter or SEO work.
+
+- Newsletter provider is **GetResponse**.
+- Newsletter management model is **Hybrid**: BBC/Supabase owns subscriber records and admin CSV exports; GetResponse handles campaigns and delivery.
+- Newsletter is approved/planned but not implemented. Keep newsletter consent separate from author submission/account consent. Implement double opt-in, secure unsubscribe/suppression reconciliation, admin-only subscriber management and active-only CSV export. Do not build a BBC campaign editor/sender in the first release.
+- Keep current Gmail SMTP for Supabase Auth emails. Resend is not required for this newsletter plan.
+- Founder has asked to begin Google search visibility work for the current Firebase Hosting URL `https://better-book-club.web.app/`. Add SEO foundations on Task 003, inspect dynamic book/collection pages carefully, and prepare Google Search Console verification/sitemap steps.
+- Do not deploy Firebase Hosting, merge to `main`, purchase services, send campaigns, or change production data/configuration without explicit founder approval.
