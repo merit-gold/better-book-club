@@ -255,7 +255,7 @@ Goal: accept free book submissions securely, store them privately for editorial 
 
 ## Secure author invitations
 
-- [x] Make author account invitation consent optional; book submission remains available when unchecked.
+- [x] Require author account invitation consent; submission is blocked unless the checkbox is checked.
 - [x] Add private invitation status tracking and attempt/error metadata.
 - [x] Add secure server-side admin invitation and author account-claim functions to the branch.
 - [x] Require an author-profile link before author dashboard data is shown.
@@ -279,7 +279,7 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] After account creation, claim author profile and return to sign-in.
 - [x] After password reset, return to sign-in without running invitation claim.
 - [x] Show consent-aware submission success card with no-resubmission guidance.
-- [x] Make account-creation consent optional in the branch's submission Edge Function.
+- [x] Require account-creation consent in the submission form, browser handler, and Edge Function.
 - [x] Replace existing-invite resend implementation with a one-time magic-link setup request and honest admin status copy.
 - [x] Document hosted Supabase email templates and copy-link fallback in `docs/AUTHOR_EMAIL_TEMPLATES.md`.
 - [ ] Update hosted Supabase Auth Invite, Magic Link, and Recovery email templates.
@@ -301,7 +301,7 @@ Goal: accept free book submissions securely, store them privately for editorial 
 
 ### Author onboarding Edge Function deployment — 2026-11-30
 
-- [x] Deploy `submit-book` v14 with optional account consent and test-email gate.
+- [x] Deploy `submit-book` v14 with mandatory account consent and test-email gate.
 - [x] Deploy `invite-author` v10 with fresh magic-link retry and pending-state retry.
 - [x] Verify both functions are ACTIVE and retain existing JWT verification settings.
 - [ ] Update hosted Supabase Auth Invite User, Magic Link, and Reset Password templates.
@@ -332,3 +332,31 @@ Goal: accept free book submissions securely, store them privately for editorial 
 - [x] Rollback-only integration test passed: a temporary Auth email update synchronized the linked author profile; transaction rollback left zero test Auth users.
 - [ ] Founder tests Account Settings UI locally after pulling the latest branch.
 - [ ] Separately approve Firebase frontend deployment before real email-change testing.
+
+
+## Founder verification update — author onboarding (2026-11-30)
+
+The founder confirms that invitation acceptance, password creation, password reset, and normal sign-in now work. The live Supabase project confirms `submit-book` v19, `invite-author` v13, and `claim-author-account` v5 are ACTIVE.
+
+- [x] Invitation link opens the author account setup flow.
+- [x] Author can create a password and complete account activation.
+- [x] Password reset flow works.
+- [x] Author can sign in after account setup/reset.
+- [x] Submission account-consent checkbox is required in HTML.
+- [x] Deployed `submit-book` v19 rejects missing account consent and records the consent timestamp.
+- [x] Strict test-recipient restriction remains enforced in the submission and admin invitation functions.
+- [ ] Founder verifies unchecked-consent rejection in the browser and tests the valid submission path.
+- [ ] Test admin resend/retry from both admin entry points and verify actual inbox receipt.
+- [ ] Test author-only dashboard isolation and admin-only account denial.
+- [ ] Test Account Settings email change; the fourth Change Email Address template remains unverified.
+- [ ] Complete catalogue lifecycle, reader/contact inbox, responsive and accessibility regression tests.
+- [ ] Keep general author invitations disabled until the founder explicitly approves public rollout.
+
+### Live database corrections
+
+- [x] Confirmed the book-cover publishing privilege migration is present in live migration history.
+- [x] Verified `service_role` SELECT on `admin_members` and SELECT/UPDATE on `books`.
+- [x] Confirmed the author email synchronization migration is present in live migration history.
+- [ ] Review Supabase warning: leaked-password protection is disabled.
+- [ ] Review duplicate equivalent indexes on `public.books`.
+- [ ] Review multiple permissive RLS policy warnings without weakening authorization.
