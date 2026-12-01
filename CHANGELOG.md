@@ -688,3 +688,15 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Added an explicit admin confirmation step before sending an account invitation for an author who did not opt in during submission.
 - Added branded invitation, magic-link, and recovery email templates with the secure URLs hidden behind clear action links. These templates still need to be copied into Supabase Dashboard → Authentication → Email Templates; see `AUTH_EMAIL_TEMPLATES.md`.
 - Deployed Supabase Edge Functions: `submit-book` v18 and `invite-author` v13. Firebase Hosting still needs the updated branch files deployed.
+
+
+## 2026-11-30 — Founder-confirmed author onboarding and documentation reconciliation
+
+- Founder confirmed the author invitation link, account password creation, password reset, and sign-in work end to end.
+- Verified live Supabase Edge Functions: `submit-book` v19, `invite-author` v13, and `claim-author-account` v5 are ACTIVE.
+- Confirmed mandatory author-account consent is enforced by the deployed `submit-book` function; missing consent is rejected and accepted submissions record the consent timestamp.
+- Confirmed the book-cover publishing privilege migration and author email synchronization migration are present in live migration history; verified the expected `service_role` table grants for publishing.
+- Updated project status, next steps, and execution checklist to remove stale statements that invitations are deferred, consent is optional, or the migrations remain unapplied.
+- Kept the strict test-recipient invitation restriction in place. General author invitation rollout is not approved.
+- Remaining checks: unchecked-consent browser test, admin resend from both entry points, author/admin session isolation, Account Settings email change, catalogue lifecycle browser regression, reader/contact inbox tests, responsive/accessibility QA, and newsletter implementation.
+- Supabase project warnings recorded for follow-up: leaked-password protection disabled, duplicate books index, and multiple permissive RLS policies.
