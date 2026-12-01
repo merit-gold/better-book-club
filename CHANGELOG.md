@@ -700,3 +700,11 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - Kept the strict test-recipient invitation restriction in place. General author invitation rollout is not approved.
 - Remaining checks: unchecked-consent browser test, admin resend from both entry points, author/admin session isolation, Account Settings email change, catalogue lifecycle browser regression, reader/contact inbox tests, responsive/accessibility QA, and newsletter implementation.
 - Supabase project warnings recorded for follow-up: leaked-password protection disabled, duplicate books index, and multiple permissive RLS policies.
+
+
+## 2026-12-01 — Founder reports 17-point regression checklist passed
+
+- Founder reports all 17 interactive checklist items passed, including author onboarding, mandatory consent, submission and duplicate-email handling, dashboard status, admin invitation/resend, moderation actions, catalogue placement, cover display, reader/contact forms, responsive review, and basic account/session privacy.
+- The earlier `permission denied for table book_submissions` message is no longer occurring. The founder suspects the same browser profile was being used for an admin session and author testing; no database permission changes were made for this symptom. Use separate browser profiles for concurrent role testing.
+- Remaining work is narrowed to the detailed checks not explicitly covered by the 17 items: both admin resend entry points and actual inbox receipt, admin-only author-dashboard denial, Account Settings email change, full catalogue lifecycle/public visibility, admin inbox privacy, collection-route/accessibility QA, Supabase warning review, newsletter, and release/deployment parity.
+- Author invitations remain restricted to the configured test recipient; wider rollout still requires explicit founder approval.
