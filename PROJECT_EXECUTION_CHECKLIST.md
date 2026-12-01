@@ -3,7 +3,7 @@
 **Working branch:** `task-003/immersive-homepage-redesign`  
 **Working rule:** ChatGPT coordinates and implements directly. Do not hand work to Claude. Keep changes scoped, inspect before editing, test before marking complete, and do not merge this branch into `main` without explicit approval.
 
-This checklist records the founder-approved remaining work. It is a living execution record, not a claim that no other issues will be found; the full-site audit may add smaller fixes.
+This checklist records the founder-approved remaining work. It is a living execution record, not a claim that no other issues will be found; the full-site audit may add smaller fixes. Historical dated progress notes below preserve earlier states; the current Part A section and the latest Founder verification update supersede older conflicting notes.
 
 ## 2026-11-30 — Admin-to-public catalogue audit
 
