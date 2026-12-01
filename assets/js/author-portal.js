@@ -10,17 +10,33 @@
   let authAction=window.bbcAuthAction||"";
   let passwordAction=authAction==="recovery"?"recovery":(["invite","signup","magiclink"].includes(authAction)?"invite":"");
   const showEmailLinkGate=()=>{
-    const gate=$("portal-email-link-gate"),raw=window.bbcConfirmationUrl;
+    const gate=$("portal-email-link-gate"),raw=String(window.bbcConfirmationUrl||"").trim();
+    const link=$("portal-confirm-link"),field=$("portal-confirm-url"),copy=$("portal-copy-confirm-link");
+    gate.hidden=false;auth.hidden=true;$("portal-dashboard").hidden=true;
     try{
+      if(!raw)throw new Error("The confirmation email did not include its secure verification link. Please request a fresh email change from the live BBC website.");
       const target=new URL(raw);
-      if(target.origin!=="https://bocofanmzeskcpodfamo.supabase.co"||target.pathname!=="/auth/v1/verify")throw new Error("This does not look like a valid Better Book Club verification link.");
-      gate.hidden=false;auth.hidden=true;$("portal-dashboard").hidden=true;
-      $("portal-confirm-link").href=target.toString();$("portal-confirm-url").value=target.toString();
-      $("portal-copy-confirm-link").addEventListener("click",async()=>{
+      if(target.origin!=="https://bocofanmzeskcpodfamo.supabase.co"||target.pathname!=="/auth/v1/verify")
+        throw new Error("This is not a valid Better Book Club verification link. Please open the latest confirmation email.");
+      if(target.searchParams.get("type")!=="email_change"||!(target.searchParams.get("token")||target.searchParams.get("token_hash")))
+        throw new Error("This email-change link is incomplete or has expired. Please request a fresh email change.");
+      const callbackValue=target.searchParams.get("redirect_to");
+      if(callbackValue){
+        const callback=new URL(callbackValue);
+        if(callback.pathname!=="/pages/author-portal.html"||callback.searchParams.get("auth_action")!=="email_change")
+          throw new Error("This confirmation link does not return to the BBC author account page. Please request a fresh email change.");
+      }
+      link.href=target.toString();link.removeAttribute("aria-disabled");link.removeAttribute("tabindex");
+      field.value=target.toString();copy.disabled=false;
+      copy.addEventListener("click",async()=>{
         try{await navigator.clipboard.writeText(target.toString());say($("portal-link-gate-message"),"Secure link copied. Paste it into your browser address bar.","success");}
-        catch{$("portal-confirm-url").focus();$("portal-confirm-url").select();say($("portal-link-gate-message"),"Select and copy the highlighted secure link, then paste it into your browser address bar.","success");}
-      },{once:true});
-    }catch(error){gate.hidden=false;auth.hidden=true;$("portal-dashboard").hidden=true;say($("portal-link-gate-message"),error.message,"error");}
+        catch{field.focus();field.select();say($("portal-link-gate-message"),"Select and copy the highlighted secure link, then paste it into your browser address bar.","success");}
+      });
+    }catch(error){
+      link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.setAttribute("tabindex","-1");
+      field.value="";copy.disabled=true;
+      say($("portal-link-gate-message"),error.message||"We couldn't read this verification link. Please request a fresh email change.","error");
+    }
   };
   const showDashboard=()=>{auth.hidden=true;$("portal-dashboard").hidden=false;loadDashboard();};
   const enterAuthorPortal=async(candidate)=>{
@@ -154,7 +170,7 @@
     if(!nextEmail)return say($("portal-email-change-message"),"Enter the new email address you want to use.","error");
     if(nextEmail===String(user.email||"").toLowerCase())return say($("portal-email-change-message"),"That is already your current sign-in email address.","error");
     const button=$("portal-email-change-submit");button.disabled=true;
-    const redirect=new URL(location.pathname,location.origin);redirect.searchParams.set("auth_action","email_change");
+    const redirect=new URL("/pages/author-portal.html",location.origin);redirect.searchParams.set("auth_action","email_change");
     const {error}=await client.auth.updateUser({email:nextEmail},{emailRedirectTo:redirect.toString()});
     button.disabled=false;
     if(error)return say($("portal-email-change-message"),error.message||"We couldn't request the email change. Please try again later.","error");
