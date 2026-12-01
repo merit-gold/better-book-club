@@ -708,3 +708,11 @@ Separated the catalogue lifecycle actions. Archive now keeps books publicly publ
 - The earlier `permission denied for table book_submissions` message is no longer occurring. The founder suspects the same browser profile was being used for an admin session and author testing; no database permission changes were made for this symptom. Use separate browser profiles for concurrent role testing.
 - Remaining work is narrowed to the detailed checks not explicitly covered by the 17 items: both admin resend entry points and actual inbox receipt, admin-only author-dashboard denial, Account Settings email change, full catalogue lifecycle/public visibility, admin inbox privacy, collection-route/accessibility QA, Supabase warning review, newsletter, and release/deployment parity.
 - Author invitations remain restricted to the configured test recipient; wider rollout still requires explicit founder approval.
+
+## 2026-12-01 — Author Account Settings email-change repair
+
+- Corrected the author portal's confirmation-link parser to decode the URL-encoded Supabase confirmation URL supplied in the email fragment.
+- Added strict validation for the Supabase Auth verification origin/path, email-change type, token presence, and author-portal callback before enabling the Continue or copy actions. Invalid/missing links no longer leave a misleading placeholder link active.
+- Standardized the email-change callback path and added the dedicated repository template `supabase/templates/email_change.html`.
+- JavaScript syntax checks passed for the updated author portal and its inline URL parser.
+- Hosted Supabase Change Email Address template still needs to be manually replaced, and the updated Firebase frontend still needs deployment and a fresh end-to-end test. No production deployment, Supabase dashboard setting change, or account email change was performed.
