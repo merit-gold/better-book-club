@@ -369,3 +369,32 @@ Founder-reported completion does not automatically close narrower checks not exp
 - [ ] Copy/save both repository templates into the matching hosted Supabase template slots.
 - [ ] Run fresh end-to-end email-change test and verify new-email sign-in plus author/submission continuity.
 - [ ] Do not merge/deploy until the founder approves.
+
+
+## Google Search visibility — initial technical SEO work (2026-12-01)
+
+- [x] Record current Firebase Hosting origin: `https://better-book-club.web.app/`.
+- [x] Audit the homepage and primary public page metadata.
+- [x] Add canonical URLs and consistent social metadata to static public pages.
+- [x] Add homepage Organization and WebSite structured data using only verified BBC identity details.
+- [x] Add dynamic title, description, canonical and Open Graph metadata for collection pages.
+- [x] Add dynamic book title/description/canonical/Open Graph metadata and truthful Book JSON-LD for public book details.
+- [x] Add root `robots.txt` and `sitemap.xml` for stable public URLs.
+- [x] Keep author portal and admin noindex; mark empty Club Journal and author submission utility page noindex until content/use warrants indexing.
+- [ ] Run full HTML/JavaScript/XML validation and browser rendering tests for dynamic metadata.
+- [ ] Decide and implement dynamic sitemap coverage for currently published Supabase book records; consider pre-rendering/server-rendering if Google does not reliably index JS-loaded book pages.
+- [ ] Founder approves Firebase Hosting deployment of the SEO changes.
+- [ ] Founder verifies the URL-prefix property in Google Search Console for `https://better-book-club.web.app/`.
+- [ ] Submit `https://better-book-club.web.app/sitemap.xml` in Search Console after deployment.
+- [ ] Inspect homepage, key public pages and representative book pages; monitor indexing/crawl reports. Google indexing and ranking are not guaranteed.
+
+## Newsletter — founder decision (2026-12-01)
+
+- [x] Provider selected: GetResponse.
+- [x] Management model selected: Hybrid — BBC/Supabase manages subscribers and CSV exports; GetResponse sends campaigns.
+- [x] Document separate newsletter consent, double opt-in, unsubscribe/suppression reconciliation, admin subscriber list and active-only CSV export.
+- [ ] Implement newsletter schema and RLS after current priority and a fresh Supabase inspection.
+- [ ] Implement public signup, confirmation and unsubscribe.
+- [ ] Implement admin subscriber management and secure CSV export.
+- [ ] Test manual GetResponse import and unsubscribe reconciliation.
+- [ ] Evaluate API/webhook sync only after manual workflow is stable and with founder approval.
