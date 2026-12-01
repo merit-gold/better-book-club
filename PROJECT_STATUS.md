@@ -20,8 +20,8 @@
 
 | Workstream | Current status | Remaining work |
 |---|---|---|
-| Author submissions | Mandatory-consent submission flow is implemented; founder reports successful submission, duplicate-email testing, and correct author status display | Additional identity/failure-path regression where needed; preserve invitation test-recipient gate |
-| Author invitations | Invitation acceptance, password reset, sign-in, admin invitation consent and resend are founder-reported working; live functions are active | Verify resend from both admin entry points and actual inbox receipt; keep strict test-recipient gate; no wider rollout without approval |
+| Author submissions | Mandatory-consent submission flow is implemented; founder reports successful submission, duplicate-email testing, and correct author status display | Additional identity/failure-path regression where needed; deploy and verify the newly approved public invitation flow |
+| Author invitations | Invitation acceptance, password reset, sign-in, admin invitation consent and resend are founder-reported working; live functions are active | Verify resend from both admin entry points and actual inbox receipt after deploying the updated functions; broad invitations are founder-approved |
 | Reader interest | Implemented; founder reports reader-facing form works | Verify submitted records appear in the correct admin inbox and remain private |
 | General contact | Implemented; founder reports contact form works | Verify submitted records appear in the correct admin inbox and remain private; email notifications intentionally disabled |
 | Newsletter | Approved and queued | Not started; implement only after the public intake and consent workflows are settled |
@@ -84,7 +84,7 @@ Still required:
 
 ## Immediate next step
 
-Follow `NEXT_STEP.md` and `PROJECT_EXECUTION_CHECKLIST.md`. Keep all changes on the active Task 003 branch. Do not merge to `main`, deploy Firebase Hosting, send emails/campaigns, enable author invitations, or alter real production records without explicit founder approval.
+Follow `NEXT_STEP.md` and `PROJECT_EXECUTION_CHECKLIST.md`. Keep all changes on the active Task 003 branch. Do not merge to `main`, deploy Firebase Hosting, send campaigns, or alter real production records without explicit founder approval. Public author invitations are approved in principle; deploy the updated invitation functions only after production URL and Auth redirect configuration are confirmed.
 
 ## Historical record
 
@@ -158,7 +158,7 @@ Founder-confirmed end-to-end checks: invitation link, password creation/acceptan
 - `invite-author` v13 — ACTIVE, `verify_jwt=true`
 - `claim-author-account` v5 — ACTIVE, `verify_jwt=true`
 
-The Task 003 source now removes the single-test-recipient restriction from public submissions and admin invitations. Public invitations still require explicit account consent, successful Turnstile verification, a valid email, and the existing secure invitation/claim flow. The updated Edge Functions must be deployed and tested before the public site is launched. The global invitation flag cannot bypass that gate. The live secret values were not read, so the founder should confirm the test-mode setting and allowlisted inbox remain intentional before further testing.
+The Task 003 source now removes the single-test-recipient restriction from public submissions and admin invitations. Public invitations still require explicit account consent, successful Turnstile verification, a valid email, and the existing secure invitation/claim flow. The updated Edge Functions are committed but not deployed; the live functions remain restricted until their versions are updated. Confirm the production Firebase URL, Supabase Site URL, redirect URLs and allowed origins before deployment.
 
 ## Author account settings — email change
 
