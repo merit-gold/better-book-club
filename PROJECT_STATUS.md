@@ -1,6 +1,6 @@
 # Better Book Club — Project Status
 
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-01  
 **Active branch:** `task-003/immersive-homepage-redesign`  
 **Repository:** https://github.com/merit-gold/better-book-club
 
@@ -20,12 +20,12 @@
 
 | Workstream | Current status | Remaining work |
 |---|---|---|
-| Author submissions | Mandatory-consent submission flow is implemented; deployed `submit-book` v19 enforces consent server-side | Browser QA for unchecked-consent rejection, signed-in/different-email, duplicate/existing-author and failure paths |
-| Author invitations | Invitation acceptance, password reset and sign-in are founder-confirmed working; live functions are active | Keep strict test-recipient gate; finish resend, required-consent, author-dashboard access and rollout QA before wider invitations |
-| Reader interest | Implemented with private storage, Turnstile-backed server validation, and admin inbox | Local browser end-to-end test |
-| General contact | Implemented with private storage, Turnstile-backed server validation, and admin inbox | Local browser end-to-end test; email notifications intentionally disabled |
+| Author submissions | Mandatory-consent submission flow is implemented; founder reports successful submission, duplicate-email testing, and correct author status display | Additional identity/failure-path regression where needed; preserve invitation test-recipient gate |
+| Author invitations | Invitation acceptance, password reset, sign-in, admin invitation consent and resend are founder-reported working; live functions are active | Verify resend from both admin entry points and actual inbox receipt; keep strict test-recipient gate; no wider rollout without approval |
+| Reader interest | Implemented; founder reports reader-facing form works | Verify submitted records appear in the correct admin inbox and remain private |
+| General contact | Implemented; founder reports contact form works | Verify submitted records appear in the correct admin inbox and remain private; email notifications intentionally disabled |
 | Newsletter | Approved and queued | Not started; implement only after the public intake and consent workflows are settled |
-| Website corrections | Implemented on Task 003 branch | Local browser and visual QA across desktop/mobile and admin |
+| Website corrections | Implemented on Task 003 branch; founder reports desktop/mobile checks completed | Remaining collection-route, accessibility/keyboard, image and admin visual regression checks |
 | Cover rights | Rights-clearance workflow and publication guard exist | Imported books remain unpublished until each cover is cleared with evidence |
 | Hosting | Founder confirms the current hosted author account flow is operational; local emulator remains available | Confirm the deployed site matches the active branch and retain founder approval for any main-branch merge or release change |
 
@@ -175,6 +175,12 @@ New author invitations remain restricted by the exact configured test-recipient 
 - The sync trigger function is not executable by `anon`, `authenticated`, or `public`; it runs only through the database trigger.
 - No real author, submission, or invitation data was modified by the test. Firebase frontend is not deployed. Public invitations remain restricted to the existing test allowlist.
 
+## Founder regression update — 2026-12-01
+
+The founder reports all 17 items in the interactive testing checklist completed, including invitation/password/reset/sign-in, required consent enforcement, book submission, duplicate-email testing, author status display, admin invitation/resend, submission moderation and catalogue placement, cover display, reader/contact forms, responsive checks, and account access/session privacy. The earlier `permission denied for table book_submissions` symptom is no longer occurring. The founder believes an admin session in the same browser profile was interfering with author testing; treat this as a resolved test-session mix-up unless it recurs. A single Supabase browser storage context generally represents one active user session per project, so use separate browser profiles for simultaneous admin and author testing.
+
+This report does not by itself verify every detailed subtest in the execution plan: resend from both separate admin entry points and inbox receipt, admin-only dashboard denial, Account Settings email change, full publish/unpublish/archive/restore lifecycle, private admin inbox record visibility, keyboard/accessibility checks, or deployment parity remain separately tracked below.
+
 ## Latest live verification — 2026-11-30
 
 The founder confirms the current author onboarding experience works: invitation email/link, password setup, password reset, and sign-in. This supersedes earlier notes that described invitations as deferred or the consent checkbox as optional.
@@ -185,7 +191,7 @@ Live Supabase checks performed during this documentation review:
 - Migration `20261130111555_grant_book_cover_publishing_privileges` is present in live migration history. Live grants confirm `service_role` has SELECT on `admin_members` and SELECT/UPDATE on `books`.
 - The author email synchronization migration is also present in live migration history.
 
-Remaining work is not the basic invite/reset/login path. It is the required-consent and author-session regression tests, resend-path checks, Account Settings email-change test, catalogue lifecycle/browser QA, reader/contact inbox tests, and newsletter implementation.
+Remaining work is not the basic invitation/reset/login or core submission path. It is the Account Settings email-change test, detailed catalogue lifecycle/browser QA, admin inbox privacy verification, remaining responsive/accessibility/collection-route QA, newsletter implementation, security-warning review, and release/deployment parity.
 
 Supabase project warnings to review:
 - Leaked-password protection is disabled.
