@@ -45,3 +45,15 @@ The fourth **Change Email Address** Auth template is documented in `docs/AUTHOR_
 ## Delivery note
 
 A successful Supabase Auth response confirms that Supabase accepted the request, not that the email reached the inbox. During controlled tests, check the actual inbox and spam/junk folders. Avoid repeated requests: one-time links can expire or be consumed, and Auth has rate limits.
+
+## Change Email Address — updated implementation (2026-12-01)
+
+The fourth hosted Auth template is required for Account Settings email changes. The current implementation uses a two-step confirmation gate so email-security scanners do not automatically consume the one-time Supabase verification URL.
+
+- Repository template: `supabase/templates/email_change.html`
+- Hosted template: **Supabase Dashboard → Authentication → Email Templates → Change Email Address**
+- The action link uses `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL | urlquery }}`. The confirmation URL is URL-encoded before being placed in the fragment; the author portal decodes it and validates the exact Supabase Auth verification host, path, `type=email_change`, token presence, and BBC callback path before enabling Continue.
+- The author portal uses the current site origin for `emailRedirectTo`, so production requests return to the production Firebase Hosting origin. Local emulator tests return to the local origin and are only valid while that exact emulator host/port is running.
+- The portal must never update `authors.email` directly. The protected Auth-to-author synchronization trigger remains responsible for updating the linked author profile after Supabase completes verification.
+
+**Manual hosted setup still required:** copy the complete contents of `supabase/templates/email_change.html` into the hosted Change Email Address template and save. GitHub commits do not update hosted Supabase templates. Then deploy the Task 003 frontend branch to the intended test/production Hosting target before running a new test. Do not reuse old one-time links; request a fresh email change after both the hosted template and frontend are updated.
