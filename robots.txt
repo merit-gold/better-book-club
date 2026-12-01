@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://better-book-club.web.app/sitemap.xml
