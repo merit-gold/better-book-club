@@ -231,3 +231,18 @@ The newsletter is a future distinct workflow. Do not build newsletter campaign o
 - The author submission invitation should be the third content section on the For Authors page, immediately after the introduction and principles.
 - Admin-created posts are published to the public Club Journal page. Draft, unpublished, archived, and deleted posts are not publicly displayed.
 
+
+
+## Newsletter provider and management model — 2026-12-01
+
+**Status: Founder-approved**
+
+- Provider: GetResponse.
+- Management model: Hybrid — BBC owns and manages subscriber records in Supabase and exports eligible active subscribers as CSV; GetResponse manages newsletter campaign creation, delivery and reporting.
+- Keep newsletter consent separate from author account/submission consent.
+- Require clear opt-in, double confirmation, safe unsubscribe and suppression reconciliation before each manual import/export.
+- Existing Gmail SMTP remains for Supabase Auth/account messages. Resend is not part of the approved initial newsletter plan.
+- No BBC campaign editor/sender in the first release.
+- No paid plan purchase or campaign send without founder approval.
+
+See `docs/NEWSLETTER_AND_GOOGLE_SEARCH_MILESTONES.md` for the full implementation requirements.
