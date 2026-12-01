@@ -52,3 +52,14 @@
 - Do not send newsletter campaigns, merge to `main`, or change production records as test data without explicit founder approval.
 - Never expose Supabase service-role keys, SMTP credentials, Turnstile secrets, or other private values in source control or chat.
 - Supabase Auth accepting an email request is not proof of inbox delivery; verify actual receipt during controlled tests.
+
+## Immediate next action — finish Account Settings email change
+
+The frontend repair and repository email template are committed to Task 003. Before the next live test:
+1. Copy `supabase/templates/email_change.html` into Supabase Dashboard → Authentication → Email Templates → Change Email Address.
+2. Verify the exact Firebase Hosting Site URL and author-portal callback are allowed under Authentication → URL Configuration. Do not guess or substitute a localhost URL for the hosted production URL.
+3. Deploy the updated Task 003 frontend to the intended Firebase Hosting target (do not merge to `main` without founder approval).
+4. From the hosted author portal, request one fresh email change using the approved test account. Complete every confirmation email Supabase sends.
+5. Verify the new email appears in Account Settings, the author can sign in with it, and all existing books/submissions remain linked.
+
+The prior confirmation links should not be reused. This item remains open until the founder confirms the full hosted flow passes.
