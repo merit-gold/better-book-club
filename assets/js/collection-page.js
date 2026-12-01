@@ -22,6 +22,20 @@
   title.textContent = config.title;
   description.textContent = config.description;
   document.title = config.title + " — Better Book Club";
+  const pageUrl = new URL(window.location.href); pageUrl.searchParams.set("collection", key); pageUrl.hash = "";
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+  canonical.href = pageUrl.href;
+  const setMeta = (selector, attribute, value) => {
+    let node = document.head.querySelector(selector);
+    if (!node) { node = document.createElement("meta"); node.setAttribute(attribute, selector.includes("property=") ? selector.match(/property="([^"]+)"/)[1] : selector.match(/name="([^"]+)"/)[1]); document.head.appendChild(node); }
+    node.setAttribute("content", value);
+  };
+  setMeta('meta[name="description"]', "name", config.description);
+  setMeta('meta[property="og:title"]', "property", document.title);
+  setMeta('meta[property="og:description"]', "property", config.description);
+  setMeta('meta[property="og:url"]', "property", pageUrl.href);
+  setMeta('meta[property="og:type"]', "property", "website");
   document.querySelectorAll(".collection-nav a").forEach(link => {
     if (new URL(link.href).searchParams.get("collection") === key) link.setAttribute("aria-current", "page");
   });
