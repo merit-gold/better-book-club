@@ -9,7 +9,7 @@ These templates are the actual email messages sent by Supabase Auth. They must b
 3. Open **Invite User**. Copy the matching subject below into the Subject field and the complete HTML block into the Message Body field. Save.
 4. Repeat for **Magic Link** and **Reset Password**, using each section's subject and complete HTML block. Save each one.
 5. Repeat for **Change Email Address**. This fourth template is used by Account Settings when an author changes their sign-in email.
-6. Do not change the confirmation-link format. The author portal relies on the fragment-based link gate shown below.
+6. Keep the link format appropriate to each template: Invite User, Magic Link, and Reset Password use the direct `{{ .ConfirmationURL }}` link; Change Email Address retains the fragment-based author-portal gate until separately tested.
 
 The founder has confirmed invitation acceptance and password reset work. Invite User, Magic Link, and Reset Password use the direct Supabase `{{ .ConfirmationURL }}` link shown in the matching files under `supabase/templates/`. The separate Change Email Address template still uses the author portal's fragment-based confirmation gate and requires its own end-to-end test.
 
@@ -72,7 +72,7 @@ This is the fourth template required for the author dashboard's Account Settings
 <p>You requested to change the email address for your Better Book Club author account.</p>
 <p><strong>New email address:</strong> {{ .NewEmail }}</p>
 <p>Use the secure link below to confirm this change:</p>
-<p><a href="{{ .ConfirmationURL }}">Confirm my new email address</a></p>
+<p><a href="{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL }}">Confirm my new email address</a></p>
 <p>Keep this link private. Depending on BBC's Supabase security settings, you may also receive a confirmation message at your current email address. Complete both confirmations if requested. Your sign-in email will not change until Supabase finishes verification.</p>
 <p>If you did not request this change, do not confirm it. Your current email address will remain in use. Contact Better Book Club if you are concerned about your account.</p>
 <p>Better Book Club</p>
