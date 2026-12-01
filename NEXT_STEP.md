@@ -21,7 +21,7 @@
 ## Immediate next actions
 
 1. **Author submission follow-up:** core submission and duplicate-email tests are founder-confirmed. Keep the required-consent enforcement; only repeat the unchecked-consent/server rejection test if it has not been directly verified or if the flow changes.
-2. **Email and invitation safety:** verify the test-mode secret and exact test recipient in Supabase Edge Function Secrets without sharing secret values. Founder reports admin invitation/resend works; still verify both separate resend entry points and actual inbox receipt. Keep the UI's request-accepted wording distinct from confirmed inbox delivery.
+2. **Email and invitation safety:** deploy the updated `submit-book` and `invite-author` functions after the final Firebase URL and Supabase redirect/origin settings are confirmed. Test invitations to at least two independent email addresses, including acceptance, password creation, sign-in, duplicate-email handling and admin resend. Keep request-accepted wording distinct from confirmed inbox delivery.
 3. **Author access control:** founder reports the author dashboard and account/session privacy checks work. Separately confirm admin-only account denial, sign-out/expired-session handling, and remember that one browser profile shares one active Supabase login session; use separate profiles for concurrent role testing.
 4. **Submission identity edge cases:** duplicate/existing-email behavior has been tested by the founder. If further regression is needed, test a linked author with the matching email and a different signed-in email using safe test identities.
 5. **Account Settings:** test the email-change request, confirmation email(s), sign-in with the new address, and preservation of historical submissions. The fourth Change Email Address template has not been confirmed by the invitation/reset tests.
@@ -44,11 +44,11 @@
 - [ ] I tested the catalogue lifecycle actions and public visibility.
 - [ ] I verified reader/contact submissions appear in the correct admin inboxes and remain private (forms reported working; inbox privacy still to verify).
 - [ ] I completed desktop/mobile and accessibility regression checks (desktop/mobile checked; keyboard/accessibility checks remain).
-- [ ] I approved the decision to open author invitations beyond the test recipient (keep unchecked until explicitly approved).
+- [x] I approved opening author invitations to all eligible authors.
 
 ## Safety boundaries
 
-- Keep the author invitation test-recipient restriction in place. Do not change secrets or enable general invitations without explicit founder approval.
+- Public author invitations are approved. Do not deploy the new functions until the production Firebase URL, Supabase Site URL, redirect URLs and allowed origins are confirmed.
 - Do not send newsletter campaigns, merge to `main`, or change production records as test data without explicit founder approval.
 - Never expose Supabase service-role keys, SMTP credentials, Turnstile secrets, or other private values in source control or chat.
 - Supabase Auth accepting an email request is not proof of inbox delivery; verify actual receipt during controlled tests.
