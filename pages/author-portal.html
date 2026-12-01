@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="../assets/css/bbc.css">
-  <script>window.bbcAuthAction=(()=>{const hash=new URLSearchParams(location.hash.replace(/^#/,""));const query=new URLSearchParams(location.search);return hash.get("type")||query.get("auth_action")||query.get("flow")||"";})();window.bbcConfirmationUrl=location.hash.startsWith("#confirmation_url=")?location.hash.slice("#confirmation_url=".length):(new URLSearchParams(location.search).get("confirmation_url")||"");</script>
+  <script>window.bbcAuthAction=(()=>{const hash=new URLSearchParams(location.hash.replace(/^#/,""));const query=new URLSearchParams(location.search);return hash.get("type")||query.get("auth_action")||query.get("flow")||"";})();window.bbcConfirmationUrl=(()=>{const prefix="#confirmation_url=";if(location.hash.startsWith(prefix)){let value=location.hash.slice(prefix.length);if(/^https%3A%2F%2F/i.test(value)){try{value=decodeURIComponent(value.replace(/\+/g,"%20"));}catch{}}return value;}return new URLSearchParams(location.search).get("confirmation_url")||"";})();</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../assets/js/supabase-client.js"></script><script defer src="../assets/js/author-portal.js"></script>
 </head>
 <body class="author-portal-page">
