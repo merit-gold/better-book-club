@@ -36,7 +36,7 @@ Goal: securely receive book submissions, require consent to create a free author
 - [x] Submission and cover are saved before an invitation request; a failed email request does not discard the submission.
 - [x] Live Supabase function inventory confirms `submit-book` v19, `invite-author` v13 and `claim-author-account` v5 are ACTIVE.
 - [x] Founder confirms invitation acceptance, password creation, password reset and sign-in work.
-- [x] New invitations remain restricted to the configured test recipient; the global invitation flag cannot bypass the server-side allowlist.
+- [x] Founder approved public invitations for all eligible authors; source restriction removal is complete, pending deployment and live verification.
 - [ ] Browser-test the required checkbox by attempting an unchecked submission and confirming it is blocked; test a valid submission with the approved test inbox.
 - [ ] Test admin resend from both the submission review panel and author list; verify inbox receipt and rate-limit handling.
 - [ ] Test author dashboard row isolation, admin-only account denial, sign-out and expired-session handling.
@@ -257,7 +257,7 @@ Goal: securely receive book submissions, require consent to create a free author
 - [x] Require explicit account-creation consent on every book submission.
 - [x] Require a recorded author request or an admin's explicit confirmation before using the admin invitation action.
 - [x] Founder confirms invitation acceptance, password setup, password reset and sign-in work.
-- [ ] Verify the exact test recipient and test-mode secrets in Supabase Dashboard; do not expose secret values.
+- [ ] Confirm obsolete invitation test-mode secrets are no longer referenced by deployed code; do not expose secret values.
 - [ ] Test the admin resend/retry flow from both admin entry points.
 - [ ] Keep general invitation delivery restricted until the founder explicitly approves public rollout.
 
@@ -280,8 +280,8 @@ Goal: securely receive book submissions, require consent to create a free author
 
 ### Author onboarding Edge Function deployment — current live versions
 
-- [x] `submit-book` v19 deployed and ACTIVE with mandatory consent enforcement and test-recipient gate.
-- [x] `invite-author` v13 deployed and ACTIVE with admin authentication, consent confirmation and strict test-recipient gate.
+- [x] `submit-book` v19 was previously deployed with mandatory consent enforcement and test-recipient gate. The updated public-invitation source is committed but not yet deployed.
+- [x] `invite-author` v13 was previously deployed with admin authentication, consent confirmation and strict test-recipient gate. The updated admin-invitation source is committed but not yet deployed.
 - [x] `claim-author-account` v5 deployed and ACTIVE.
 - [x] Founder-tested invitation acceptance, password creation, password reset and sign-in.
 - [ ] Test admin resend/retry and verify actual inbox receipt.
@@ -296,7 +296,7 @@ Goal: securely receive book submissions, require consent to create a free author
 - [x] Apply and verify the migration in the live database.
 - [ ] Add/confirm the fourth **Change Email Address** hosted Auth template.
 - [ ] Test Account Settings layout, email-change request, confirmation step(s), new-email sign-in, and preservation of existing submissions.
-- [ ] Keep invitations allowlisted; no general invitation enablement without separate founder approval.
+- [ ] Deploy and test general author invitations against the final hosted Firebase URL before public launch.
 
 ### Author email synchronization — live database (2026-11-30)
 
@@ -318,13 +318,13 @@ The founder confirms that invitation acceptance, password creation, password res
 - [x] Author can sign in after account setup/reset.
 - [x] Submission account-consent checkbox is required in HTML.
 - [x] Deployed `submit-book` v19 rejects missing account consent and records the consent timestamp.
-- [x] Strict test-recipient restriction remains enforced in the submission and admin invitation functions.
+- [x] The test-recipient restriction was removed from Task 003 source after founder approval; deployed functions must be updated before public launch.
 - [ ] Founder verifies unchecked-consent rejection in the browser and tests the valid submission path.
 - [ ] Test admin resend/retry from both admin entry points and verify actual inbox receipt.
 - [ ] Test author-only dashboard isolation and admin-only account denial.
 - [ ] Test Account Settings email change; the fourth Change Email Address template remains unverified.
 - [ ] Complete catalogue lifecycle, reader/contact inbox, responsive and accessibility regression tests.
-- [ ] Keep general author invitations disabled until the founder explicitly approves public rollout.
+- [ ] Complete public-invitation rollout after deployment and end-to-end tests.
 
 ### Live database corrections
 
@@ -340,7 +340,7 @@ The founder confirms that invitation acceptance, password creation, password res
 
 The founder completed the interactive 17-item browser checklist and reports all items passed. This includes invitation acceptance, password creation/reset/sign-in, mandatory account-consent behavior, book submission and duplicate-email testing, author dashboard status, admin invitation/resend with consent confirmation, approve/reject/edit/delete, catalogue destination selection, cover display, reader/contact forms, desktop/mobile review, and basic account access/session privacy. The previously reported `permission denied for table book_submissions` symptom is no longer occurring. The founder believes an admin login in the same browser profile was interfering with author testing. Treat this as resolved unless it recurs; use separate browser profiles when testing admin and author accounts simultaneously because the same browser profile shares the active Supabase Auth session.
 
-Founder-reported completion does not automatically close narrower checks not explicitly established by the 17 items. Still open: resend from both separate admin entry points and actual inbox receipt; admin-only account denial; Account Settings email-change template and full confirmation flow; publish/unpublish/archive/unarchive/soft-delete/restore and public visibility; reader/contact admin-inbox privacy; collection routes and ordering; keyboard/focus/accessibility; Supabase security/performance warnings; newsletter; and deployed Firebase/branch parity. Do not broaden invitation delivery beyond the configured test recipient without explicit founder approval.
+Founder-reported completion does not automatically close narrower checks not explicitly established by the 17 items. Still open: resend from both separate admin entry points and actual inbox receipt; admin-only account denial; Account Settings email-change template and full confirmation flow; publish/unpublish/archive/unarchive/soft-delete/restore and public visibility; reader/contact admin-inbox privacy; collection routes and ordering; keyboard/focus/accessibility; Supabase security/performance warnings; newsletter; and deployed Firebase/branch parity. The founder has approved broad invitation delivery; the updated source still requires deployment and end-to-end verification.
 
 ## Account Settings email-change follow-up — 2026-12-01
 
