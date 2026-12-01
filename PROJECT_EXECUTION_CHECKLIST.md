@@ -354,3 +354,16 @@ Founder-reported completion does not automatically close narrower checks not exp
 - [ ] Confirm invalid/expired links show a safe message and never expose an active placeholder Continue link.
 
 **Do not reuse the previously generated one-time links.** They may be expired or already consumed. This flow is not complete until the hosted template, frontend deployment, and fresh end-to-end test all pass.
+
+
+### Single-confirm author email change — 2026-12-01
+
+- [x] Founder disabled Secure email change in Supabase Auth.
+- [x] Founder enabled the current-password/security requirement for account changes.
+- [x] Update repository Change Email Address template for one confirmation to the new inbox.
+- [x] Add repository Email address changed notification template for the old inbox.
+- [x] Update author-portal messaging to describe the single-confirm flow.
+- [ ] Enable Email address changed notification in Supabase Dashboard.
+- [ ] Copy/save both repository templates into the matching hosted Supabase template slots.
+- [ ] Run fresh end-to-end email-change test and verify new-email sign-in plus author/submission continuity.
+- [ ] Do not merge/deploy until the founder approves.
