@@ -251,7 +251,9 @@ Goal: securely receive book submissions, require consent to create a free author
 
 ## Secure author invitations — current release gate
 
-- [x] Keep strict test-only invitation mode in the deployed submission and admin invitation functions.
+- [x] Founder approved public author invitations for all eligible authors.
+- [x] Remove the single-test-recipient gate from the Task 003 submission and admin invitation Edge Function source.
+- [ ] Deploy updated `submit-book` and `invite-author` Edge Functions; do not assume GitHub commits update the live functions.
 - [x] Require explicit account-creation consent on every book submission.
 - [x] Require a recorded author request or an admin's explicit confirmation before using the admin invitation action.
 - [x] Founder confirms invitation acceptance, password setup, password reset and sign-in work.
