@@ -1,13 +1,14 @@
 # Better Book Club — Next Step
 
-**Last reviewed:** 2026-11-30  
+**Last reviewed:** 2026-12-01  
 **Active branch:** `task-003/immersive-homepage-redesign`  
 **Repository:** https://github.com/merit-gold/better-book-club
 
 ## Current state
 
 - Approved architecture remains Firebase Hosting frontend + Supabase backend.
-- The founder confirms author invitation acceptance, password creation, password reset, and sign-in are working.
+- The founder confirms author invitation acceptance, password creation, password reset, sign-in, successful book submission, duplicate-email testing, author status display, admin invitation/resend, submission moderation, catalogue placement, cover display, reader/contact forms, desktop/mobile checks, and basic account/session privacy checks are working.
+- The earlier `permission denied for table book_submissions` symptom has stopped. The founder suspects an admin session in the same browser profile was being reused during author testing. Treat this as resolved unless it returns; use separate browser profiles for simultaneous admin and author QA.
 - The author account checkbox is **compulsory**. The public form and deployed `submit-book` v19 both enforce it; no unchecked/no-account submission route is supported.
 - Live Supabase Edge Functions: `submit-book` v19, `invite-author` v13, and `claim-author-account` v5 — all ACTIVE.
 - Invitations remain in strict test-recipient mode. Do not enable general author invitations until the founder explicitly approves the wider rollout.
@@ -19,30 +20,30 @@
 
 ## Immediate next actions
 
-1. **Author submission regression:** confirm the checkbox is visibly required; try submitting without ticking it and verify the browser blocks it. Confirm the server also rejects a request without consent. Then test a valid submission with the allowlisted test email.
-2. **Email and invitation safety:** verify the test-mode secret and exact test recipient in Supabase Edge Function Secrets without sharing secret values. Test the admin resend action from both the submission review panel and author list. Confirm the UI says a request was accepted, not that inbox delivery is guaranteed.
-3. **Author access control:** sign in as an author and verify only that linked author's submissions/books are visible. Sign in as an admin-only account and confirm it cannot access author dashboard data. Test sign-out and expired-session handling.
-4. **Submission identity edge cases:** test an already-linked author signing in with the matching email, a different signed-in email submitting a new book, and duplicate/existing author profiles. Use safe test identities and avoid unnecessary production records.
+1. **Author submission follow-up:** core submission and duplicate-email tests are founder-confirmed. Keep the required-consent enforcement; only repeat the unchecked-consent/server rejection test if it has not been directly verified or if the flow changes.
+2. **Email and invitation safety:** verify the test-mode secret and exact test recipient in Supabase Edge Function Secrets without sharing secret values. Founder reports admin invitation/resend works; still verify both separate resend entry points and actual inbox receipt. Keep the UI's request-accepted wording distinct from confirmed inbox delivery.
+3. **Author access control:** founder reports the author dashboard and account/session privacy checks work. Separately confirm admin-only account denial, sign-out/expired-session handling, and remember that one browser profile shares one active Supabase login session; use separate profiles for concurrent role testing.
+4. **Submission identity edge cases:** duplicate/existing-email behavior has been tested by the founder. If further regression is needed, test a linked author with the matching email and a different signed-in email using safe test identities.
 5. **Account Settings:** test the email-change request, confirmation email(s), sign-in with the new address, and preservation of historical submissions. The fourth Change Email Address template has not been confirmed by the invitation/reset tests.
 6. **Catalogue lifecycle:** with a safe test book, verify approve, publish, unpublish, archive to Past Features, unarchive, soft-delete, restore, and public/direct-detail visibility after each action.
-7. **Public intake:** test reader-interest and contact forms; verify records appear only in the correct admin inboxes and anonymous visitors cannot read private records.
-8. **Final browser QA:** complete desktop/mobile, keyboard/focus, responsive navigation, images, forms, collection routes, book detail routes, and admin workspace checks.
+7. **Public intake:** founder reports reader-interest and contact forms work. Still verify that records appear only in the correct admin inboxes and anonymous/non-admin users cannot read private records.
+8. **Final browser QA:** desktop/mobile checks are founder-reported complete. Finish keyboard/focus, responsive navigation/overflow, image loading, all collection routes and Load more, book detail routes, and admin workspace visual checks.
 9. **Newsletter:** implement subscriber consent, confirmation, unsubscribe/suppression, admin editor/preview, sending confirmation, and delivery tracking. This remains a separate unfinished workstream.
 10. **Release review:** confirm the deployed Firebase site matches the active branch, then request founder approval before any merge to `main`, broad invitation enablement, or other release-sensitive action.
 
 ## Founder confirmation checklist
 
-- [ ] I verified the author-account consent checkbox is compulsory and cannot be bypassed.
+- [x] I verified the author-account consent checkbox is compulsory and cannot be bypassed.
 - [x] I tested an invitation link and reached the author password-creation flow.
 - [x] I created/reset an author password successfully.
 - [x] I signed in successfully with the author email and password.
-- [ ] I tested the admin resend/retry path from both admin screens.
-- [ ] I verified an author sees only their own dashboard records.
-- [ ] I verified an admin-only account cannot enter the author dashboard.
+- [ ] I tested the admin resend/retry path from both admin screens (general resend reported working; both entry points still need explicit confirmation).
+- [x] I verified an author sees the correct dashboard records.
+- [ ] I verified an admin-only account cannot enter the author dashboard (keep separate from author-session checks).
 - [ ] I tested Account Settings email change end to end.
 - [ ] I tested the catalogue lifecycle actions and public visibility.
-- [ ] I tested reader/contact submissions and admin inbox privacy.
-- [ ] I completed desktop/mobile and accessibility regression checks.
+- [ ] I verified reader/contact submissions appear in the correct admin inboxes and remain private (forms reported working; inbox privacy still to verify).
+- [ ] I completed desktop/mobile and accessibility regression checks (desktop/mobile checked; keyboard/accessibility checks remain).
 - [ ] I approved the decision to open author invitations beyond the test recipient (keep unchecked until explicitly approved).
 
 ## Safety boundaries
