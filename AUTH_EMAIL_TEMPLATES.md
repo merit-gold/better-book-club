@@ -46,14 +46,49 @@ The fourth **Change Email Address** Auth template is documented in `docs/AUTHOR_
 
 A successful Supabase Auth response confirms that Supabase accepted the request, not that the email reached the inbox. During controlled tests, check the actual inbox and spam/junk folders. Avoid repeated requests: one-time links can expire or be consumed, and Auth has rate limits.
 
-## Change Email Address — updated implementation (2026-12-01)
+## Account Settings email change — single-confirmation flow
 
-The fourth hosted Auth template is required for Account Settings email changes. The current implementation uses a two-step confirmation gate so email-security scanners do not automatically consume the one-time Supabase verification URL.
+The agreed author experience is:
 
-- Repository template: `supabase/templates/email_change.html`
-- Hosted template: **Supabase Dashboard → Authentication → Email Templates → Change Email Address**
-- The action link uses `{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL | urlquery }}`. The confirmation URL is URL-encoded before being placed in the fragment; the author portal decodes it and validates the exact Supabase Auth verification host, path, `type=email_change`, token presence, and BBC callback path before enabling Continue.
-- The author portal uses the current site origin for `emailRedirectTo`, so production requests return to the production Firebase Hosting origin. Local emulator tests return to the local origin and are only valid while that exact emulator host/port is running.
-- The portal must never update `authors.email` directly. The protected Auth-to-author synchronization trigger remains responsible for updating the linked author profile after Supabase completes verification.
+1. The signed-in author requests an email change.
+2. Supabase sends one confirmation link to the **new email address**.
+3. The author opens the BBC secure confirmation gate and chooses **Continue securely**.
+4. Supabase completes the Auth email change. The author signs in with the new email and existing password.
+5. Supabase sends an **Email address changed notification** to the old email. It is informational only and requires no action.
 
-**Manual hosted setup still required:** copy the complete contents of `supabase/templates/email_change.html` into the hosted Change Email Address template and save. GitHub commits do not update hosted Supabase templates. Then deploy the Task 003 frontend branch to the intended test/production Hosting target before running a new test. Do not reuse old one-time links; request a fresh email change after both the hosted template and frontend are updated.
+### Repository templates
+
+- Change Email Address: `supabase/templates/email_change.html`
+- Email address changed notification: `supabase/templates/email_changed_notification.html`
+
+The confirmation template keeps the URL-encoded `{{ .ConfirmationURL | urlquery }}` fragment because the author portal deliberately validates the one-time verification URL before enabling Continue. Do not replace this with an unvalidated raw redirect or edit `authors.email` in the browser. The protected Auth-to-author synchronization trigger remains responsible for updating the linked author profile after Auth confirms the change.
+
+### Supabase Dashboard settings
+
+- **Authentication → Providers → Email → Secure email change:** OFF. This makes the new-address confirmation sufficient.
+- **Authentication → Email Templates → Notifications → Email address changed:** ON. This sends the security notification to the previous address after the change completes.
+- **Authentication → Email Templates → Change Email Address:** copy the repository template above.
+- **Authentication → Email Templates → Email address changed notification:** copy the repository notification template above.
+
+Supabase notification templates are disabled unless explicitly enabled. The notification template uses `{{ .OldEmail }}` and `{{ .Email }}`; those variables are specific to this notification template. See the [Supabase Auth email-template documentation](https://supabase.com/docs/guides/auth/auth-email-templates).
+
+**Important:** GitHub commits do not update hosted Supabase templates or Auth settings. The founder has confirmed Secure email change is OFF. The notification toggle and both hosted template updates still need to be confirmed in the Dashboard.
+
+### Password-change protection
+
+The founder has enabled the current-password/security requirement in Supabase Auth settings. This is intended to protect sensitive password changes; it should not be described as requiring authors to re-enter a password for ordinary biography, website, or social-link edits. Keep routine profile editing convenient.
+
+### Verification required before release
+
+- [ ] Confirm the Email address changed notification toggle is ON.
+- [ ] Copy both repository templates into their matching hosted Supabase template slots and save.
+- [ ] Confirm the production Site URL and allowed author-portal callback URL.
+- [ ] Request a fresh email change using the approved test account.
+- [ ] Confirm only the new inbox receives the confirmation link.
+- [ ] Confirm the old inbox receives a security notification after completion, with no action required.
+- [ ] Confirm Auth and the linked author profile show the new address.
+- [ ] Confirm sign-in succeeds with the new email and existing password, while the old email no longer signs in.
+- [ ] Confirm existing submissions/books remain linked to the same author.
+- [ ] Confirm expired or malformed links fail safely.
+
+Do not reuse old one-time links. Do not merge or deploy to Firebase until the founder approves the release step.
