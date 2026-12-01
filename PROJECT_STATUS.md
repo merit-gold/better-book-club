@@ -1,6 +1,6 @@
 # Better Book Club — Project Status
 
-**Last updated:** 2026-11-29  
+**Last updated:** 2026-11-30  
 **Active branch:** `task-003/immersive-homepage-redesign`  
 **Repository:** https://github.com/merit-gold/better-book-club
 
@@ -18,8 +18,8 @@
 
 | Workstream | Current status | Remaining work |
 |---|---|---|
-| Author submissions | Core live flow confirmed; founder's real submission appears in the admin review queue and cover is private | Browser/session privacy checks, validation and failure-path QA, duplicate/existing-author and signed-in-author scenarios |
-| Author invitations | Deferred | Do not enable until a verified sender and delivery route are configured |
+| Author submissions | Mandatory-consent submission flow is implemented; deployed `submit-book` v19 enforces consent server-side | Browser QA for unchecked-consent rejection, signed-in/different-email, duplicate/existing-author and failure paths |
+| Author invitations | Invitation acceptance, password reset and sign-in are founder-confirmed working; live functions are active | Keep strict test-recipient gate; finish resend, required-consent, author-dashboard access and rollout QA before wider invitations |
 | Reader interest | Implemented with private storage, Turnstile-backed server validation, and admin inbox | Local browser end-to-end test |
 | General contact | Implemented with private storage, Turnstile-backed server validation, and admin inbox | Local browser end-to-end test; email notifications intentionally disabled |
 | Newsletter | Approved and queued | Not started; implement only after the public intake and consent workflows are settled |
@@ -97,7 +97,7 @@ The founder has reviewed and checked the public design, author submission UI/cor
 
 - Publishing is currently blocked. Live logs show `publish-book-cover` returning HTTP 403 for the founder's authenticated account.
 - The founder's account is present as an owner in `public.admin_members`; however, the Supabase `service_role` lacks the table privileges the Edge Function needs to verify membership and promote a cover.
-- A least-privilege migration has been committed to the Task 003 branch: `20261130113000_grant_book_cover_publishing_privileges.sql`. It grants `SELECT` on `public.admin_members` and `SELECT, UPDATE` on `public.books` to `service_role` only. It has not yet been applied to the live Supabase project.
+- A least-privilege migration has been committed to the Task 003 branch: `20261130113000_grant_book_cover_publishing_privileges.sql`. It grants `SELECT` on `public.admin_members` and `SELECT, UPDATE` on `public.books` to `service_role` only. It was subsequently applied to the live Supabase project; migration history and the required `service_role` SELECT/UPDATE grants were verified on 2026-11-30.
 - The admin UI now has explicit Archive/Unarchive state handling and verifies returned status values for lifecycle actions. Browser verification is still pending.
 - Do not mark publish, unpublish, archive, restore or delete lifecycle checks complete until the live migration is approved/applied and the browser regression test passes.
 
@@ -147,19 +147,23 @@ Founder approved deployment for testing. Deployed and verified in Supabase proje
 The live Edge Function list confirms both versions and JWT settings. The other functions were not changed. Global invitations remain disabled; the test-mode/test-email secrets are expected to remain configured as previously set, but their values were not read or changed. Frontend author-portal and submission-page changes remain on the Task 003 branch and require Firebase Hosting deployment before the full experience can be tested. Hosted Supabase Auth email templates still need to be updated from `docs/AUTHOR_EMAIL_TEMPLATES.md`.
 
 
-## Author account consent requirement — 2026-11-30 (latest decision)
+## Author account consent requirement — 2026-11-30 (current policy)
 
-The founder has changed the submission policy: the author-account invitation checkbox is **mandatory**. The public form now marks it required and explains that the free account is needed to follow a submission. The browser handler and Edge Function source both enforce the consent; the server records the consent timestamp for every accepted submission. The no-account submission path and its success message have been removed. If invitation delivery fails, the submission remains saved and the admin can retry the invitation. These frontend and Edge Function source changes are committed to Task 003; the updated Edge Function has not been deployed, and Firebase Hosting has not been deployed. The currently deployed submit-book function remains v14 until separately approved.
+The author-account invitation checkbox is **mandatory**. The public form marks it required, the browser validates it, and the deployed `submit-book` Edge Function v19 rejects submissions without consent. The consent timestamp is recorded for every accepted submission. The no-account submission path is removed. If an invitation request fails, the saved submission remains safe and an administrator can retry.
 
+Founder-confirmed end-to-end checks: invitation link, password creation/acceptance, password reset, and normal sign-in. The live Supabase function list confirms:
+- `submit-book` v19 — ACTIVE, `verify_jwt=false`
+- `invite-author` v13 — ACTIVE, `verify_jwt=true`
+- `claim-author-account` v5 — ACTIVE, `verify_jwt=true`
 
-## Author account settings — email change (2026-11-30)
+New author invitations remain restricted by the exact configured test-recipient gate in both submission and admin invitation functions. The global invitation flag cannot bypass that gate. The live secret values were not read, so the founder should confirm the test-mode setting and allowlisted inbox remain intentional before further testing.
 
-- Added an Account Settings section to the author dashboard with the current sign-in email and a request-new-email form.
-- Email changes use Supabase Auth `updateUser` with an explicit author-portal redirect. Supabase's secure email-change confirmation remains responsible for verifying the requested address (and, when Secure email change is enabled, both current and new inboxes).
-- Added a database migration that synchronizes `authors.email` only after the authenticated Supabase Auth email is actually changed. Historical `book_submissions.submitter_email` and `author_invitations.email` values are intentionally preserved as submission/invitation snapshots.
-- Added the fourth Supabase Auth email template, **Change Email Address**, to `docs/AUTHOR_EMAIL_TEMPLATES.md`. The hosted template still needs to be pasted into Supabase Dashboard manually.
-- Branch-only implementation. Migration has not been applied to the live database; Firebase Hosting has not been deployed. Test only with the approved allowlisted email after the migration and frontend are separately approved and deployed.
+## Author account settings — email change
 
+- Account Settings UI and the secure Supabase Auth email-change flow are implemented on the active branch.
+- The live database trigger that synchronizes `authors.email` only after Auth confirms the change has been applied and verified.
+- Historical submission and invitation email values remain unchanged as snapshots.
+- The fourth **Change Email Address** email template and the account-settings UI still require a founder-controlled end-to-end test. Do not treat email-change testing as complete merely because invitation and password recovery work.
 
 ### Live Supabase migration applied — author email synchronization (2026-11-30)
 
@@ -168,3 +172,22 @@ The founder has changed the submission policy: the author-account invitation che
 - A rollback-only integration test created a temporary Auth user and author profile inside a transaction, changed the Auth email, confirmed the linked author email synchronized, and rolled the transaction back. Verification found zero leftover test Auth users.
 - The sync trigger function is not executable by `anon`, `authenticated`, or `public`; it runs only through the database trigger.
 - No real author, submission, or invitation data was modified by the test. Firebase frontend is not deployed. Public invitations remain restricted to the existing test allowlist.
+
+## Latest live verification — 2026-11-30
+
+The founder confirms the current author onboarding experience works: invitation email/link, password setup, password reset, and sign-in. This supersedes earlier notes that described invitations as deferred or the consent checkbox as optional.
+
+Live Supabase checks performed during this documentation review:
+- Project `bocofanmzeskcpodfamo` is `ACTIVE_HEALTHY`.
+- Edge Functions `submit-book` v19, `invite-author` v13, and `claim-author-account` v5 are ACTIVE with the JWT settings shown above.
+- Migration `20261130111555_grant_book_cover_publishing_privileges` is present in live migration history. Live grants confirm `service_role` has SELECT on `admin_members` and SELECT/UPDATE on `books`.
+- The author email synchronization migration is also present in live migration history.
+
+Remaining work is not the basic invite/reset/login path. It is the required-consent and author-session regression tests, resend-path checks, Account Settings email-change test, catalogue lifecycle/browser QA, reader/contact inbox tests, and newsletter implementation.
+
+Supabase project warnings to review:
+- Leaked-password protection is disabled.
+- `public.books` has duplicate equivalent indexes.
+- Several tables have multiple permissive RLS policies for the same role/action. These are performance/lint warnings; review policies carefully before consolidating them, and do not weaken access rules.
+
+The founder's report is the evidence for the working website flow. The connected Supabase tools verify backend function versions and migrations, but do not independently verify the Firebase Hosting deployment history.
