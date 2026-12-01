@@ -158,7 +158,7 @@ Founder-confirmed end-to-end checks: invitation link, password creation/acceptan
 - `invite-author` v13 — ACTIVE, `verify_jwt=true`
 - `claim-author-account` v5 — ACTIVE, `verify_jwt=true`
 
-New author invitations remain restricted by the exact configured test-recipient gate in both submission and admin invitation functions. The global invitation flag cannot bypass that gate. The live secret values were not read, so the founder should confirm the test-mode setting and allowlisted inbox remain intentional before further testing.
+The Task 003 source now removes the single-test-recipient restriction from public submissions and admin invitations. Public invitations still require explicit account consent, successful Turnstile verification, a valid email, and the existing secure invitation/claim flow. The updated Edge Functions must be deployed and tested before the public site is launched. The global invitation flag cannot bypass that gate. The live secret values were not read, so the founder should confirm the test-mode setting and allowlisted inbox remain intentional before further testing.
 
 ## Author account settings — email change
 
