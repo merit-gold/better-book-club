@@ -51,9 +51,9 @@ Deno.serve(async req => {
     if(!consentedSubmission) return reply(req,{error:"This author has not requested an author account. Only send an invitation after the author has explicitly asked BBC to create one."},403);
     const email=String(author.email??"").trim().toLowerCase();
     if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(req,{error:"This author needs a valid email address before an invitation can be sent."},400);
-    const testEmail=(Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL")??"").trim().toLowerCase();
-    const testMode=Deno.env.get("AUTHOR_INVITATIONS_TEST_MODE")==="true" && !!testEmail && email===testEmail;
-    if(!testMode) return reply(req,{error:"Author invitations are in strict test-only mode. Only the exact configured test email can receive an invitation; no other address is eligible."},403);
+    // The admin invitation action may now target any author who explicitly
+    // requested an account. Admin authentication and membership checks above,
+    // plus the recorded-consent check here, remain mandatory.
     if(author.auth_user_id) return reply(req,{status:"accepted",message:"This author already has an active linked account."},409);
     const {data:existing}=await admin.from("author_invitations").select("status,attempt_count").eq("author_id",authorId).maybeSingle();
     const redirectBase=origin && allowed.includes(origin) ? origin : site;
