@@ -6,11 +6,13 @@
 
 ## Current overview
 
+> Historical dated notes later in this file preserve what was true at the time. The latest live verification section at the end is the current source of truth where older entries conflict.
+
 - **Approved architecture:** Supabase backend + Firebase Hosting frontend.
 - **Frontend:** static HTML, Bootstrap 5, CSS, and Vanilla JavaScript.
 - **Backend:** Supabase PostgreSQL, Auth, Storage, and Edge Functions.
 - **Local hosting:** Firebase Hosting Emulator at `http://127.0.0.1:5000`.
-- **Production:** no Firebase public deployment and no merge to `main` has been authorized.
+- **Production:** the founder confirms the current hosted author invitation/reset/sign-in flow works. The connected tools do not expose Firebase Hosting deployment history or deployed commit; no merge to `main` has been authorized.
 - **Implementation workflow:** ChatGPT coordinates and implements approved work directly. The former Claude handoff workflow has been retired.
 - **Founder authority:** major product, policy, budget, account, publishing, deployment, and merge decisions remain with the founder.
 
@@ -25,7 +27,7 @@
 | Newsletter | Approved and queued | Not started; implement only after the public intake and consent workflows are settled |
 | Website corrections | Implemented on Task 003 branch | Local browser and visual QA across desktop/mobile and admin |
 | Cover rights | Rights-clearance workflow and publication guard exist | Imported books remain unpublished until each cover is cleared with evidence |
-| Hosting | Firebase Hosting approved; local emulator available | Founder review and explicit approval before public deployment |
+| Hosting | Founder confirms the current hosted author account flow is operational; local emulator remains available | Confirm the deployed site matches the active branch and retain founder approval for any main-branch merge or release change |
 
 ## Catalogue and editorial rules
 
