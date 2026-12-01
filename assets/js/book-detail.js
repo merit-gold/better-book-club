@@ -7,7 +7,7 @@
     const book = window.bbcCatalogue ? await window.bbcCatalogue.getBook(slug,"../data/books.json") : (await fetch("../data/books.json",{cache:"no-store"})).json().then(data=>(data.books||[]).find(item=>item.slug===slug));
     if (!book) { root.innerHTML = "<p class='eyebrow'>Better Book Club</p><h1>We couldn't find that book.</h1><p>Please return to the collections and choose another title.</p><a class='book-detail-cta' href='explore.html'>Explore books</a>"; return; }
     document.title = book.title + " by " + book.author + " | Better Book Club";
-    const pageUrl = new URL(window.location.href); pageUrl.hash = "";
+    const pageUrl = new URL(window.location.pathname, window.location.origin); pageUrl.searchParams.set("slug", slug);
     const meta = (selector, attr, value) => {
       let node = document.head.querySelector(selector);
       if (!node) { node = document.createElement("meta"); node.setAttribute(attr, selector.match(/property=/) ? selector.match(/property="([^"]+)"/)[1] : selector.match(/name="([^"]+)"/)[1]); document.head.appendChild(node); }
