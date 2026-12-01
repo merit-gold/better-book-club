@@ -5,13 +5,13 @@
     <tr><td style="padding:36px 32px">
       <p style="margin:0 0 18px;color:#8b6b4d;font-size:12px;letter-spacing:2px;text-transform:uppercase">Better Book Club · Account security</p>
       <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:28px;font-weight:normal;line-height:1.2">Confirm your new email address.</h1>
-      <p>You requested to change the email address for your Better Book Club author account.</p>
+      <p>You requested to change the sign-in email address for your Better Book Club author account.</p>
       <p><strong>New email address:</strong> {{ .NewEmail }}</p>
-      <p>To protect your one-time verification link from automatic email previews, first open the secure BBC confirmation page. Then choose <strong>Continue securely</strong> to complete verification.</p>
-      <p style="margin:30px 0"><a href="{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL | urlquery }}" style="display:inline-block;padding:14px 22px;background:#3d3028;color:#fff;text-decoration:none;font-weight:bold">Continue to secure confirmation</a></p>
-      <p>If the page says the link is missing or expired, do not share the link with anyone. Return to your BBC author account and request a fresh email change.</p>
-      <p>For security, Supabase may send a separate confirmation message to your current email address. Complete every confirmation requested. Your sign-in email remains unchanged until verification is complete.</p>
-      <p>If you did not request this change, do not confirm it. Your current email address will remain in use.</p>
+      <p>To protect your one-time verification link from automatic email previews, first open the secure BBC confirmation page. Then choose <strong>Continue securely</strong> to complete the change.</p>
+      <p style="margin:30px 0"><a href="{{ .RedirectTo }}#confirmation_url={{ .ConfirmationURL | urlquery }}" style="display:inline-block;padding:14px 22px;background:#3d3028;color:#fff;text-decoration:none;font-weight:bold">Confirm my new email address</a></p>
+      <p>Only this confirmation in your new inbox is required. After verification, your new email becomes your sign-in email and your existing password remains the same.</p>
+      <p>BBC will send a separate security notification to your previous email address after the change is complete. That notification does not require a reply or confirmation.</p>
+      <p>If you did not request this change, do not confirm it. Your current sign-in email will remain in use.</p>
       <p style="margin-top:28px">Warm regards,<br><strong>The Better Book Club Team</strong></p>
     </td></tr>
   </table>
