@@ -339,3 +339,18 @@ The founder confirms that invitation acceptance, password creation, password res
 The founder completed the interactive 17-item browser checklist and reports all items passed. This includes invitation acceptance, password creation/reset/sign-in, mandatory account-consent behavior, book submission and duplicate-email testing, author dashboard status, admin invitation/resend with consent confirmation, approve/reject/edit/delete, catalogue destination selection, cover display, reader/contact forms, desktop/mobile review, and basic account access/session privacy. The previously reported `permission denied for table book_submissions` symptom is no longer occurring. The founder believes an admin login in the same browser profile was interfering with author testing. Treat this as resolved unless it recurs; use separate browser profiles when testing admin and author accounts simultaneously because the same browser profile shares the active Supabase Auth session.
 
 Founder-reported completion does not automatically close narrower checks not explicitly established by the 17 items. Still open: resend from both separate admin entry points and actual inbox receipt; admin-only account denial; Account Settings email-change template and full confirmation flow; publish/unpublish/archive/unarchive/soft-delete/restore and public visibility; reader/contact admin-inbox privacy; collection routes and ordering; keyboard/focus/accessibility; Supabase security/performance warnings; newsletter; and deployed Firebase/branch parity. Do not broaden invitation delivery beyond the configured test recipient without explicit founder approval.
+
+## Account Settings email-change follow-up — 2026-12-01
+
+- [x] Inspect the current hosted Change Email Address template supplied by the founder.
+- [x] Add a dedicated repository template with a URL-encoded `ConfirmationURL` and a deliberate Continue step.
+- [x] Repair the author portal parser and fail-closed validation for Supabase verification URLs.
+- [x] Keep the email-change callback on the author portal's canonical page path.
+- [x] Run JavaScript syntax checks on the updated author portal and inline parser.
+- [ ] Copy `supabase/templates/email_change.html` into Supabase Dashboard → Authentication → Email Templates → Change Email Address.
+- [ ] Deploy the updated Task 003 frontend to the intended Firebase Hosting target.
+- [ ] Verify the Supabase Auth Site URL and Redirect URLs include the exact hosted author portal callback.
+- [ ] Request a fresh test email change and complete every confirmation sent to both inboxes; verify sign-in with the new email and existing author/submission linkage.
+- [ ] Confirm invalid/expired links show a safe message and never expose an active placeholder Continue link.
+
+**Do not reuse the previously generated one-time links.** They may be expired or already consumed. This flow is not complete until the hosted template, frontend deployment, and fresh end-to-end test all pass.
