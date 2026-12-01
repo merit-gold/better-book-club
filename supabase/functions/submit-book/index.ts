@@ -271,22 +271,10 @@ Deno.serve(async (req) => {
     }
     submissionSaved = true;
 
-    const invitationTestEmail = (Deno.env.get("AUTHOR_INVITATION_TEST_EMAIL") ?? "").trim().toLowerCase();
-    const invitationTestMode =
-      Deno.env.get("AUTHOR_INVITATIONS_TEST_MODE") === "true" &&
-      !!invitationTestEmail &&
-      email === invitationTestEmail;
-
-    // Invitations remain locked to the single configured test recipient.
-    // AUTHOR_INVITATIONS_ENABLED is intentionally not allowed to bypass this gate.
-    if (!authUserId && !invitationTestMode) {
-      return json(req, {
-        message: "Your book has been received and is pending review. Author account invitations are currently restricted to the approved test email; no invitation was sent for this address.",
-        submission_id: submission.id,
-        account_requested: true,
-        invitation_sent: false,
-      });
-    }
+    // Public author invitations are available to every valid submission that
+    // explicitly consented above. Turnstile, email validation, unique author
+    // matching, invitation tracking and the five-minute resend cooldown remain
+    // in force. Editorial approval is still a separate admin-only decision.
 
     const { data: priorInvite } = !authUserId
       ? await admin.from("author_invitations").select("status,attempt_count,updated_at").eq("author_id", authorId).maybeSingle()
@@ -364,7 +352,7 @@ Deno.serve(async (req) => {
         account_invite_sent_at: resentAt,
       }).eq("id", submission.id);
       return json(req, {
-        message: "A fresh secure author email request was accepted for the approved test address. Please check inbox and spam; acceptance does not guarantee final delivery.",
+        message: "A fresh secure author email request was accepted. Please check inbox and spam; acceptance does not guarantee final delivery.",
         submission_id: submission.id,
         account_requested: true,
         invitation_sent: true,
